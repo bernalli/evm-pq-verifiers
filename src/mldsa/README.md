@@ -1,33 +1,92 @@
 # ML-DSA (FIPS 204)
 
-The programs of ML-DSA-44, 65 and 87 are in `44/`, `65/` and `87/`, each with its `geas/` and its `yul/`; what the
-three sets share is in `geas/` and `yul/` here (the kernels MLDSAForward and MLDSAForward2, and `lib/`). Gas is that
-of the execution of a valid signature, as go-ethereum's `evm run` counts it (latest fork). The call and its answer are
-in the [README](../../README.md) of the repository.
+Use **MLDSA44JC2**, **MLDSA65JC2** or **MLDSA87JC2**. They are ML-DSA.Verify of FIPS 204 (empty context), with no
+assumption added, and of the programs here that are, those with which a transaction pays the least. The public key is
+expanded once, on chain, and kept in contract code. A call then gives the address of the key, the signature, 600 bytes
+that save hashing (the junctions) and the message.
 
-## Which program
-
-A verifier needs the public key expanded: a matrix of thousands of coefficients that the standard key only seeds.
-Where that expansion is done, and where its result is kept, is most of the price. The two main forms:
-
-| The key | Programs | Execution, 44 / 65 / 87 | A transaction pays |
+| | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
 |---|---|---|---|
-| in contract code, expanded once on chain | MLDSA\*Register, then MLDSA\*KC2 | 458,112 / 567,089 / 794,973 | 514,547 / 638,952 / 888,836 |
-| packed in the calldata | MLDSA\*KP | 626,072 / 804,308 / 1,156,031 | 1,011,608 / 1,768,920 / 3,118,936 |
+| Program | MLDSA44JC2 | MLDSA65JC2 | MLDSA87JC2 |
+| **Verification, execution** | **379,856** | **488,593** | **699,370** |
+| Verification, all that a transaction pays | 446k | 570k | 803k |
+| Input, with a 32-byte message | 3,072 bytes | 3,981 bytes | 5,319 bytes |
+| Registration of a key, once, execution | 5.87M | 10.55M in 2 calls | 18.94M in 3 calls |
 
-The other forms, each described below:
+Execution is the mean of 100 valid signatures, every account cold, as go-ethereum's `evm run` counts it (latest fork).
+What a transaction pays is by the rules of Sepolia and hegota-devnet-0 ([below](#what-a-transaction-pays)). The
+registration is where code costs 200 gas a byte; on those two networks, where it costs about 1,543, it is 34.6M, 62.2M
+and 110.5M.
 
-| Form | Programs | Execution, 44 / 65 / 87 | A transaction pays |
-|---|---|---|---|
-| key in code, with junctions: 600 more bytes of input, the same answer | MLDSA\*JC2 | 379,856 / 488,593 / 699,370 | 445,867 / 569,966 / 802,989 |
-| key in code, hinted hashing: one more assumption, not ML-DSA.Verify exactly | MLDSA\*HC2 | 320,120 / 430,378 / 615,316 | 382,487 / 507,763 / 714,587 |
-| standard key in the calldata | MLDSA44, MLDSA65, MLDSA87 | 3.07M / 4.73M / 7.28M | the execution, and its calldata |
-| expanded key in the calldata | MLDSA\*K2, MLDSA\*J2 | 454,505 / 560,420 / 785,246 (K2) | 1,529,752 / 2,667,992 / 4,644,696 |
-| M' or mu given, for a context or a pre-hash | MLDSA\*J2I, JC2I, J2M, JC2M | as J2 and JC2 | as J2 and JC2 |
+## How to use it
 
-With the expanded key in the calldata the execution is as low as with the key in code, but a transaction pays at
-least 64 gas a byte of calldata, and the key is most of it. The rest of this file says what each family is, what it
-assumes and how it was measured.
+**1. Register the key, once.** Call `MLDSA44Register` (65, 87) with the standard public key and one byte, the number
+of the chunk:
+
+    key_c = MLDSA44Register(pk || c)        c = 0 for ML-DSA-44;  0, 1 for 65;  0, 1, 2 for 87
+
+Each call returns the address of a contract that holds a part of the expanded key (20 bytes), or nothing if it failed.
+Keep the addresses, in order.
+
+**2. Compute the junctions, off chain, for each signature.** They are three states of the last hash of the
+verification. They are not secret: anyone computes them from the public key, the signature and the message
+([ref/mldsa_junctions.py](../../ref/mldsa_junctions.py)):
+
+    xpk = mldsa_k2pk.expand("MLDSA44", pk)
+    junctions = mldsa_junctions.junctions("MLDSA44", xpk, sig, msg)
+
+**3. Verify.** Call the verifier with
+
+    key_0 || .. || sig || junctions || msg
+
+It returns the word 1 for a signature and reverts with the word 0 if not. A call that fails with no data is no answer:
+too little gas, or a kernel that is absent.
+
+## What it guarantees
+
+It answers 1 exactly when ML-DSA.Verify accepts and the junctions are the right ones. The verifier compares each
+junction in full with what it computes itself, so a wrong one makes a valid signature refused, never an invalid one
+accepted ([the proof in short](#junctions-j)).
+
+That is for the key whose addresses it is given, so:
+
+- **Take the key's addresses only from Register**, in a call that the account made itself. An address from a caller, an
+  event or another contract is a key that somebody chose.
+- **The kernels must be at their addresses.** The verifier calls MLDSAForward2 and the kernel of its set
+  (MLDSA44Matrix3, MLDSA65Matrix2, MLDSA87Matrix3), and Register calls MLDSAForward2, at addresses that are functions
+  of their codes (`python3 tools/kernels.py` prints them). That holds wherever
+  0x4e59b44847b379578588920cA78FbF26c0B4956C is the keyless deterministic deployer and CREATE2 is EIP-1014's.
+- **Register's expansion of the key is tested, not proved**, byte for byte on 304 public keys a level.
+
+NIST's 180 ACVP cases of signature verification are all answered as NIST says, on keys registered this way, by the same
+verifier with M' or mu as its last field; the caller formats M' and computes the pre-hash of the cases that have one
+([below](#nists-acvp-cases-i-m)).
+
+The kernels and Register are on Sepolia and hegota-devnet-0 as they are here. **The JC2 programs there are older
+codes, which return the word 0 for a bad signature in a call that succeeds**: a caller must read the word
+([research/deployments](../../research/deployments/README.md)).
+
+## Other programs
+
+The rest is for other needs, or kept to compare. Gas is for 44 / 65 / 87.
+
+| If | Programs | Exactly ML-DSA.Verify | Execution | A transaction pays |
+|---|---|---|---|---|
+| the caller has no junctions | MLDSA\*KC2: JC2 without them | yes | 458k / 567k / 795k | 515k / 639k / 889k |
+| there is a context, a pre-hash, or mu | MLDSA\*JC2I, JC2M: JC2 on M' or mu | yes, of what they are given | as JC2, or less with mu | as JC2, or less with mu |
+| the key is not registered | MLDSA\*KP: a packed key in the calldata | yes | 626k / 804k / 1.16M | 1.01M / 1.77M / 3.12M |
+| the key is to be the standard one, in the calldata | MLDSA44, MLDSA65, MLDSA87 | yes | 3.07M / 4.73M / 7.28M | that and the calldata |
+| execution counts and calldata does not | MLDSA\*J2, K2: an expanded key in the calldata | yes | 376k / 482k / 690k (J2) | 1.57M / 2.71M / 4.68M (J2) |
+| one more assumption is acceptable | MLDSA\*HC2, H2: hinted hashing | **no** | 320k / 430k / 615k (HC2) | 382k / 508k / 715k (HC2) |
+
+X, K, KC, H and HC are earlier forms, kept to compare.
+
+The programs of each set are in `44/`, `65/` and `87/`, each with its `geas/` and its `yul/`; what the three sets
+share is in `geas/` and `yul/` here (the kernels MLDSAForward and MLDSAForward2, and `lib/`).
+
+---
+
+The rest of this page is the reference: what each family is, what it assumes and how it was measured.
 
 ## The standard key: MLDSA44, MLDSA65, MLDSA87
 
@@ -95,20 +154,6 @@ Execution, mean of 100 signatures of 32-byte messages, every account cold (go-et
 | J2I, JC2I (M' given) | 376,252, 379,859 | 481,927, 488,596 | 689,646, 699,373 |
 | J2M, JC2M (mu given) | 353,801, 357,300 | 459,251, 465,811 | 688,424, 698,042 |
 | KP (packed key) | 626,072 | 804,308 | 1,156,031 |
-
-### Hinted hashing (H)
-
-The H programs take a hint of 368 / 352 / 336 bytes that the caller computes from the key, the message and the
-signature (ref/mldsa_hint.py): `key || sig || hint || msg`. With it the nine or eleven Keccak permutations of a
-verification become one call of the four-way permutation: mu and the first block of SampleInBall are the standard's
-computations, done together; the challenge hash is checked through two fingerprints of its sponge state that the
-KECCAK256 opcode gives (research/HINTED-SPONGE.md).
-
-These are not ML-DSA.Verify. They accept every signature that Verify accepts, given its hint, and they accept nothing
-else unless someone finds a Keccak-f state with two matching fingerprints: an assumption that Verify does not need,
-that does not follow from the collision resistance of Keccak-256, and that an independent review
-(research/REVIEW-HINTED-SPONGE.md) puts at about 2^256 for a classical adversary and 2^170 for a quantum one if
-Keccak-f is an ideal permutation: the level of ML-DSA-87's own challenge hash, above that of 44 and 65.
 
 ### Junctions (J)
 
@@ -226,3 +271,17 @@ research/deployments/README.md.
 
 research/CLAIMS.md has the measurements, research/SYNTHESIS.md the options and what was tried and does not work
 (research/DEAD-LEVERS.md).
+
+### Hinted hashing (H)
+
+The H programs take a hint of 368 / 352 / 336 bytes that the caller computes from the key, the message and the
+signature (ref/mldsa_hint.py): `key || sig || hint || msg`. With it the nine or eleven Keccak permutations of a
+verification become one call of the four-way permutation: mu and the first block of SampleInBall are the standard's
+computations, done together; the challenge hash is checked through two fingerprints of its sponge state that the
+KECCAK256 opcode gives (research/HINTED-SPONGE.md).
+
+These are not ML-DSA.Verify. They accept every signature that Verify accepts, given its hint, and they accept nothing
+else unless someone finds a Keccak-f state with two matching fingerprints: an assumption that Verify does not need,
+that does not follow from the collision resistance of Keccak-256, and that an independent review
+(research/REVIEW-HINTED-SPONGE.md) puts at about 2^256 for a classical adversary and 2^170 for a quantum one if
+Keccak-f is an ideal permutation: the level of ML-DSA-87's own challenge hash, above that of 44 and 65.

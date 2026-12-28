@@ -12,7 +12,7 @@ its programs, their conditions and how they were measured.
 
 | Scheme | Program | Gas | Page |
 |---|---|---|---|
-| ML-DSA-44, 65, 87 (FIPS 204), key in contract code | MLDSA44KC2, MLDSA65KC2, MLDSA87KC2 | 458k, 567k, 795k | [src/mldsa](src/mldsa/README.md) |
+| ML-DSA-44, 65, 87 (FIPS 204), key in contract code | MLDSA44JC2, MLDSA65JC2, MLDSA87JC2 | 380k, 489k, 699k | [src/mldsa](src/mldsa/README.md) |
 | SLH-DSA-SHA2-128s (FIPS 205) | SLHDSA128s2 | 0.50M to 0.53M | [src/slhdsa](src/slhdsa/README.md) |
 | SLH-DSA-SHA2-192s (FIPS 205) | SLHDSA192s | 8.15M to 8.24M | [src/slhdsa](src/slhdsa/README.md) |
 | FN-DSA-512, 1024 (not a standard yet) | FNDSA512, FNDSA1024 | 0.78M to 0.95M, 1.57M to 1.77M | [src/fndsa](src/fndsa/README.md) |
@@ -22,21 +22,21 @@ its programs, their conditions and how they were measured.
 
 ### ML-DSA
 
-A verifier needs the public key expanded, which is most of the work. The two main forms differ in where the
-expanded key is:
+The default is MLDSA44JC2, MLDSA65JC2 and MLDSA87JC2: ML-DSA.Verify of FIPS 204, with no assumption added.
 
-| The key | Programs | Execution (44, 65, 87) | What a transaction pays, in all |
+| | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
 |---|---|---|---|
-| In contract code, registered once | MLDSA44KC2, MLDSA65KC2, MLDSA87KC2 | 458k, 567k, 795k | 515k, 639k, 889k |
-| Packed in the calldata of each call | MLDSA44KP, MLDSA65KP, MLDSA87KP | 626k, 804k, 1.16M | 1.01M, 1.77M, 3.12M |
+| Verification, execution | 380k | 489k | 699k |
+| Verification, all that a transaction pays | 446k | 570k | 803k |
+| Registration of a key, once, execution | 5.9M | 10.6M | 18.9M |
 
-- **In code.** An account gives its standard public key once to `MLDSA44Register` (65, 87), which expands it on chain
-  and creates the contracts that hold it: 5.9M, 10.6M and 18.9M gas where code costs 200 gas a byte. A verification
-  then gives the addresses of those contracts, the signature and the message.
-- **In the calldata.** Nothing is registered: each call carries the packed key (13,120, 24,064 and 43,840 bytes), and
-  pays for those bytes. The caller binds the key by a hash of it.
+An account gives its standard public key once to `MLDSA44Register` (65, 87), which expands it on chain and creates the
+contracts that hold it (the figures are where code costs 200 gas a byte). A verification then takes the addresses of
+those contracts, the signature, 600 bytes that anyone computes from the signature and that save hashing, and the
+message.
 
-[src/mldsa/README.md](src/mldsa/README.md) has the inputs of both, their conditions, and the other forms.
+[src/mldsa/README.md](src/mldsa/README.md) has how to use them, their conditions, and the other forms: without the 600
+bytes, or with no registration.
 
 ## The call
 

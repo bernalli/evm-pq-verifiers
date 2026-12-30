@@ -5,6 +5,23 @@ system contracts: ML-DSA (FIPS 204), SLH-DSA (FIPS 205) and ECDSA on P-521 (FIPS
 fn-dsa anticipates FIPS 206, which is not published; and SHRINCS, a draft BIP. Each verifier is a contract with no
 storage and no ABI.
 
+## On Ethereum mainnet
+
+Since 2026-12-30, the codes of this repository:
+
+| Program | | Address | Transaction |
+|---|---|---|---|
+| SLHDSA128s | verifier, SLH-DSA-SHA2-128s | [`0x404425e154b6e2ad9502a1bb03df2e27d12313de`](https://etherscan.io/address/0x404425e154b6e2ad9502a1bb03df2e27d12313de) | [creation](https://etherscan.io/tx/0x754ff3391395580c31d2c5c8661caf602be4e3026d518e7c81a32d3a04455ddf) |
+| MLDSA65JC2 | verifier, ML-DSA-65 | [`0x999f5435c4d9f9c09208520fdfe51a60654ac5da`](https://etherscan.io/address/0x999f5435c4d9f9c09208520fdfe51a60654ac5da) | [creation](https://etherscan.io/tx/0xd792beb9612c11e01ecc1e15af0a21559636a382b58bbf282b97baa835e9fc82) |
+| MLDSA65Register | registers an ML-DSA-65 public key | [`0xaa22a11b469ff751f126988b4376a7c43901c5c4`](https://etherscan.io/address/0xaa22a11b469ff751f126988b4376a7c43901c5c4) | [creation](https://etherscan.io/tx/0x2f7741fb6e447ab4dc9f12e89afab7d4e628f4483c98c9a602e91484eccb0722) |
+| MLDSAForward2 | kernel that MLDSA65JC2 and MLDSA65Register call | [`0x378b1a8cb95120513d57b6ebe8a6bea4651b6ef3`](https://etherscan.io/address/0x378b1a8cb95120513d57b6ebe8a6bea4651b6ef3) | [creation](https://etherscan.io/tx/0x7ff47107aadcf183d7c112a385475136e0790ae34c74a77b20166174fe088cac) |
+| MLDSA65Matrix2 | kernel that MLDSA65JC2 calls | [`0x01261f7ec80d117c4b0cd666eb2c2234d0746eb6`](https://etherscan.io/address/0x01261f7ec80d117c4b0cd666eb2c2234d0746eb6) | [creation](https://etherscan.io/tx/0xef9feabe7d28b71253794d574f6d8cc40f8a956682e4f77219d364d543a4d117) |
+
+A verification sent to each: [ML-DSA-65](https://etherscan.io/tx/0x9b57c449fd6faa4b4e2e8903097129c7b95651388842b9f092bc6591395915a7), 572,936 gas in all, and
+[SLH-DSA-SHA2-128s](https://etherscan.io/tx/0x2544a63a5432b7f59bd02d9b030334d7698af38c06ac048c3b245c9237d00367), 665,583 gas.
+[The record](research/deployments/README.md#ethereum-mainnet-2026-12-30) has the rest, and what is on the test networks:
+other codes, some of which **answer a bad signature by a call that succeeds**.
+
 ## Gas
 
 The execution of a valid signature, as go-ethereum's `evm run` counts it (latest fork). Each scheme has a page with
@@ -100,8 +117,9 @@ both use. ML-DSA has a folder for each parameter set, `src/mldsa/44/`, `65/` and
 - [research/AUDITS.md](research/AUDITS.md): the audits of 2026-12-23 and 2026-12-24. No input was found on which a
   program accepts what it must not, refuses a valid signature or differs from its reference; a few properties are
   proved on the assembled codes. None of this is a proof of the verifiers.
-- [research/deployments/README.md](research/deployments/README.md): what is on Sepolia and hegota-devnet-0 (an earlier
-  SLHDSA128s, SHRINCS, and ML-DSA with the key in code at the three levels), with the transactions.
+- [research/deployments/README.md](research/deployments/README.md): what is on Ethereum mainnet (SLHDSA128s, MLDSA65JC2
+  and MLDSA65Register, as they are here) and on Sepolia and hegota-devnet-0 (an earlier SLHDSA128s, SHRINCS, and ML-DSA
+  with the key in code at the three levels), with the transactions.
 - research/CLAIMS.md has the measurements, research/SYNTHESIS.md the options, and research/DEAD-LEVERS.md what was
   tried and does not work.
 

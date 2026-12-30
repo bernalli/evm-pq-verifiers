@@ -1,0 +1,120 @@
+{
+ "network": "mainnet",
+ "chain": 1,
+ "done": [
+  {
+   "what": "create MLDSAForward2 at 0x378b1a8cb95120513d57b6ebe8a6bea4651b6ef3",
+   "to": "0x4e59b44847b379578588920ca78fbf26c0b4956c",
+   "tx": "0x7ff47107aadcf183d7c112a385475136e0790ae34c74a77b20166174fe088cac",
+   "status": "0x1",
+   "gasUsed": 1574649,
+   "estimate": 1601979,
+   "limit": 1710038,
+   "block": 26743891,
+   "calldataBytes": 7135
+  },
+  {
+   "what": "create MLDSA65Matrix2 at 0x01261f7ec80d117c4b0cd666eb2c2234d0746eb6",
+   "to": "0x4e59b44847b379578588920ca78fbf26c0b4956c",
+   "tx": "0xef9feabe7d28b71253794d574f6d8cc40f8a956682e4f77219d364d543a4d117",
+   "status": "0x1",
+   "gasUsed": 4438839,
+   "estimate": 4511633,
+   "limit": 4706981,
+   "block": 26743893,
+   "calldataBytes": 20349
+  },
+  {
+   "what": "create MLDSA65JC2 at 0x999f5435c4d9f9c09208520fdfe51a60654ac5da",
+   "to": "0x4e59b44847b379578588920ca78fbf26c0b4956c",
+   "tx": "0xd792beb9612c11e01ecc1e15af0a21559636a382b58bbf282b97baa835e9fc82",
+   "status": "0x1",
+   "gasUsed": 5252493,
+   "estimate": 5338202,
+   "limit": 5558348,
+   "block": 26743894,
+   "calldataBytes": 24406
+  },
+  {
+   "what": "create MLDSA65Register at 0xaa22a11b469ff751f126988b4376a7c43901c5c4",
+   "to": "0x4e59b44847b379578588920ca78fbf26c0b4956c",
+   "tx": "0x2f7741fb6e447ab4dc9f12e89afab7d4e628f4483c98c9a602e91484eccb0722",
+   "status": "0x1",
+   "gasUsed": 3176091,
+   "estimate": 3228841,
+   "limit": 3385706,
+   "block": 26743895,
+   "calldataBytes": 14718
+  },
+  {
+   "what": "create SLHDSA128s at 0x404425e154b6e2ad9502a1bb03df2e27d12313de",
+   "to": "0x4e59b44847b379578588920ca78fbf26c0b4956c",
+   "tx": "0x754ff3391395580c31d2c5c8661caf602be4e3026d518e7c81a32d3a04455ddf",
+   "status": "0x1",
+   "gasUsed": 3623549,
+   "estimate": 3683402,
+   "limit": 3853904,
+   "block": 26743896,
+   "calldataBytes": 16559
+  },
+  {
+   "what": "register MLDSA65 chunk 0 at 0x80ca439a36281fcc680ff8b3f15d7d0600abd66a",
+   "to": "0xaa22a11b469ff751f126988b4376a7c43901c5c4",
+   "tx": "0xca9fcd298d316af61a0543e26fb5268345a13c600a9c79866df1f9fe89024627",
+   "status": "0x1",
+   "gasUsed": 5873378,
+   "estimate": 5968942,
+   "limit": 6208320,
+   "block": 26743905,
+   "calldataBytes": 1953
+  },
+  {
+   "what": "register MLDSA65 chunk 1 at 0x6c30e742361346b8614a4c685ed23c9b831f3051",
+   "to": "0xaa22a11b469ff751f126988b4376a7c43901c5c4",
+   "tx": "0x72bfc99d200364fb139cc917773cccd46e75f1407f42a111d213ca49e034869b",
+   "status": "0x1",
+   "gasUsed": 4781592,
+   "estimate": 4859826,
+   "limit": 5077022,
+   "block": 26743906,
+   "calldataBytes": 1953
+  },
+  {
+   "what": "eth_call of MLDSA65JC2 at 0x999f5435c4d9f9c09208520fdfe51a60654ac5da",
+   "inputs": 45,
+   "valid": 11,
+   "right": 45,
+   "wrong": []
+  },
+  {
+   "what": "eth_call of the 50 vectors of vectors/SLHDSA128s.json at 0x404425e154b6e2ad9502a1bb03df2e27d12313de",
+   "wrong": 0,
+   "new called with 37250 gas": "failed",
+   "new called with 46075 gas": "failed",
+   "new called with 2000000 gas": "answered 1"
+  },
+  {
+   "what": "verification by MLDSA65JC2 of the vector 'a message of 32 bytes'",
+   "to": "0x999f5435c4d9f9c09208520fdfe51a60654ac5da",
+   "tx": "0x9b57c449fd6faa4b4e2e8903097129c7b95651388842b9f092bc6591395915a7",
+   "status": "0x1",
+   "gasUsed": 572936,
+   "estimate": 578650,
+   "limit": 637582,
+   "block": 26743911,
+   "calldataBytes": 3981,
+   "rule": "21000 + 16 x 3941 + 4 x 40 + execution"
+  },
+  {
+   "what": "verify SLHDSA128s at 0x404425e154b6e2ad9502a1bb03df2e27d12313de: key 0, a message of 0 bytes",
+   "to": "0x404425e154b6e2ad9502a1bb03df2e27d12313de",
+   "tx": "0x2544a63a5432b7f59bd02d9b030334d7698af38c06ac048c3b245c9237d00367",
+   "status": "0x1",
+   "gasUsed": 665583,
+   "estimate": 672033,
+   "limit": 725634,
+   "block": 26743912,
+   "calldataBytes": 7888
+  }
+ ]
+}

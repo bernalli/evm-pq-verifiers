@@ -46,8 +46,9 @@ units/slhdsa2_comments.py has geas check every stack comment.
 Until 2026-12-30 this program was named SLHDSA128s2, and SLHDSA128s was this repository's first verifier of the set:
 SLHDSACore.eas with n = 16, 1,129 bytes of code, 129,396 + 236 gas a step (0.55M to 0.58M). The two answered alike on
 every input of the tests (the vectors, the 2,520 inputs of the fuzz, the 410 outside vectors of the audit), and the
-first one was removed: its source is in the history, last at commit cd3aeea, and it is the program that is deployed
-(research/deployments/README.md).
+first one was removed: its source is in the history, last at commit cd3aeea. It is the one on Sepolia and
+hegota-devnet-0. The program of this page is on Ethereum mainnet, at 0x404425e154b6e2ad9502a1bb03df2e27d12313de
+([research/deployments](../../research/deployments/README.md#ethereum-mainnet-2026-12-30)).
 
 ## The SHA-256 precompile
 

@@ -67,6 +67,9 @@ NIST's 180 ACVP cases of signature verification are all answered as NIST says, o
 verifier with M' or mu as its last field; the caller formats M' and computes the pre-hash of the cases that have one
 ([below](#nists-acvp-cases-i-m)).
 
+MLDSA65JC2, MLDSA65Register and their two kernels are on Ethereum mainnet as they are here, since 2026-12-30
+([the addresses](../../research/deployments/README.md#ethereum-mainnet-2026-12-30)).
+
 The kernels and Register are on Sepolia and hegota-devnet-0 as they are here, but for MLDSA65Register: since 2026-12-30
 it reverts if a call sends ETH or if it could not create the contract of the chunk, so it is another code at another
 address, and so are the contracts of the keys that it registers. **The JC2 programs there are older

@@ -21,6 +21,9 @@ contract SLHDSA128sFormalTest {
     uint256 constant XMSS_BYTES = 44 * N;
     uint256 constant HEAD = 7888;
 
+    // Only the checks of short calldata and of value run code of the verifiers, the slices below. The other three
+    // are proofs about the constants and formulas of SLHDSA128sCore.eas, restated here: they do not read a runtime.
+
     // Entry through JUMPI, and Reject through REVERT, at their original PCs.
     // Halmos has no readLine. The concrete tests bind these slices to both runtimes.
     bytes constant PURE_ENTRY = hex"3461407d57611ed0361061407d57";

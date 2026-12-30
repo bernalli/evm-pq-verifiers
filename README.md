@@ -187,4 +187,12 @@ No formal audit by an independent auditor has been done yet.
 
 ## Licence
 
-MIT ([LICENSE](LICENSE)). The files ported from other projects name them in their headers.
+MIT ([LICENSE](LICENSE)). The files ported from [ZKNox](https://github.com/ZKNoxHQ/ETHDILITHIUM) carry its notice in
+their headers.
+
+SLHDSA128s, and the hash chains of the Yul programs (`src/slhdsa/yul/lib/SLHChain.yul`), include code from
+[slh-dsa-sha2-128s-evm](https://github.com/ParallaxProtocol/slh-dsa-sha2-128s-evm), under the same MIT licence:
+Copyright (c) 2026 The Parallax Protocol contributors.
+
+Thanks to [pq-ratchets](https://github.com/MuncleUscles/pq-ratchets) (CC0-1.0), where the rounds of the one-state
+Keccak permutations (Keccak1x, Keccak1y, KeccakF2) come from.

@@ -20,9 +20,6 @@
 ;;; for the verifier, the account being warm: 131 for the call, its arguments and the two tests
 ;;; (units/KeccakF2Call.eas); the first call of a transaction finds the account cold, and pays 2,500 more.
 ;;;
-;;; The rounds are those of pq-ratchets PR #943, by evgk (github.com/MuncleUscles/pq-ratchets,
-;;; CC0-1.0 OR MIT OR Apache-2.0).
-;;;
 ;;; This source assembles to 22,512 bytes, whose SHA-256 is
 ;;; 748d5eb4925f99f27b862079e1eca2faa62b186ae7d2f273e7d4da32a633ec07. units/test_keccakf2.py checks it, and
 ;;; compares the answers with ref/keccak.py on 5,000 states. The call (800 bytes of lanes in, 800 out) is that of

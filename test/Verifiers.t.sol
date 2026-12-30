@@ -650,8 +650,7 @@ contract VerifiersTest {
     function test_P521() public { check("P521"); }
     function test_P521H() public { check("P521H"); }
     function test_SLHDSA128s() public { check("SLHDSA128s"); }
-    function test_SLHDSA128s2() public { checkOn("SLHDSA128s2", "SLHDSA128s"); }
-    function test_SLHDSA128s2I() public { check("SLHDSA128s2I"); }
+    function test_SLHDSA128sI() public { check("SLHDSA128sI"); }
     function test_SLHDSA192s() public { check("SLHDSA192s"); }
     function test_SHRINCS() public { check("SHRINCS"); }
 }

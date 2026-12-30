@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""Writes vectors/SLHDSA128s2.json and vectors/SLHDSA128s2I.json, from vectors/SLHDSA128s.json (ref/slhdsa_vectors.py).
+"""Writes vectors/SLHDSA128sI.json, from vectors/SLHDSA128s.json (ref/slhdsa_vectors.py).
 
-SLHDSA128s2 takes the call of SLHDSA128s and must answer as it does: its vectors are those of SLHDSA128s, all 50.
-
-SLHDSA128s2I is given M', the message as slh_verify_internal takes it. Its vectors are made of some of the same:
+SLHDSA128sI is given M', the message as slh_verify_internal takes it. Its vectors are made of some of the same:
 the valid ones, with M' = 0 || 0 || msg (valid) and with M' = msg (not valid); the signature that was made of a
 message alone (valid for M' = msg, not for 0 || 0 || msg); some of the tampered ones; and inputs with no
 signature. `valid` is what ref/slhdsa_ref.py's slh_verify_internal says, and must be what the file it is made of
@@ -47,11 +45,9 @@ def main():
         elif v["name"].startswith("tampered") and tampered < 6 and ("layer 6" in v["name"] or "FORS path of the last" in v["name"] or "PK.root, last" in v["name"] or "R, last" in v["name"]):
             tampered += 1
             add(v["name"] + ": M' = 0 || 0 || msg", pk, sig, b"\x00\x00" + msg, False)
-    with open(os.path.join(ROOT, "vectors", "SLHDSA128s2I.json"), "w") as f:
+    with open(os.path.join(ROOT, "vectors", "SLHDSA128sI.json"), "w") as f:
         f.write("[\n" + ",\n".join(json.dumps(v) for v in out) + "\n]\n")
-    with open(os.path.join(ROOT, "vectors", "SLHDSA128s2.json"), "w") as f:
-        f.write('[\n{"vectors": "SLHDSA128s"}\n]\n')
-    print("SLHDSA128s2I: %d vectors, %d valid; SLHDSA128s2: the %d of SLHDSA128s" % (len(out), sum(v["valid"] for v in out), len(source)))
+    print("SLHDSA128sI: %d vectors, %d valid, from the %d of SLHDSA128s" % (len(out), sum(v["valid"] for v in out), len(source)))
 
 
 if __name__ == "__main__":

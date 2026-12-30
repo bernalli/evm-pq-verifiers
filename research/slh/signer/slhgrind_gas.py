@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What signer/slhgrind.c buys: the gas of SLHDSA128s2 on the signatures it finds, for several settings of the
+"""What signer/slhgrind.c buys: the gas of SLHDSA128s on the signatures it finds, for several settings of the
 search, on several keys and messages, next to what the model expects.
 
 The model: the 32 digits that a WOTS+ signature signs are uniform, so the steps of one layer have an exact law
@@ -67,7 +67,7 @@ def expected(levels, candidates, law=layer_law()):
 def main():
     keys = int(sys.argv[1]) if len(sys.argv) > 1 else 4
     messages = int(sys.argv[2]) if len(sys.argv) > 2 else 3
-    code = pq.code_of("SLHDSA128s2")
+    code = pq.code_of("SLHDSA128s")
     tmp = tempfile.mkdtemp(prefix="slhgrind-gas-")
     made = []
     for i in range(keys):
@@ -76,7 +76,7 @@ def main():
         path = os.path.join(tmp, "key%d" % i)
         open(path, "w").write(key["sk"])
         made.append((path, bytes.fromhex(key["pk"])))
-    print("%d keys, %d messages of 32 bytes each, an empty context; gas of SLHDSA128s2" % (keys, messages))
+    print("%d keys, %d messages of 32 bytes each, an empty context; gas of SLHDSA128s" % (keys, messages))
     print("levels candidates   draws (mean)  seconds (mean)   steps: model   mean   least  most      gas: mean   least    most")
     for levels, candidates in SETTINGS:
         steps, gas, draws, secs = [], [], [], []
@@ -88,7 +88,7 @@ def main():
                 got = json.loads(subprocess.run([BIN, "sign", "--key", path, "--msg", mpath, "--levels", str(levels), "--candidates", str(candidates),
                                                  "--ladder", path + ".ladder"], capture_output=True, text=True, check=True).stdout)
                 out, g = pq.run(code, pk + bytes.fromhex(got["sig"]) + msg)
-                assert out == pq.ONE, "SLHDSA128s2 does not accept"
+                assert out == pq.ONE, "SLHDSA128s does not accept"
                 steps.append(got["steps"]), gas.append(g), draws.append(got["draws"]), secs.append(got["seconds"])
         n = len(steps)
         print("%6d %10d %14.3g %15.2f %14.1f %6.1f %7d %5d %14d %7d %7d" % (

@@ -2,13 +2,13 @@
 cases of SLH-DSA-SHA2-128s and SLH-DSA-SHA2-192s, with the internal interface, the external pure one and the
 external pre-hash one.
 
-SLHDSA128s2I, which is given M', is run on every case of its set as it is, and SLHDSA128s2 on those of an empty
+SLHDSA128sI, which is given M', is run on every case of its set as it is, and SLHDSA128s on those of an empty
 context: 42 of 42, and the ones with an empty context.
 
 The verifiers take the external pure call with an empty context only: they hash M' = 0 || 0 || msg. A case with
 another M' (a context, a pre-hash, or the internal interface, where M' is the message itself) is run on the
-verifier assembled from the same sources with PREFIX = 0 in place of PREFIX = 2: the program that hashes its
-message as it is, which is slh_verify_internal. Its input is pk || signature || M'. A case whose signature has
+program that hashes its message as it is, which is slh_verify_internal: SLHDSA128sI, and for SLHDSA192s the
+verifier assembled from the same sources with PREFIX = 0 in place of PREFIX = 2. Its input is pk || signature || M'. A case whose signature has
 not the length of one must be refused, and it is: the program then reads another signature and another message.
 
 Each case is also given to ref/slhdsa_ref.py, which must say what ACVP says.
@@ -72,9 +72,8 @@ def encoded(group, t):
 def main():
     groups = slhdsa_vectors.acvp()
     for name, par in SETS.items():
-        code, shipped = internal(name), pq.code_of(name)
-        # the programs of lib/SLHDSA2Core.eas: the one that is given M', and the one of a message
-        second = (pq.code_of(name + "2I"), pq.code_of(name + "2")) if os.path.exists(os.path.join(ROOT, layout.geas(name + "2I") + ".eas")) else None
+        given = os.path.exists(os.path.join(ROOT, layout.geas(name + "I") + ".eas"))       # a program that is given M'
+        code, shipped = pq.code_of(name + "I") if given else internal(name), pq.code_of(name)
         kinds, passed, direct = {}, 0, 0
         for group in groups:
             if group["parameterSet"] != par.name:
@@ -84,10 +83,6 @@ def main():
                 assert (len(sig) == par.sig and ref.verify_internal(par, pk, m, sig)) == t["testPassed"], "ref/slhdsa_ref.py and ACVP differ"
                 out, gas = pq.run(code, pk + sig + m)
                 assert out == (pq.ONE if t["testPassed"] else pq.REFUSED), "%s, tgId %d tcId %d" % (name, group["tgId"], t["tcId"])
-                if second:
-                    assert pq.run(second[0], pk + sig + m)[0] == out, "%s2I, tgId %d tcId %d" % (name, group["tgId"], t["tcId"])
-                    if m[:2] == b"\x00\x00":
-                        assert pq.run(second[1], pk + sig + m[2:])[0] == out, "%s2, tgId %d tcId %d" % (name, group["tgId"], t["tcId"])
                 if m[:2] == b"\x00\x00":            # an empty context: the verifier itself, on the message
                     out, gas = pq.run(shipped, pk + sig + m[2:])
                     assert out == (pq.ONE if t["testPassed"] else pq.REFUSED), "%s as it is, tgId %d tcId %d" % (name, group["tgId"], t["tcId"])
@@ -97,8 +92,8 @@ def main():
                 passed += t["testPassed"]
         print("%s: %d ACVP cases (%s), %d of them valid; %d also on the verifier as it is" % (
             name, sum(kinds.values()), ", ".join("%d %s" % (n, k) for k, n in sorted(kinds.items())), passed, direct))
-        if second:
-            print("%s2I: %d of %d ACVP cases; %s2: the %d of an empty context" % (name, sum(kinds.values()), sum(kinds.values()), name, direct))
+        if given:
+            print("%sI: %d of %d ACVP cases; %s: the %d of an empty context" % (name, sum(kinds.values()), sum(kinds.values()), name, direct))
 
 
 if __name__ == "__main__":

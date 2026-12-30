@@ -1,7 +1,7 @@
 //@solc steps=eses:
 // SPDX-License-Identifier: MIT
-// SLH-DSA-SHA2-128s (FIPS 205): the EVM verifier in Yul, the equivalent of src/slhdsa/geas/SLHDSA128s2.eas and of its core,
-// src/slhdsa/geas/lib/SLHDSA2Core.eas, whose header says what is computed and why it is laid out so.
+// SLH-DSA-SHA2-128s (FIPS 205): the EVM verifier in Yul, the equivalent of src/slhdsa/geas/SLHDSA128s.eas and of its core,
+// src/slhdsa/geas/lib/SLHDSA128sCore.eas, whose header says what is computed and why it is laid out so.
 //
 // The input is pk || sig || msg: the public key, 32 bytes (PK.seed, PK.root), the signature, 7,856 bytes, and the
 // message, which is the rest. The output is one word: 1 if slh_verify(msg, sig, ctx, pk) of FIPS 205 is true for the
@@ -27,12 +27,12 @@
 //
 // The text is long because the 14 trees, the 9 heights and the 16 cases of a chain are written out: solc inlines
 // functions of one expression, which are used here for the places and the calls, and not those of several statements.
-object "SLHDSA128s2" {
+object "SLHDSA128s" {
     code {
-        datacopy(0, dataoffset("SLHDSA128s2_deployed"), datasize("SLHDSA128s2_deployed"))
-        return(0, datasize("SLHDSA128s2_deployed"))
+        datacopy(0, dataoffset("SLHDSA128s_deployed"), datasize("SLHDSA128s_deployed"))
+        return(0, datasize("SLHDSA128s_deployed"))
     }
-    object "SLHDSA128s2_deployed" {
+    object "SLHDSA128s_deployed" {
         code {
             // The input: PK.seed, PK.root, R, the 14 FORS trees (a secret and 12 siblings each), then for each of the
             // 7 layers, bottom first, the 35 values of its chains and the 9 siblings of its leaf; then the message.

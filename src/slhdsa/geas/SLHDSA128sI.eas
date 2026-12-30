@@ -7,9 +7,9 @@
 ;;; the caller (for slh_verify, 0, the length of the context, the context, the message). The output is one word:
 ;;; 1 if slh_verify_internal(M', sig, pk) is true. If it is not, or if the input is shorter than a public key
 ;;; and a signature, the call reverts with the word 0. A caller that lets another choose all of M' verifies no
-;;; context: SLHDSA128s2.eas is the verifier of a message.
+;;; context: SLHDSA128s.eas is the verifier of a message.
 ;;;
-;;; The program is lib/SLHDSA2Core.eas's, which says what is ported from ParallaxProtocol/slh-dsa-sha2-128s-evm
+;;; The program is lib/SLHDSA128sCore.eas's, which says what is ported from ParallaxProtocol/slh-dsa-sha2-128s-evm
 ;;; (MIT, Copyright (c) 2026 The Parallax Protocol contributors) and what is not. This file sets PREFIX to 0:
 ;;; nothing is put before M'.
 
@@ -17,6 +17,6 @@
 
 #define PREFIX = 0
 
-#include "lib/SLHDSA2Core.eas"
+#include "lib/SLHDSA128sCore.eas"
 
     %Program

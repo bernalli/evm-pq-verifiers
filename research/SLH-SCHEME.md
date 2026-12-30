@@ -1,5 +1,10 @@
 # SLH-DSA-SHA2-128s: the scheme, the signer, the transaction around an exact verifier
 
+> Names. This document is a record and keeps the names of its time. Until 2026-12-30 `SLHDSA128s` was the first
+> verifier of SLH-DSA-SHA2-128s (lib/SLHDSACore.eas with n = 16; removed, last at commit cd3aeea), and `SLHDSA128s2`,
+> `SLHDSA128s2I` and `lib/SLHDSA2Core.eas` were the programs now named `SLHDSA128s`, `SLHDSA128sI` and
+> `lib/SLHDSA128sCore.eas` (vectors/SLHDSA128s2I.json is now vectors/SLHDSA128sI.json).
+
 Scheme fork, 2026-12-20. Brief: `research/SLH-BRIEF.md`. Nothing here changes the verifier: it stays
 `src/slhdsa/geas/SLHDSA128s.eas`, an exact FIPS 205 `slh_verify` of standard 7,856-byte signatures under standard
 32-byte keys. What is examined is everything around it — the cost law of the scheme, what a *compliant*

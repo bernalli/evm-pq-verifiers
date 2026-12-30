@@ -23,7 +23,7 @@ sys.path[:0] = [os.path.join(ROOT, d) for d in ("tools", "ref", "units")]
 import pq, yul
 import layout
 import shrincs as sref, shrincs_vectors as sv
-NAMES = ("SLHDSA128s2", "SLHDSA192s", "SHRINCS")
+NAMES = ("SLHDSA128s", "SLHDSA192s", "SHRINCS")
 code = lambda name: (pq.code_of(yul.geas_of(name) if "/" in name else name), yul.code_of(name))
 
 
@@ -44,7 +44,7 @@ def both(name, inputs, codes=None, cut=None):
 def part(rng, name, data):
     """One bit flipped in one part of the signature, each part being drawn as often."""
     d = bytearray(data)
-    n, head, k, a, layers, ln, hp = {"SLHDSA128s2": (16, 32, 14, 12, 7, 35, 9), "SLHDSA192s": (24, 48, 17, 14, 7, 51, 9), "SHRINCS": (16, 49, 10, 13, 5, 35, 9)}[name]
+    n, head, k, a, layers, ln, hp = {"SLHDSA128s": (16, 32, 14, 12, 7, 35, 9), "SLHDSA192s": (24, 48, 17, 14, 7, 51, 9), "SHRINCS": (16, 49, 10, 13, 5, 35, 9)}[name]
     if name == "SHRINCS" and d[48] != 255:
         s = sref.sf_index_bytes(d[48]); at = 65 + s; kind = rng.randrange(6)
         lo, hi = [(48, 49), (49, 65), (65, at), (at, at + 2), (at + 2, at + 514), (at + 514, at + 514 + 16 * (255 - d[48]))][kind]
@@ -57,15 +57,15 @@ def part(rng, name, data):
 
 
 def split(name, data):
-    pk = {"SLHDSA128s2": 32, "SLHDSA192s": 48, "SHRINCS": 48}[name]
-    size = {"SLHDSA128s2": 7856, "SLHDSA192s": 16224}.get(name) or sref.split(data[48:])
+    pk = {"SLHDSA128s": 32, "SLHDSA192s": 48, "SHRINCS": 48}[name]
+    size = {"SLHDSA128s": 7856, "SLHDSA192s": 16224}.get(name) or sref.split(data[48:])
     return data[:pk], data[pk:pk + size], data[pk + size:]
 
 
 def changes(rng, name, data, other, count):
     import fuzz_shrincs, fuzz_slhdsa, slhdsa_vectors
     pk, sig, msg = split(name, data)
-    par = {"SLHDSA128s2": "SLHDSA128s", "SLHDSA192s": "SLHDSA192s"}.get(name)
+    par = name if name in ("SLHDSA128s", "SLHDSA192s") else None
     out = []
     for j in range(count):
         if j % 2: out.append(part(rng, name, data))
@@ -130,7 +130,7 @@ def tampered(seed):
 def short(seed):
     for name in NAMES:
         rng = random.Random("short %s %s" % (name, seed))
-        head = {"SLHDSA128s2": 7888, "SLHDSA192s": 16272, "SHRINCS": 5825}[name]
+        head = {"SLHDSA128s": 7888, "SLHDSA192s": 16272, "SHRINCS": 5825}[name]
         valid = [d for v, d, _ in yul.cases_of(name) if v["valid"]]
         inputs = [valid[0][:n] for n in range(131)] + [rng.randbytes(n) for n in range(0, 131, 5)]
         inputs += [valid[0][:head + d] for d in (-33, -2, -1, 0, 1)] + [bytes(n) for n in (0, 1, 32, 49, head - 1, head, head + 1)]
@@ -159,18 +159,18 @@ def root_codes(name):
     """The two programs, changed to return the root and not its comparison with the key's."""
     tree = tempfile.mkdtemp()
     layout.copy_geas(tree)
-    for f in ("lib/SLHDSA2Core.eas", "lib/SLHDSACore.eas", "lib/Sha512.eas", name + ".eas"):
+    for f in ("lib/SLHDSA128sCore.eas", "lib/SLHDSACore.eas", "lib/Sha512.eas", name + ".eas"):
         path = (layout.geas_lib(f[4:-4]) if f.startswith("lib/") else layout.geas(name)) + ".eas"
         text = open(os.path.join(tree, path)).read()
         # after the root is loaded: return it
         text, n = re.subn(r"(^ +push (?:NODE_)?PAYLOAD +;[^\n]*\n +mload +; \[root,[^\n]*\n)", r"\1    push 0\n    mstore\n    push 32\n    push 0\n    return\n", text, flags=re.M)
-        assert n == {"lib/SLHDSA2Core.eas": 1, "SLHDSA192s.eas": 1, "SHRINCS.eas": 2}.get(f, 0), (f, n)
+        assert n == {"lib/SLHDSA128sCore.eas": 1, "SLHDSA192s.eas": 1, "SHRINCS.eas": 2}.get(f, 0), (f, n)
         open(os.path.join(tree, path), "w").write(re.sub(r"(;[^\n]*)?$", "", text, flags=re.M))
     run = subprocess.run([pq.GEAS, "-a", layout.geas(name) + ".eas"], capture_output=True, text=True, cwd=tree)
     assert run.returncode == 0, run.stderr[-1000:]
     text, settings = yul.source(name)
     old, new = {"SLHDSA192s": (r"mstore\(0, and\(shr\(5, returndatasize\(\)\), .*\n", "mstore(0, node)\n"),
-                "SLHDSA128s2": (r"mstore\(0, and\(shr\(5, returndatasize\(\)\), and\(called, same\)\)\)", "mstore(0, mload(PAYLOAD()))"),
+                "SLHDSA128s": (r"mstore\(0, and\(shr\(5, returndatasize\(\)\), and\(called, same\)\)\)", "mstore(0, mload(PAYLOAD()))"),
                 "SHRINCS": (r"mstore\(0, and\(shr\(5, returndatasize\(\)\), same\)\)", "mstore(0, mload(PAYLOAD()))")}[name]
     text, n = re.subn(old, new, text)
     assert n == 1
@@ -180,7 +180,7 @@ def root_codes(name):
 def roots(seed):
     for name, count in zip(NAMES, (150, 40, 400)):
         rng = random.Random("roots %s %s" % (name, seed))
-        head = {"SLHDSA128s2": 7888, "SLHDSA192s": 16272, "SHRINCS": 5825}[name]
+        head = {"SLHDSA128s": 7888, "SLHDSA192s": 16272, "SHRINCS": 5825}[name]
         inputs = []
         for i in range(count):
             d = bytearray(rng.randbytes(head + rng.randrange(200)))
@@ -252,7 +252,7 @@ def sha512(seed):
 if __name__ == "__main__":
     what, seed = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "0"
     start = time.time()
-    if what == "signed128": signed("SLHDSA128s2", "SLHDSA128s", 24, 24, seed)
+    if what == "signed128": signed("SLHDSA128s", "SLHDSA128s", 24, 24, seed)
     elif what == "signed192": signed("SLHDSA192s", "SLHDSA192s", 12, 24, seed)
     elif what == "signedstateless": signed("SHRINCS", "stateless", 16, 24, seed)
     elif what == "signedstateful": signed("SHRINCS", "stateful", 60, 24, seed)

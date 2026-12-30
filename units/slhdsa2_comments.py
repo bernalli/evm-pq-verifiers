@@ -1,4 +1,4 @@
-"""Has geas check every stack comment of src/slhdsa/geas/lib/SLHDSA2Core.eas, for the two programs that place it.
+"""Has geas check every stack comment of src/slhdsa/geas/lib/SLHDSA128sCore.eas, for the two programs that place it.
 
 geas's stack checker does not follow the jump into a ladder, PC ADD JUMP, whose place is computed: past the first
 chain of a layer it checks nothing. Here that jump is replaced, in a copy of the sources, by what it does to the
@@ -18,8 +18,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import pq
 
-CORE = "src/slhdsa/geas/lib/SLHDSA2Core.eas"
-PROGRAMS = ["src/slhdsa/geas/SLHDSA128s2.eas", "src/slhdsa/geas/SLHDSA128s2I.eas"]
+CORE = "src/slhdsa/geas/lib/SLHDSA128sCore.eas"
+PROGRAMS = ["src/slhdsa/geas/SLHDSA128s.eas", "src/slhdsa/geas/SLHDSA128sI.eas"]
 
 
 def linear(text):

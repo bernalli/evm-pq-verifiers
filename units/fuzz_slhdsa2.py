@@ -1,7 +1,7 @@
-"""SLHDSA128s2 against three others, on signatures made by the package slh-dsa and on inputs made from them:
-ref/slhdsa_ref.py, this repository's reading of FIPS 205; SLHDSA128s, its first verifier, which is deployed; and
-ParallaxProtocol/slh-dsa-sha2-128s-evm's runtime (ref/slhdsa_parallax.py). Every answer must be the reference's,
-for all three programs, and the signatures as they are made must be accepted. SLHDSA128s2I is run on the same
+"""SLHDSA128s against two others, on signatures made by the package slh-dsa and on inputs made from them:
+ref/slhdsa_ref.py, this repository's reading of FIPS 205, and ParallaxProtocol/slh-dsa-sha2-128s-evm's runtime
+(ref/slhdsa_parallax.py). Every answer of SLHDSA128s must be the reference's, and the signatures as they are made
+must be accepted. SLHDSA128sI is run on the same
 inputs with the two bytes of an empty context before the message, and must answer the same.
 
 Keys are made from seeds (ref/slhdsa_vectors.py: `keygen`), messages are of 0 to 300 bytes or of 32, and each
@@ -56,8 +56,8 @@ def part(rng, pk, sig, msg):
 def main(argv):
     count, changes = (int(argv[0]) if argv else 60), (int(argv[1]) if len(argv) > 1 else 40)
     par, package = slhdsa_vectors.SETS["SLHDSA128s"]
-    new, internal, old, theirs = pq.code_of("SLHDSA128s2"), pq.code_of("SLHDSA128s2I"), pq.code_of("SLHDSA128s"), parallax.code()
-    rng = random.Random("fuzz SLHDSA128s2")
+    new, internal, theirs = pq.code_of("SLHDSA128s"), pq.code_of("SLHDSA128sI"), parallax.code()
+    rng = random.Random("fuzz SLHDSA128s")
     inputs = []
     for i in range(count):
         pk, sk = slhdsa_vectors.keygen(par, rng.randbytes(16))
@@ -75,9 +75,8 @@ def main(argv):
         assert must is None or says == must, "the reference refuses a signature of the package"
         want = pq.ONE if says else pq.REFUSED
         a, gas = pq.run(new, data)
-        assert a == want, "SLHDSA128s2 differs from the reference on %s" % data.hex()
-        assert pq.run(old, data)[0] == want, "SLHDSA128s differs from the reference on %s" % data.hex()
-        assert pq.run(internal, data[:HEAD] + b"\x00\x00" + data[HEAD:])[0] == (want if len(data) >= HEAD else pq.REFUSED), "SLHDSA128s2I differs on %s" % data.hex()
+        assert a == want, "SLHDSA128s differs from the reference on %s" % data.hex()
+        assert pq.run(internal, data[:HEAD] + b"\x00\x00" + data[HEAD:])[0] == (want if len(data) >= HEAD else pq.REFUSED), "SLHDSA128sI differs on %s" % data.hex()
         differs = given = 0
         if len(data) >= HEAD and len(data) - HEAD + 2 < 65536:
             pk, sig, msg = data[:2 * par.n], data[2 * par.n:HEAD], data[HEAD:]
@@ -89,7 +88,7 @@ def main(argv):
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         results = list(pool.map(answers, inputs))
-    print("%d inputs, %d accepted (%d signatures as they were made): SLHDSA128s2, SLHDSA128s2I and SLHDSA128s answer every one as the reference does; "
+    print("%d inputs, %d accepted (%d signatures as they were made): SLHDSA128s and SLHDSA128sI answer every one as the reference does; "
           "Parallax's runtime, given %d of them, differs from the reference on %d" % (
               len(inputs), sum(r[0] for r in results), 2 * count, sum(r[1] for r in results), sum(r[2] for r in results)))
 

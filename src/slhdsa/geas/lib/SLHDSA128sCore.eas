@@ -3,12 +3,12 @@
 ;;; written for gas. This file emits no code: it defines %Program, the whole of a verifier, which two programs
 ;;; place,
 ;;;
-;;;     SLHDSA128s2.eas     slh_verify for the empty context string: PREFIX = 2, the message hashed after 0 || 0
-;;;     SLHDSA128s2I.eas    slh_verify_internal: PREFIX = 0, the message hashed as it is given (it is M')
+;;;     SLHDSA128s.eas     slh_verify for the empty context string: PREFIX = 2, the message hashed after 0 || 0
+;;;     SLHDSA128sI.eas    slh_verify_internal: PREFIX = 0, the message hashed as it is given (it is M')
 ;;;
 ;;; The input is pk || sig || msg (32 bytes, 7,856 bytes, the rest) and the output the word 1, or a revert with the
-;;; word 0, as for SLHDSA128s.eas, the first verifier of this repository, which this one has answered as on every
-;;; input of the tests (src/slhdsa/README.md says which).
+;;; word 0. It took the place of the first verifier of this set, which was lib/SLHDSACore.eas with n = 16, after
+;;; answering as it did on every input of the tests (src/slhdsa/README.md).
 ;;;
 ;;; Ported from ParallaxProtocol/slh-dsa-sha2-128s-evm (src/SlhDsaSha2_128sVerifier.yul, MIT):
 ;;;

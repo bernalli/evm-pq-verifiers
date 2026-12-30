@@ -15,8 +15,8 @@ sys.path[:0] = [os.path.join(ROOT, "tools"), os.path.join(ROOT, "ref"), os.path.
 import pq, yul
 
 HERE, AT42 = "0x" + "00" * 19 + "aa", "0x" + "00" * 19 + "42"
-PRECOMPILE = {"SLHDSA128s2": 2, "SLHDSA192s": 2, "SHRINCS": 2, "P521": 5}
-FORGED = {"SLHDSA128s2": "slhdsa128s", "SLHDSA192s": "slhdsa192s"}
+PRECOMPILE = {"SLHDSA128s": 2, "SLHDSA192s": 2, "SHRINCS": 2, "P521": 5}
+FORGED = {"SLHDSA128s": "slhdsa128s", "SLHDSA192s": "slhdsa192s"}
 
 
 def redirected(name):
@@ -49,7 +49,7 @@ def long_signed():
     msg = hashlib.shake_256(b"a long message").digest(65536)
     par, package = slhdsa_vectors.SETS["SLHDSA128s"]
     pk, sk = slhdsa_vectors.keygen(par, b"units/test_yul_env.py")
-    return [("SLHDSA128s2", "", pk + slhdsa.SecretKey(sk, package).sign_pure(msg) + msg)] + made.long_shrincs(msg)
+    return [("SLHDSA128s", "", pk + slhdsa.SecretKey(sk, package).sign_pure(msg) + msg)] + made.long_shrincs(msg)
 
 
 def gas_limits(name, what, data, count):

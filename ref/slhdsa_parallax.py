@@ -1,5 +1,5 @@
 """ParallaxProtocol/slh-dsa-sha2-128s-evm, the best public EVM verifier of SLH-DSA-SHA2-128s that this repository
-knows (Yul, MIT), as the tests and the gas figures of SLHDSA128s2 use it: its runtime code, its calls, its test
+knows (Yul, MIT), as the tests and the gas figures of SLHDSA128s use it: its runtime code, its calls, its test
 data. It is not in the repository: a checkout, built with Foundry, is expected at PARALLAX (default
 .scratch/parallax/dl; commit 779016237669f373d9aa8976cd2062149b381b73 is the one measured). Nothing of it is run
 here but its runtime code, on go-ethereum's `evm`; its test data is read as JSON.
@@ -49,7 +49,7 @@ def verify_internal(pk, m, sig):
 
 
 def answer_internal(data):
-    """What slh_verify_internal says of the input pk || sig || M', as SLHDSA128s2I reads it."""
+    """What slh_verify_internal says of the input pk || sig || M', as SLHDSA128sI reads it."""
     return len(data) >= HEAD and ref.verify_internal(P, data[:2 * P.n], data[HEAD:], data[2 * P.n:HEAD])
 
 

@@ -13,7 +13,7 @@ its programs, their conditions and how they were measured.
 | Scheme | Program | Gas | Page |
 |---|---|---|---|
 | ML-DSA-44, 65, 87 (FIPS 204), key in contract code | MLDSA44JC2, MLDSA65JC2, MLDSA87JC2 | 380k, 489k, 699k | [src/mldsa](src/mldsa/README.md) |
-| SLH-DSA-SHA2-128s (FIPS 205) | SLHDSA128s2 | 0.50M to 0.53M | [src/slhdsa](src/slhdsa/README.md) |
+| SLH-DSA-SHA2-128s (FIPS 205) | SLHDSA128s | 0.50M to 0.53M | [src/slhdsa](src/slhdsa/README.md) |
 | SLH-DSA-SHA2-192s (FIPS 205) | SLHDSA192s | 8.15M to 8.24M | [src/slhdsa](src/slhdsa/README.md) |
 | FN-DSA-512, 1024 (not a standard yet) | FNDSA512, FNDSA1024 | 0.78M to 0.95M, 1.57M to 1.77M | [src/fndsa](src/fndsa/README.md) |
 | SHRINCS (BIP 363, a draft) | SHRINCS | 64k to 156k stateful, 0.40M to 0.44M stateless | [src/shrincs](src/shrincs/README.md) |
@@ -94,8 +94,8 @@ both use. ML-DSA has a folder for each parameter set, `src/mldsa/44/`, `65/` and
 - [research/AUDITS.md](research/AUDITS.md): the audits of 2026-12-23 and 2026-12-24. No input was found on which a
   program accepts what it must not, refuses a valid signature or differs from its reference; a few properties are
   proved on the assembled codes. None of this is a proof of the verifiers.
-- [research/deployments/README.md](research/deployments/README.md): what is on Sepolia and hegota-devnet-0 (SLHDSA128s,
-  SHRINCS, and ML-DSA with the key in code at the three levels), with the transactions.
+- [research/deployments/README.md](research/deployments/README.md): what is on Sepolia and hegota-devnet-0 (an earlier
+  SLHDSA128s, SHRINCS, and ML-DSA with the key in code at the three levels), with the transactions.
 - research/CLAIMS.md has the measurements, research/SYNTHESIS.md the options, and research/DEAD-LEVERS.md what was
   tried and does not work.
 

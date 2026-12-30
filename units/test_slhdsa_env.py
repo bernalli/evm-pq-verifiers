@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """The SLH-DSA programs, and SHRINCS which shares their core, in two conditions that the vectors do not reach: the
 SHA-256 precompile is not there, and the caller chooses the gas. Two findings of the audit of 2026-12-23
-(research/CLAIMS.md, C28) are tested here, on SLHDSA128s, SLHDSA192s, SHRINCS, SLHDSA128s2 and SLHDSA128s2I:
+(research/CLAIMS.md, C28) are tested here, on SLHDSA128s, SLHDSA128sI, SLHDSA192s and SHRINCS:
 
   1. With no precompile at address 2 (an account with no code), every call of it succeeds and computes nothing.
      The answer must then never be 1: each program requires that its last call returned the 32 bytes of a hash.
-     Before that test was added, SLHDSA128s accepted a signature of zeros whose one chain value was PK.root, and
+     Before that test was added, the first SLHDSA128s (removed since) accepted a signature of zeros whose one chain value was PK.root, and
      SLHDSA192s a forgery made from one valid signature (units/data/*_forged_without_precompile.hex, found by the
      audit). SHRINCS's stateless path had the same fault, and its forgery is the same kind (the byte 255, zeros, and
      sl_root as the last chain value of the top layer; added by the audit of 2026-12-24, which found that this test
@@ -14,9 +14,9 @@ SHA-256 precompile is not there, and the caller chooses the gas. Two findings of
 
   2. The calls that hash the message are priced by its length. When one fails for want of gas, the program must
      fail, not answer 0: otherwise a caller who chooses the gas limit has a valid signature answered 0. Before,
-     SLHDSA128s answered 0 to a valid signature of a 65,536-byte message at gas limits from 37,250 to 46,075, and
+     that program answered 0 to a valid signature of a 65,536-byte message at gas limits from 37,250 to 46,075, and
      SHRINCS to a stateful one at limits from 37,525 to 46,300. A valid signature of such a message is run on
-     SLHDSA128s, SLHDSA128s2, SLHDSA128s2I and SHRINCS, a stateful signature and a stateless one, at every limit from
+     SLHDSA128s, SLHDSA128sI and SHRINCS, a stateful signature and a stateless one, at every limit from
      25,000 to 60,000 by steps of 25. (SLHDSA192s hashes the message in its own code, with no call.)
 
     .venv/bin/python units/test_slhdsa_env.py        (needs the package slh-dsa, as ref/slhdsa_vectors.py)
@@ -35,7 +35,7 @@ import slhdsa
 import slhdsa_ref as ref
 import slhdsa_vectors
 
-PROGRAMS = ["SLHDSA128s", "SLHDSA192s", "SHRINCS", "SLHDSA128s2", "SLHDSA128s2I"]
+PROGRAMS = ["SLHDSA128s", "SLHDSA128sI", "SLHDSA192s", "SHRINCS"]
 EMPTY, REVERTS = "", "5f5ffd"                       # the account at 0x42: no code; PUSH0 PUSH0 REVERT
 HERE = "0x" + "00" * 19 + "aa"
 AT42 = "0x" + "00" * 19 + "42"
@@ -53,14 +53,14 @@ def instructions(code):
 
 def redirected(name):
     """The program's bytes with every PUSH1 2 that names the precompile changed to PUSH1 0x42: one followed by
-    GAS STATICCALL, or, in the "2" programs, the one that pushes K2 (followed by PUSH1 16, K16)."""
+    GAS STATICCALL, or, in SLHDSA128s and SLHDSA128sI, the one that pushes K2 (followed by PUSH1 16, K16)."""
     code = bytearray(bytes.fromhex(pq.code_of(name)))
     ins = instructions(bytes(code))
     places = []
     for k, (i, op, arg) in enumerate(ins):
         if op == 0x60 and arg == b"\x02" and k + 2 < len(ins):
             calls = [ins[k + 1][1], ins[k + 2][1]] == [0x5a, 0xfa]
-            k2 = name.startswith("SLHDSA128s2") and ins[k + 1][1] == 0x60 and ins[k + 1][2] == b"\x10"
+            k2 = name.startswith("SLHDSA128s") and ins[k + 1][1] == 0x60 and ins[k + 1][2] == b"\x10"
             if calls or k2:
                 code[i + 1] = 0x42
                 places.append(i)
@@ -89,7 +89,7 @@ def without_precompile():
                 count += 1
         print("%-14s %2d places of the precompile; %3d valid vectors, with no code there and with a revert: never 1"
               % (name, len(places), len(valid)))
-    forged = [("SLHDSA128s", "slhdsa128s_forged_without_precompile.hex"), ("SLHDSA128s2", "slhdsa128s_forged_without_precompile.hex"),
+    forged = [("SLHDSA128s", "slhdsa128s_forged_without_precompile.hex"),
               ("SLHDSA192s", "slhdsa192s_forged_without_precompile.hex"), ("SHRINCS", "shrincs_forged_without_precompile.hex")]
     for name, file in forged:
         data = bytes.fromhex(open(os.path.join(ROOT, "units", "data", file)).read().strip())
@@ -103,7 +103,7 @@ def without_precompile():
 
 
 def long_inputs():
-    """A valid signature of a 65,536-byte message for SLHDSA128s (and SLHDSA128s2, and SLHDSA128s2I with the two bytes
+    """A valid signature of a 65,536-byte message for SLHDSA128s (and SLHDSA128sI with the two bytes
     of M' before the message), and for SHRINCS a stateful one and a stateless one (by the BIP's implementation)."""
     import shrincs
     import shrincs_vectors
@@ -119,7 +119,7 @@ def long_inputs():
     sk, lpk = impl.shrincs_keygen(hashlib.shake_256(b"units/test_slhdsa_env.py").digest(48), bytes([0, 3]))
     lsig = impl.shrincs_sign(msg, b"", sk, None, None)
     assert lsig[0] == 255 and shrincs.verify(lpk, lsig, msg)
-    return [("SLHDSA128s", pk + sig + msg), ("SLHDSA128s2", pk + sig + msg), ("SLHDSA128s2I", pk + sig + b"\x00\x00" + msg),
+    return [("SLHDSA128s", pk + sig + msg), ("SLHDSA128sI", pk + sig + b"\x00\x00" + msg),
             ("SHRINCS", spk + ssig + msg), ("SHRINCS", lpk + lsig + msg)]
 
 

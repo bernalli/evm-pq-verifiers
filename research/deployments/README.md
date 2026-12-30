@@ -12,6 +12,10 @@ nothing of the message that it names.
 
 ## The contracts
 
+SLHDSA128s is here the first verifier of that name, which was in src/ until 2026-12-30 (last at commit cd3aeea, 1,129
+bytes of code). The program that has the name since, src/slhdsa/geas/SLHDSA128s.eas, is another one and is not
+deployed: the addresses below hold the code of the commits that each line names.
+
 | Program | Network | Address | Deployment |
 |---|---|---|---|
 | SLHDSA128s | Sepolia (11155111) and hegota-devnet-0 (705632405) | `0x91a0f60b7d6acfc1df1d44ea1b706aca5f37a355` | 2026-12-23, the code of commit 4f7460c: Sepolia tx `0x116c160ddf01298e8b0e3c84e1b9c697c071bbbd6c52931801b9a7b68fc47451`, Hegota tx `0x993487e98c5cfa2185da0888cc7a8077007dbfea0a35cd6940d0e7087ac85d7c`, 1,933,867 gas each |

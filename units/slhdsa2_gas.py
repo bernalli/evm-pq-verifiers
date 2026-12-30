@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""The gas of SLHDSA128s2 next to ParallaxProtocol/slh-dsa-sha2-128s-evm's runtime (ref/slhdsa_parallax.py), the
-best public verifier of SLH-DSA-SHA2-128s that this repository knows, and next to SLHDSA128s, its first one.
+"""The gas of SLHDSA128s next to ParallaxProtocol/slh-dsa-sha2-128s-evm's runtime (ref/slhdsa_parallax.py), the
+best public verifier of SLH-DSA-SHA2-128s that this repository knows.
 
-The three are run on the same inputs: the 21 signatures by OpenSSL of Parallax's test data, each with its
+The two are run on the same inputs: the 21 signatures by OpenSSL of Parallax's test data, each with its
 32-byte digest as the message and an empty context (their `verify` with a key of 32 bytes; ours with
-pk || sig || digest). These signatures were made with a context, so most are refused here, by all three alike:
-the gas of none of the three depends on the answer, only on how many steps the chains of the seven one-time
+pk || sig || digest). These signatures were made with a context, so most are refused here, by both alike:
+the gas of neither depends on the answer, only on how many steps the chains of the seven one-time
 signatures run, which the message and the signature give (`steps`). For each program the law
 gas = fixed + slope x steps is fitted on the 21 by least squares, and printed with what it gives at the mean
 number of steps of a signature (1,869.86, research/SLH-SCHEME.md) and at the most (3,570: every digit 0).
 
-SLHDSA128s2I, which is given M', is set against their `verifyInternal`, on M' of 34 bytes (0 || 0 || digest) and
+SLHDSA128sI, which is given M', is set against their `verifyInternal`, on M' of 34 bytes (0 || 0 || digest) and
 on M' of 53 bytes (their context, under which 12 of the 21 are valid).
 
 Then the gas of the instructions of each program, the price of the precompile's calls left out, by part of the
 verification, on the first of the signatures: what `evm run --trace` counts between the calls.
 
-The script fails if SLHDSA128s2 does not take less gas than Parallax's runtime on every signature, or
-SLHDSA128s2I on every M'.
+The script fails if SLHDSA128s does not take less gas than Parallax's runtime on every signature, or
+SLHDSA128sI on every M'.
 
     python3 units/slhdsa2_gas.py
 """
@@ -104,31 +104,30 @@ def parts(code, data):
 
 
 def main():
-    new, internal, old, theirs = pq.code_of("SLHDSA128s2"), pq.code_of("SLHDSA128s2I"), pq.code_of("SLHDSA128s"), parallax.code()
+    new, internal, theirs = pq.code_of("SLHDSA128s"), pq.code_of("SLHDSA128sI"), parallax.code()
     signatures = parallax.openssl()
-    print("code: SLHDSA128s2 %d bytes, SLHDSA128s2I %d, Parallax %d, SLHDSA128s %d" % tuple(len(c) // 2 for c in (new, internal, theirs, old)))
+    print("code: SLHDSA128s %d bytes, SLHDSA128sI %d, Parallax %d" % tuple(len(c) // 2 for c in (new, internal, theirs)))
     gas = lambda code, data: pq.run(code, data)[1]
     empty = [b"\x00\x00" + digest for pk, digest, sig, valid, note in signatures]
     steps = [parallax.steps(pk, sig, m) for (pk, digest, sig, valid, note), m in zip(signatures, empty)]
     compared("a message of 32 bytes, an empty context (%d to %d steps):" % (min(steps), max(steps)), steps, {
-        "SLHDSA128s2": [gas(new, pk + sig + digest) for pk, digest, sig, valid, note in signatures],
-        "Parallax, verify": [gas(theirs, parallax.verify(pk, digest, sig)) for pk, digest, sig, valid, note in signatures],
-        "SLHDSA128s": [gas(old, pk + sig + digest) for pk, digest, sig, valid, note in signatures]})
+        "SLHDSA128s": [gas(new, pk + sig + digest) for pk, digest, sig, valid, note in signatures],
+        "Parallax, verify": [gas(theirs, parallax.verify(pk, digest, sig)) for pk, digest, sig, valid, note in signatures]})
     compared("M' of 34 bytes, 0 || 0 || digest:", steps, {
-        "SLHDSA128s2I": [gas(internal, pk + sig + m) for (pk, digest, sig, valid, note), m in zip(signatures, empty)],
+        "SLHDSA128sI": [gas(internal, pk + sig + m) for (pk, digest, sig, valid, note), m in zip(signatures, empty)],
         "Parallax, verifyInternal": [gas(theirs, parallax.verify_internal(pk, m, sig)) for (pk, digest, sig, valid, note), m in zip(signatures, empty)]})
     context = [bytes([0, len(parallax.CONTEXT)]) + parallax.CONTEXT + digest for pk, digest, sig, valid, note in signatures]
     steps = [parallax.steps(pk, sig, m) for (pk, digest, sig, valid, note), m in zip(signatures, context)]
     for (pk, digest, sig, valid, note), m in zip(signatures, context):
         assert pq.run(internal, pk + sig + m)[0] == (pq.ONE if valid else pq.REFUSED)
     compared("M' of 53 bytes, their context (%d of the %d are valid):" % (sum(v[3] for v in signatures), len(signatures)), steps, {
-        "SLHDSA128s2I": [gas(internal, pk + sig + m) for (pk, digest, sig, valid, note), m in zip(signatures, context)],
+        "SLHDSA128sI": [gas(internal, pk + sig + m) for (pk, digest, sig, valid, note), m in zip(signatures, context)],
         "Parallax, verifyInternal": [gas(theirs, parallax.verify_internal(pk, m, sig)) for (pk, digest, sig, valid, note), m in zip(signatures, context)],
         "Parallax, verify": [gas(theirs, parallax.verify(pk, digest, sig, parallax.CONTEXT)) for pk, digest, sig, valid, note in signatures]})
     pk, digest, sig, valid, note = signatures[0]
     ours, others = parts(new, pk + sig + digest), parts(theirs, parallax.verify(pk, digest, sig))
     print("the instructions by part, on the first signature (%d steps):" % parallax.steps(pk, sig, empty[0]))
-    print("  %-46s %11s %9s %7s" % ("", "SLHDSA128s2", "Parallax", ""))
+    print("  %-46s %11s %9s %7s" % ("", "SLHDSA128s", "Parallax", ""))
     for (name, a), (same, b) in zip(ours, others):
         print("  %-46s %11d %9d %+7d" % (name, a, b, a - b))
 

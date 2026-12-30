@@ -11,7 +11,7 @@ What is checked:
      (--show-addrnd), and research/slh/scheme/signer.py, a Python signer written apart, must make the same
      signature of it. The index of the signature has the ladder's prefix, and the steps are the ones announced.
   4. Such signatures are standard ones: ref/slhdsa_ref.py, the package slh-dsa and OpenSSL each accept them, with
-     and without a context, and SLHDSA128s2 answers 1 for the gas of its cost law at the steps announced. Each of
+     and without a context, and SLHDSA128s answers 1 for the gas of its cost law at the steps announced. Each of
      the three rejects the signature with one bit changed.
   5. What is refused: a search with --deterministic or --addrnd, a key whose root is not its own.
 
@@ -41,7 +41,7 @@ SET = "SLH-DSA-SHA2-128s"
 BIN = os.path.join(ROOT, ".scratch", "slhgrind", "slhgrind")
 FILES = {"sigGen": "88ebee9d9aa95a38cd4ecf6c0bb63668782c3af9a931acbcd6364f86e6693347",
          "keyGen": "37e3005b8c9592ea602157e46eb7d9cd17d95455b9c5fc0c1a1a4726609c8592"}
-LAW = (83744, 233.863, 40)         # SLHDSA128s2: gas = 83,744 + 233.863 x steps, within 40 (units/slhdsa2_gas.py)
+LAW = (83744, 233.863, 40)         # SLHDSA128s: gas = 83,744 + 233.863 x steps, within 40 (units/slhdsa2_gas.py)
 
 # FIPS 205, 10.2.2: the object identifiers of the pre-hash functions, and the functions.
 OID = bytes.fromhex("0609608648016503040200")
@@ -157,7 +157,7 @@ def siggen_cases():
 
 
 def searches():
-    code = pq.code_of("SLHDSA128s2")
+    code = pq.code_of("SLHDSA128s")
     package = slhdsa.sha2_128s
     runs = [(0, 1), (0, 8), (1, 1), (1, 8), (2, 2)]
     for key_no in range(2):
@@ -196,15 +196,15 @@ def searches():
             # the verifier in the EVM, which takes an empty context: the gas of its cost law
             if not ctx:
                 out, gas = pq.run(code, pk + sig + msg)
-                assert out == pq.ONE, "SLHDSA128s2 does not accept"
+                assert out == pq.ONE, "SLHDSA128s does not accept"
                 assert abs(gas - (LAW[0] + LAW[1] * got["steps"])) <= LAW[2], "gas %d for %d steps" % (gas, got["steps"])
                 out, _ = pq.run(code, pk + bad + msg)
                 assert out == pq.ZERO
-                where = "SLHDSA128s2: %d gas" % gas
+                where = "SLHDSA128s: %d gas" % gas
             else:
-                out, gas = pq.run(pq.code_of("SLHDSA128s2I"), pk + sig + mprime)
+                out, gas = pq.run(pq.code_of("SLHDSA128sI"), pk + sig + mprime)
                 assert out == pq.ONE and abs(gas - (LAW[0] + LAW[1] * got["steps"])) <= 2 * LAW[2]
-                where = "SLHDSA128s2I: %d gas" % gas
+                where = "SLHDSA128sI: %d gas" % gas
             print("key %d, %d levels, %d candidates, %s context: %d steps %s, %d draws; ref, slh-dsa and OpenSSL accept; %s"
                   % (key_no, levels, candidates, "a" if ctx else "no", got["steps"], got["layers"], got["draws"], where))
 

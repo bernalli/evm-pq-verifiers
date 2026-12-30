@@ -1,5 +1,10 @@
 # SLH-DSA-SHA2-128s on the EVM: the cheapest exact verifier, instruction by instruction
 
+> Names. This document is a record and keeps the names of its time. Until 2026-12-30 `SLHDSA128s` was the first
+> verifier of SLH-DSA-SHA2-128s (lib/SLHDSACore.eas with n = 16; removed, last at commit cd3aeea), and `SLHDSA128s2`,
+> `SLHDSA128s2I` and `lib/SLHDSA2Core.eas` were the programs now named `SLHDSA128s`, `SLHDSA128sI` and
+> `lib/SLHDSA128sCore.eas` (vectors/SLHDSA128s2I.json is now vectors/SLHDSA128sI.json).
+
 Research note, 2026-12-20. Objective, contract and machine: `research/SLH-BRIEF.md` (exact FIPS 205
 `slh_verify` for SLH-DSA-SHA2-128s, pure, empty context; 2,086 SHA-256 precompile calls are fixed; the
 program's own instructions are what is attacked). Working directory of this note:

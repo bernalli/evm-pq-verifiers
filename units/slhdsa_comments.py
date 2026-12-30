@@ -1,4 +1,5 @@
-"""Has geas check every stack comment of the SLH-DSA verifiers, of SHRINCS's, and of what they include.
+"""Has geas check every stack comment of SLHDSA192s, of SHRINCS, and of what they include (units/slhdsa2_comments.py
+does it for SLHDSA128s and SLHDSA128sI).
 
 geas's stack checker does not follow a jump whose way back it does not see: a jump into the ladder or into the
 routine Sha512Block comes back by a jump to a place that was pushed, the label of the next line. Past such a jump
@@ -20,9 +21,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import pq
 
-SOURCES = ["src/slhdsa/geas/lib/SLHDSACore.eas", "src/slhdsa/geas/lib/Sha512.eas", "src/slhdsa/geas/SLHDSA128s.eas", "src/slhdsa/geas/SLHDSA192s.eas", "src/shrincs/geas/SHRINCS.eas"]
-PROGRAMS = ["src/slhdsa/geas/SLHDSA128s.eas", "src/slhdsa/geas/SLHDSA192s.eas", "src/shrincs/geas/SHRINCS.eas"]
-CALLS = {"src/slhdsa/geas/lib/SLHDSACore.eas": 1, "src/slhdsa/geas/lib/Sha512.eas": 0, "src/slhdsa/geas/SLHDSA128s.eas": 0, "src/slhdsa/geas/SLHDSA192s.eas": 6, "src/shrincs/geas/SHRINCS.eas": 1}
+SOURCES = ["src/slhdsa/geas/lib/SLHDSACore.eas", "src/slhdsa/geas/lib/Sha512.eas", "src/slhdsa/geas/SLHDSA192s.eas", "src/shrincs/geas/SHRINCS.eas"]
+PROGRAMS = ["src/slhdsa/geas/SLHDSA192s.eas", "src/shrincs/geas/SHRINCS.eas"]
+CALLS = {"src/slhdsa/geas/lib/SLHDSACore.eas": 1, "src/slhdsa/geas/lib/Sha512.eas": 0, "src/slhdsa/geas/SLHDSA192s.eas": 6, "src/shrincs/geas/SHRINCS.eas": 1}
 
 
 def linear(text):

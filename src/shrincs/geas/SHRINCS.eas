@@ -13,7 +13,7 @@
 ;;; 255: the stateless one, the SLH-DSA construction of FIPS 205 with SHA-256 and a parameter set that FIPS 205
 ;;; does not approve (so not a FIPS 205 signature):
 ;;; n = 16, h = 45, d = 5, h' = 9, a = 13, k = 10, w = 16. The signature is 5,777 bytes: this byte, then what
-;;; SLHDSACore.eas verifies, as in SLHDSA128s.eas. The message that is signed is sf_root || msg, so that
+;;; SLHDSACore.eas verifies. The message that is signed is sf_root || msg, so that
 ;;;
 ;;;     H_msg = MGF1-SHA-256(R || PK.seed || SHA-256(R || PK.seed || sl_root || 0 || 0 || sf_root || msg), 24)
 ;;;
@@ -36,7 +36,7 @@
 ;;; ancestors is H of its two children under the address that has its height as the layer, its index as the tree
 ;;; and the type 18. The root must be sf_root.
 ;;;
-;;; Memory, as in SLHDSA128s.eas:
+;;; Memory:
 ;;;
 ;;;     0       the F region, which is also the node region: PK.seed and zeros (64 bytes), an address (22), then
 ;;;             the value of a chain or a FORS secret (16 bytes), or the two children of a node (32)
@@ -46,9 +46,17 @@
 ;;;     DIG     the digest of the message, then code
 ;;;     MB      what the digest of the message is the hash of, in two calls
 ;;;
-;;; The calls of the precompile are as SLHDSA128s.eas says: the two that hash the message are tested, no other
-;;; is priced above 312 gas, and the program ends with one more, on no bytes, which is tested, so that no answer
-;;; is given by a run in which a hash was not computed.
+;;; The calls of the precompile. A call of it fails in two cases only: the depth of the calls is 1024, and then
+;;; every call of this execution fails; or the gas that the call is given, all but one 64th of what is left, is
+;;; below its price, and then less than a 63rd of that price is left. The two calls that hash the message are
+;;; tested: their price grows with the message, and if one fails the program executes INVALID, which fails the
+;;; execution (answering that the signature is bad would let a caller who chooses the gas limit have a valid
+;;; signature refused). No other call is priced above 312 gas (T of a one-time key's ends, 646 bytes), so after
+;;; one that fails less than 5 gas is left. The program ends with one more call of the precompile, on no bytes,
+;;; which is tested: it fails at depth 1024, and with 5 gas it cannot be paid, so that the execution runs out of
+;;; gas. Either way no answer is given by a run in which a hash was not computed. The answer also takes that this
+;;; last call returned 32 bytes: were there no precompile at address 2 (an account with no code), every call
+;;; would succeed and compute nothing, and the signature is then refused.
 ;;;
 ;;; A stateful verification takes 63,224 gas and 364 more for each of the 255 - h siblings, on a message of 32
 ;;; bytes (63,588 to 156,044): the 240 steps of the chains, whatever the signature is, and 4 other hashes. A

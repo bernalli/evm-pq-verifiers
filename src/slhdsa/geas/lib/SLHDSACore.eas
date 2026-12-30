@@ -1,10 +1,12 @@
 ;;; SPDX-License-Identifier: MIT OR Apache-2.0
 ;;; SLH-DSA (FIPS 205) with SHA-2: the verification of a signature on the EVM, in geas (github.com/fjl/geas). This
-;;; file emits no code: it defines the constants and the macros that three verifiers are made of,
+;;; file emits no code: it defines the constants and the macros that two verifiers are made of,
 ;;;
-;;;     SLHDSA128s.eas    SLH-DSA-SHA2-128s, whose three hash functions F, H and T are SHA-256
 ;;;     SLHDSA192s.eas    SLH-DSA-SHA2-192s, whose F is SHA-256 and whose H and T are SHA-512
-;;;     SHRINCS.eas       SHRINCS (BIP 363), whose stateless signatures are SLH-DSA's with other parameters
+;;;     SHRINCS.eas       SHRINCS (BIP 363), whose stateless signatures are SLH-DSA's with other parameters, and
+;;;                       whose three hash functions F, H and T are SHA-256
+;;;
+;;; (SLH-DSA-SHA2-128s has a core of its own, written for gas: SLHDSA128sCore.eas.)
 ;;;
 ;;; A verifier is, in this order: a jump of LADDER bytes over the ladder; %Ladder, the steps of a chain; its own
 ;;; code, which computes the digest of the message (H_msg), runs %Fors and %Hypertree, and answers. It defines the
@@ -26,7 +28,7 @@
 ;;; node at %Climb.
 ;;;
 ;;; The calls of SHA-256 in this file do not test that the call succeeded. A program that includes it ends with a
-;;; call of the precompile that it does test, after all of these: see SLHDSA128s.eas.
+;;; call of the precompile that it does test, after all of these: SLHDSA192s.eas and SHRINCS.eas say how.
 ;;;
 ;;; Every instruction is followed by the stack that it leaves, top first: of a macro, the part of the stack that
 ;;; it works on. geas checks these comments as far as it follows the stack: not past a jump into the ladder or

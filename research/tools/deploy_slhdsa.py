@@ -11,6 +11,10 @@ ML-DSA. A third argument names the program: SLHDSA128s (if none) or SHRINCS.
                                          answered 0 to the first two: on the new address and on the old one
     deploy_slhdsa.py NETWORK send        one verification as a transaction: its receipt
 
+The deployments on record (research/deployments/README.md) are of the first SLHDSA128s, a smaller and dearer
+program that was removed on 2026-12-30 (its last commit is cd3aeea): this script now deploys the program that has
+the name since, at another address.
+
 NETWORK is `sepolia` (RPC in SEPOLIA_RPC_URL) or `hegota`. The key that signs is PRIVATE_KEY of the environment;
 it is never written. What is done is appended to research/deployments/NETWORK.json.
 """

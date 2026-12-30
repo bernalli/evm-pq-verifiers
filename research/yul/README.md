@@ -10,7 +10,7 @@ computed jump) or where a loop is short, and it is clearly ahead in code size on
 are mostly choices of arrangement that the geas could copy.
 
 **What the Yul taught is now in the geas** (P-521's arrangement, and the savings of [its section](#savings-ported-to-the-geas)):
-Yul takes from 4.4% less (SHRINCS, which it unrolls) to 4.4% more (SLHDSA128s2), and is ahead on five verifiers of nine,
+Yul takes from 4.4% less (SHRINCS, which it unrolls) to 4.4% more (SLHDSA128s), and is ahead on five verifiers of nine,
 by 1.1% at most apart from SHRINCS.
 
 **P521 shows it.** Its arrangement, ported from the Yul into the geas, made the geas 1.0% cheaper than the Yul; with more
@@ -28,7 +28,7 @@ The geas as it was at commit 9e48b4e, and as it is now; the Yul as it is now. A 
 | MLDSA87J2 | 711,806 | 707,932 | 705,715 | −0.31% | 21,348 / 20,608 |
 | FNDSA512 | 823,936 | 815,239 | 807,000 | −1.01% | 9,099 / 8,995 |
 | FNDSA1024 | 1,625,897 | 1,607,220 | 1,589,117 | −1.13% | 10,123 / 10,029 |
-| SLHDSA128s2 | 513,090 | 513,107 | 535,689 | **+4.40%** | 16,512 / 9,799 |
+| SLHDSA128s | 513,090 | 513,107 | 535,689 | **+4.40%** | 16,512 / 9,799 |
 | SLHDSA192s | 8,590,252 | 8,349,290 | 8,406,225 | +0.68% | 10,288 / 21,008 |
 | SHRINCS | 111,664 | 111,692 | 106,828 | −4.35% | 1,801 / 10,180 |
 | P521 | 4,078,958 | 3,668,270 | 3,761,479 | **+2.54%** | 22,862 / 24,119 |
@@ -71,7 +71,7 @@ the sections below are of before that change.
 Part of each gap is the language and part is the arrangement of the program. The Yul was written second, with the geas to
 learn from, so the table alone flatters Yul.
 
-- **SLHDSA128s2 (+4.4%): the language.** A chain of a one-time key takes 0 to 15 steps. The geas jumps into the middle of
+- **SLHDSA128s (+4.4%): the language.** A chain of a one-time key takes 0 to 15 steps. The geas jumps into the middle of
   a written-out ladder of 15; Yul has no computed jump, so each step tests whether it is one of those to do. That is about
   90 gas for each of the 245 chains. Leaving out the calls of SHA-256, the Yul spends 32% more (92,366 against 69,740 on
   the signature that `tools/yul.py profile` runs).
@@ -131,7 +131,7 @@ X, Y and Z are anything.
 ### What geas gives besides gas
 
 - Smaller code on two programs: SHRINCS is 5.8 times smaller (1.8 times with the same loops), SLHDSA192s 2 times. For
-  SLHDSA128s2 it is the Yul that is smaller.
+  SLHDSA128s it is the Yul that is smaller.
 - What is written is what runs. The gas of a Yul program depends on settings that have no stable best choice (below).
 
 ## Savings ported to the geas
@@ -175,7 +175,7 @@ Tested: every vector of the 24 verifiers whose code changed; NIST's ACVP cases f
 
 Not tried in geas, so these are estimates:
 
-- SHRINCS on the layout of SLHDSA128s2: about 37,000 gas on a stateless signature.
+- SHRINCS on the layout of SLHDSA128s: about 37,000 gas on a stateless signature.
 - FN-DSA's decoding in the order of the Yul; the ML-DSA-44 kernels as solc schedules them, about 3,600 gas a signature.
 
 ## Method
@@ -184,7 +184,7 @@ Not tried in geas, so these are estimates:
   same operations in the same order as Yul expressions. The files say so at the top; do not edit them.
 - **The verifiers are written by hand**, with the algorithm and the layout of the geas as the starting point, then arranged
   for solc.
-- **`verbatim` is refused.** It lets assembly through, and would measure geas against itself. With it, SLHDSA128s2 would
+- **`verbatim` is refused.** It lets assembly through, and would measure geas against itself. With it, SLHDSA128s would
   take 514,101 gas, level with the geas.
 - **solc is given every chance**: `tools/yul.py tune` compiles a program under many settings, and the best is written in
   its first line, `//@solc`.
@@ -218,8 +218,8 @@ where SampleInBall needs a second block was reached only in a build that forces 
 
 ## What has no Yul
 
-The ML-DSA families other than J2 (the standard key, X, K, H, C, P, Expand, Register), SLHDSA128s and P521H. SLHDSA128s2I
-is SLHDSA128s2 with another constant.
+The ML-DSA families other than J2 (the standard key, X, K, H, C, P, Expand, Register) and P521H. SLHDSA128sI
+is SLHDSA128s with another constant.
 
 ## Running
 

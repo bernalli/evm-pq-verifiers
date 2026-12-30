@@ -1,4 +1,4 @@
-"""SLHDSA128s2 and SLHDSA128s2I: what is tested of them besides their vectors, NIST's ACVP file
+"""SLHDSA128s and SLHDSA128sI: what is tested of them besides their vectors, NIST's ACVP file
 (units/test_slhdsa_acvp.py) and the fuzz (units/fuzz_slhdsa2.py).
 
 1. The ladders. Each of the 34 ladders that a computed jump enters has a JUMPDEST at FIRST_RUNG + 16 d after its
@@ -6,8 +6,8 @@
 2. ParallaxProtocol/slh-dsa-sha2-128s-evm's test data (ref/slhdsa_parallax.py), a second source of cases: NIST's
    ACVP sample vectors of several releases (399 cases: internal, pure with contexts, pre-hash, signatures of
    7,855 to 7,857 bytes), the SPHINCS+ reference implementation's (150), OpenSSL's (21, signed with a context).
-   Each is run on SLHDSA128s2I as pk || signature || M', and when M' starts with 0 || 0 and the signature has
-   its length, on SLHDSA128s2 and on SLHDSA128s as pk || signature || message. The answer must be the file's,
+   Each is run on SLHDSA128sI as pk || signature || M', and when M' starts with 0 || 0 and the signature has
+   its length, on SLHDSA128s as pk || signature || message. The answer must be the file's,
    and ref/slhdsa_ref.py's. Parallax's own runtime is run on the same cases (verifyInternal).
 3. Gas limits. A valid input and an invalid one, each at limits below what it takes: the run must fail. No
    limit gives an answer, so none gives a wrong one: a call of the precompile that fails for want of gas leaves
@@ -65,9 +65,7 @@ def ladders(name):
 
 
 def second_source():
-    new, internal, old, theirs = (pq.code_of(n) for n in ("SLHDSA128s2", "SLHDSA128s2I", "SLHDSA128s")), None, None, None
-    new, internal, old = new
-    theirs = parallax.code()
+    new, internal, theirs = pq.code_of("SLHDSA128s"), pq.code_of("SLHDSA128sI"), parallax.code()
     sets = {"acvp-sha2-128s": parallax.cases("acvp-sha2-128s"), "sphincs-sha2-128s": parallax.cases("sphincs-sha2-128s"),
             "openssl-sha2-128s": [(note, pk, bytes([0, len(parallax.CONTEXT)]) + parallax.CONTEXT + digest, sig, valid) for pk, digest, sig, valid, note in parallax.openssl()]
                                + [(note + ", no context", pk, b"\x00\x00" + digest, sig, None) for pk, digest, sig, valid, note in parallax.openssl()]}
@@ -78,16 +76,15 @@ def second_source():
             expected = parallax.answer_internal(data)
             assert valid is None or expected == valid, "%s: ref/slhdsa_ref.py and the file differ" % what
             assert len(sig) == P.sig or not expected
-            said(pq.run(internal, data)[0], expected, "SLHDSA128s2I, " + what)
+            said(pq.run(internal, data)[0], expected, "SLHDSA128sI, " + what)
             direct = 0
             if m[:2] == b"\x00\x00" and len(sig) == P.sig:
-                said(pq.run(new, pk + sig + m[2:])[0], expected, "SLHDSA128s2, " + what)
-                said(pq.run(old, pk + sig + m[2:])[0], expected, "SLHDSA128s, " + what)
+                said(pq.run(new, pk + sig + m[2:])[0], expected, "SLHDSA128s, " + what)
                 direct = 1
             out = pq.run(theirs, parallax.verify_internal(pk, m, sig))[0]
             return expected, direct, out == (pq.ONE if expected else pq.REFUSED)
         results = list(POOL.map(one, cases))
-        print("%s: %d cases, %d valid, every answer of SLHDSA128s2I the file's and the reference's; %d also on SLHDSA128s2 and SLHDSA128s; Parallax's runtime differs on %d" % (
+        print("%s: %d cases, %d valid, every answer of SLHDSA128sI the file's and the reference's; %d also on SLHDSA128s; Parallax's runtime differs on %d" % (
             name, len(results), sum(r[0] for r in results), sum(r[1] for r in results), sum(not r[2] for r in results)))
 
 
@@ -100,10 +97,10 @@ def inputs():
 
 def limits(count):
     rng = random.Random("limits")
-    for name in ("SLHDSA128s2", "SLHDSA128s2I"):
+    for name in ("SLHDSA128s", "SLHDSA128sI"):
         code = pq.code_of(name)
         for data in inputs():
-            data = data if name.endswith("2") else data[:HEAD] + b"\x00\x00" + data[HEAD:]         # M' for the one that is given it
+            data = data[:HEAD] + b"\x00\x00" + data[HEAD:] if name.endswith("I") else data         # M' for the one that is given it
             out, full = pq.run(code, data)
             assert out in (pq.ONE, pq.REFUSED)
             tried = sorted(set(list(range(full - 60, full)) + [rng.randrange(full) for _ in range(count)] + [1, 20, 100, 400, 1000]))
@@ -117,7 +114,7 @@ def elsewhere(name, address):
     """The code of the program `name` with SHA256 = `address`."""
     with tempfile.TemporaryDirectory() as copy:
         layout.copy_geas(copy)
-        core = os.path.join(copy, layout.geas_lib("SLHDSA2Core") + ".eas")
+        core = os.path.join(copy, layout.geas_lib("SLHDSA128sCore") + ".eas")
         text, changed = re.subn(r"^#define SHA256 = 2 ", "#define SHA256 = %d " % address, open(core).read(), flags=re.M)
         assert changed == 1
         open(core, "w").write(text)
@@ -133,7 +130,7 @@ def no_precompile():
     root = valid[P.n:2 * P.n]
     made = valid[:2 * P.n] + root * (P.sig // P.n) + valid[HEAD:]       # every hash value of the signature is PK.root
     zeros = bytes(HEAD + 32)
-    for name in ("SLHDSA128s2", "SLHDSA128s2I"):
+    for name in ("SLHDSA128s", "SLHDSA128sI"):
         code = elsewhere(name, address)
         assert len(code) == len(pq.code_of(name))
         for what, callee in callees.items():
@@ -145,7 +142,7 @@ def no_precompile():
 
 
 def main(argv):
-    for name in ("SLHDSA128s2", "SLHDSA128s2I"):
+    for name in ("SLHDSA128s", "SLHDSA128sI"):
         print("%s: %d ladders, a JUMPDEST at each of their 16 entries" % (name, ladders(name)))
     second_source()
     limits(int(argv[0]) if argv else 150)

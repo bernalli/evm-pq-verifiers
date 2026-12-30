@@ -157,7 +157,8 @@ Execution, mean of 100 signatures of 32-byte messages, every account cold (go-et
 
 | ML-DSA | 44 | 65 | 87 |
 |---|---|---|---|
-| ZKNox, perf/mldsa-evm-kernels b530378 (their figure) | 517,536 | 618,042 | 863,407 |
+| ZKNox eb194b8, key in calldata | 465,508 | 567,398 | 789,868 |
+| ZKNox eb194b8, DFQ\*X2H (600 bytes of hint, key in code) | 351,699 | 422,689 | 571,034 |
 | Standalone, standard key | 3.07M | 4.73M | 7.28M |
 | X | 796k | 1.10M | 1.20M |
 | K | 502,859 | 603,789 | 846,668 |
@@ -171,6 +172,14 @@ Execution, mean of 100 signatures of 32-byte messages, every account cold (go-et
 | J2I, MLDSA44I (M' given) | 376,252, 379,859 | 481,927, 488,596 | 689,646, 699,373 |
 | J2M, MLDSA44M (mu given) | 353,801, 357,300 | 459,251, 465,811 | 688,424, 698,042 |
 | KP (packed key) | 626,072 | 804,308 | 1,156,031 |
+
+The ZKNox rows are ZKNoxHQ/ETHDILITHIUM at eb194b8, on the 100 signatures of the other rows (units/mldsa_2_gas.py,
+seed 1), every account cold, under Osaka's rules, without a proxy; behind a cold ERC-1967 proxy they take 10,306 /
+15,863 / 28,376 more (key in calldata) and 2,877 / 3,058 / 3,328 more (DFQ\*X2H). The hint of DFQ\*X2H is, like the
+junctions, three states of the last hash, each compared in full: no assumption. Its key is another one, compiled off
+chain into 3 / 4 / 6 contracts that the account must check, and dearer to install: 11.26M / 19.02M / 29.64M by their
+figures, as transactions, where code costs 200 gas a byte (Register executes 5.87M / 10.55M / 18.94M). The headers of
+the programs and the records in research/ compare with an earlier ZKNox commit, b530378: 517,536 / 618,042 / 863,407.
 
 ### Junctions (J)
 

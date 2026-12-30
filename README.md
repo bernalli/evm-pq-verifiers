@@ -59,6 +59,10 @@ and returns nothing. A caller that is to go on after a bad signature must handle
 the signature is not given: a signature of another length moves the place where the message starts, and the input is
 then read as the signature of the standard length and the rest.
 
+Verify with `STATICCALL`, which sends no ETH. `SLHDSA128s`, `MLDSA65JC2` and `MLDSA65Register` refuse a call
+that sends ETH: it reverts. The other programs, the kernels among them, do not look at the value of a call: ETH sent
+to them in a call that succeeds stays there, with no way to send it back.
+
 No input makes a verifier return 1 for a signature that the scheme refuses, in any of the tests; the page of each
 scheme has the conditions of its programs.
 

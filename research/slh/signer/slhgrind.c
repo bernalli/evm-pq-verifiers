@@ -4,7 +4,7 @@
  * randomizer. What is added is around it: the signer draws many values of `addrnd` from the system's random bit
  * generator, and signs with the one whose signature makes a verifier walk the fewest WOTS+ chain steps. No
  * verifier can tell, and none has to change. The cost of a verifier in gas is a fixed part plus about 234 a step
- * (SLHDSA128s: 83,755 + 233.865 x steps).
+ * (SLHDSA128s: 83,770 + 233.865 x steps).
  *
  * How the search is made cheap (research/SLH-SCHEME.md, B):
  *

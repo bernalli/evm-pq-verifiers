@@ -38,6 +38,17 @@ contract VerifiersTest {
         return true;
     }
 
+    /// SLHDSA128s and MLDSA65JC2 refuse value, which they could never give back: on an input that they answer 1, the
+    /// same call with 1 wei must revert with the word 0, and the wei must not stay there.
+    function refusesValue(string memory name, address verifier, bytes memory input) internal {
+        bytes32 h = keccak256(bytes(name));
+        if (h != keccak256("SLHDSA128s") && h != keccak256("MLDSA65JC2")) return;
+        (bool ok, bytes memory out) = verifier.call{value: 1}(input);
+        require(!ok && out.length == 32 && uint256(bytes32(out)) == 0 && verifier.balance == 0, string.concat(name, ": value is not refused"));
+        (ok, out) = verifier.call(input);
+        require(ok && uint256(bytes32(out)) == 1, string.concat(name, ": the same call without value is refused"));
+    }
+
     function check(string memory name) internal {
         checkOn(name, name);
     }
@@ -60,6 +71,7 @@ contract VerifiersTest {
             uint256 used = before - gasleft();
             require(out.length == 32, string.concat(name, ": no answer to ", vm.parseJsonString(json, at(count, ".name"))));
             require(ok == valid && uint256(bytes32(out)) == (valid ? 1 : 0), string.concat(name, ": wrong answer to ", vm.parseJsonString(json, at(count, ".name"))));
+            if (valid) refusesValue(name, verifier, input);
             if (valid && used > most) most = used;
             if (valid && used < least) least = used;
         }
@@ -275,6 +287,7 @@ contract VerifiersTest {
         require(out.length == 32, string.concat(t.name, ": no answer to ", vm.parseJsonString(json, at(i, ".name"))));
         require(ok == valid && uint256(bytes32(out)) == (valid ? 1 : 0), string.concat(t.name, ": wrong answer to ", vm.parseJsonString(json, at(i, ".name"))));
         t.count++;
+        if (valid) refusesValue(t.name, t.verifier, input);
         if (valid && used < t.least) t.least = used;
         if (valid && used > t.most) t.most = used;
     }
@@ -504,7 +517,7 @@ contract VerifiersTest {
     }
 
     /// The inputs that the two programs refuse: another length, another number of chunk. No bytes, and no failure.
-    function refused(Registry memory r, bytes memory pk) internal view {
+    function refused(Registry memory r, bytes memory pk) internal {
         bytes[4] memory inputs = [pk, bytes.concat(pk, hex"0000"), bytes.concat(pk, bytes1(uint8(r.chunks + 1))), bytes.concat(pk, hex"ff")];
         for (uint256 i = 0; i < 4; i++) {
             (bool ok, bytes memory out) = r.expand.staticcall(inputs[i]);
@@ -514,6 +527,13 @@ contract VerifiersTest {
         }
         (bool whole, bytes memory none) = r.register.staticcall(bytes.concat(pk, bytes1(uint8(r.chunks))));
         require(whole && none.length == 0, string.concat(r.set, ": a registration of the whole key"));
+        // MLDSA65Register refuses value: with 1 wei the registration of each chunk reverts, with no data, and so does
+        // an input that is refused; the same registrations without value follow, in `register`
+        if (keccak256(bytes(r.set)) != keccak256("MLDSA65")) return;
+        for (uint256 c = 0; c < 3; c++) {
+            (whole, none) = r.register.call{value: 1}(c < 2 ? bytes.concat(pk, bytes1(uint8(c))) : bytes(""));
+            require(!whole && none.length == 0 && r.register.balance == 0, "MLDSA65Register: value is not refused");
+        }
     }
 
     /// One verifier on one input: it must return the word 1 if `valid`, and revert with the word 0 if not.

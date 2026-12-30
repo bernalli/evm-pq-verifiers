@@ -8,7 +8,7 @@ that save hashing (the junctions) and the message.
 | | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
 |---|---|---|---|
 | Program | MLDSA44JC2 | MLDSA65JC2 | MLDSA87JC2 |
-| **Verification, execution** | **379,856** | **488,593** | **699,370** |
+| **Verification, execution** | **379,856** | **488,608** | **699,370** |
 | Verification, all that a transaction pays | 446k | 570k | 803k |
 | Input, with a 32-byte message | 3,072 bytes | 3,981 bytes | 5,319 bytes |
 | Registration of a key, once, execution | 5.87M | 10.55M in 2 calls | 18.94M in 3 calls |
@@ -39,7 +39,8 @@ verification. They are not secret: anyone computes them from the public key, the
 
     key_0 || .. || sig || junctions || msg
 
-It returns the word 1 for a signature and reverts with the word 0 if not. A call that fails with no data is no answer:
+It returns the word 1 for a signature and reverts with the word 0 if not. MLDSA65JC2 also refuses a call that sends
+ETH, which it could never give back; MLDSA44JC2 and MLDSA87JC2 do not look. A call that fails with no data is no answer:
 too little gas, or a kernel that is absent.
 
 ## What it guarantees
@@ -62,7 +63,9 @@ NIST's 180 ACVP cases of signature verification are all answered as NIST says, o
 verifier with M' or mu as its last field; the caller formats M' and computes the pre-hash of the cases that have one
 ([below](#nists-acvp-cases-i-m)).
 
-The kernels and Register are on Sepolia and hegota-devnet-0 as they are here. **The JC2 programs there are older
+The kernels and Register are on Sepolia and hegota-devnet-0 as they are here, but for MLDSA65Register: since 2026-12-30
+it reverts if a call sends ETH, so it is another code at another address, and so are the contracts of the keys that it
+registers. **The JC2 programs there are older
 codes, which return the word 0 for a bad signature in a call that succeeds**: a caller must read the word
 ([research/deployments](../../research/deployments/README.md)).
 
@@ -150,7 +153,7 @@ Execution, mean of 100 signatures of 32-byte messages, every account cold (go-et
 | J2 (junctions) | 376,249 | 481,924 | 689,643 |
 | KC, KC2 (key in code) | 506,466, 458,112 | 610,458, 567,089 | 856,395, 794,973 |
 | HC, HC2 (hinted, key in code) | 368,474, 320,120 | 473,747, 430,378 | 676,738, 615,316 |
-| JC2 (junctions, key in code) | 379,856 | 488,593 | 699,370 |
+| JC2 (junctions, key in code) | 379,856 | 488,608 | 699,370 |
 | J2I, JC2I (M' given) | 376,252, 379,859 | 481,927, 488,596 | 689,646, 699,373 |
 | J2M, JC2M (mu given) | 353,801, 357,300 | 459,251, 465,811 | 688,424, 698,042 |
 | KP (packed key) | 626,072 | 804,308 | 1,156,031 |

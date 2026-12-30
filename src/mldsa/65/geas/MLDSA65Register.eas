@@ -16,7 +16,8 @@
 ;;;     creation that did not leave that code (too little gas for it).
 ;;;
 ;;; The call fails, with no answer, if it runs out of gas, if it is made where the state cannot be changed and the
-;;; contract is not there yet, or if the kernel MLDSAForward2.eas is not at the address below.
+;;; contract is not there yet, or if the kernel MLDSAForward2.eas is not at the address below. A call that sends
+;;; value reverts, with no data: this program could never give it back.
 ;;;
 ;;; What this gives. Let R be the address of this program (tools/kernels.py: a function of its code). An account
 ;;; that calls R with pk || 0 and with pk || 1, takes each answer only if it is 20 bytes, and keeps the two
@@ -55,10 +56,17 @@
 
 #define FORWARD = 0x378b1a8cb95120513d57b6ebe8a6bea4651b6ef3
 
+    ;; no value: it would stay here
+    callvalue          ; [value]
+    jumpi @Value       ; []
     %Expand            ; [size]
     %Register          ; []
 Refuse:                ; [c]
     stop               ; [c]
+Value:                 ; []
+    push 0             ; [0]
+    push 0             ; [0, 0]
+    revert             ; []
 
     %ExpandRoutines
     %KeccakRoutine

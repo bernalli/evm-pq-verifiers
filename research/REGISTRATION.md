@@ -36,13 +36,15 @@ Where the programs are, if the deterministic deployer creates them with the salt
 | MLDSA44Register | 0xdbbf4e3cf329fd4321e7f3cb90a864b9a269a9c9 |
 | MLDSA44ExpandP | 0x7fa39e9232e223dffa9cdade5b36bd0a2a21e9fb |
 | MLDSA65Expand | 0x5d1786382b145616c5f310f1cb6534979912af0d |
-| MLDSA65Register | 0x52f0cc7f2c55c1784e74c90ae4a68d83313f2c55 |
+| MLDSA65Register | 0x3b0b9d362ccabf5f84c253863f211578f380c148 |
 | MLDSA65ExpandP | 0x42dbd37da598bccbae6a966c1cb96235e9d81e25 |
 | MLDSA87Expand | 0x30c70ab5c38302cd379582dc8df83994f65b2642 |
 | MLDSA87Register | 0xfe34b977a12f2af14cbded219678ae8c83a16ac3 |
 | MLDSA87ExpandP | 0xc84407018cd8685667679959afbad5e4286a80da |
 
-These addresses are functions of the codes: they change with any byte of a source that changes a code.
+These addresses are functions of the codes: they change with any byte of a source that changes a code. Until 2026-12-30
+MLDSA65Register was at 0x52f0cc7f2c55c1784e74c90ae4a68d83313f2c55 (the code on Sepolia and hegota-devnet-0): it did not
+refuse a call that sends ETH.
 
 ## 2. What it gives
 

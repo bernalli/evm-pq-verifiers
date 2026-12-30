@@ -41,9 +41,10 @@ SET = "SLH-DSA-SHA2-128s"
 BIN = os.path.join(ROOT, ".scratch", "slhgrind", "slhgrind")
 FILES = {"sigGen": "88ebee9d9aa95a38cd4ecf6c0bb63668782c3af9a931acbcd6364f86e6693347",
          "keyGen": "37e3005b8c9592ea602157e46eb7d9cd17d95455b9c5fc0c1a1a4726609c8592"}
-# SLHDSA128s: gas = 83,755 + 233.865 x steps (units/slhdsa2_gas.py). On 480 signatures, those of SLHDSA128sI with a short
-# context among them, it is within 47 (14 rms). 80 leaves room for chance and is still well under the gas of one step.
-LAW = (83755, 233.865, 80)
+# SLHDSA128s: gas = 83,770 + 233.865 x steps (units/slhdsa2_gas.py); SLHDSA128sI, which does not test the value of the
+# call, takes 15 less. On 480 signatures, those of SLHDSA128sI with a short context among them, each was within 47 of its
+# law (14 rms). 80 leaves room for chance and for the 15, and is still well under the gas of one step.
+LAW = (83770, 233.865, 80)
 
 # FIPS 205, 10.2.2: the object identifiers of the pre-hash functions, and the functions.
 OID = bytes.fromhex("0609608648016503040200")

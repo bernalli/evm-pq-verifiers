@@ -5,7 +5,7 @@ its answer are in the [README](../../README.md) of the repository.
 
 | Program | Scheme | pk, sig (bytes) | Code (bytes) | Gas |
 |---|---|---|---|---|
-| SLHDSA128s | FIPS 205 SLH-DSA-SHA2-128s | 32, 7856 | 16,512 | 0.50M to 0.53M |
+| SLHDSA128s | FIPS 205 SLH-DSA-SHA2-128s | 32, 7856 | 16,517 | 0.50M to 0.53M |
 | SLHDSA128sI | the same, given M' (slh_verify_internal) | 32, 7856 | 16,512 | 0.50M to 0.53M |
 | SLHDSA192s | FIPS 205 SLH-DSA-SHA2-192s | 48, 16224 | 10,288 | 8.15M to 8.24M (short message) |
 
@@ -24,17 +24,18 @@ block, 91% of the gas of 192s). The SHAKE sets would take a Keccak permutation f
 
 ## SLHDSA128s
 
-It is written for gas: 83,755 + 233.87 gas a step of the chains, 521,050 at the mean of a signature (1,869.86 steps).
+It is written for gas: 83,770 + 233.87 gas a step of the chains, 521,065 at the mean of a signature (1,869.86 steps).
 The steps of its chains and the levels of its trees are ported from ParallaxProtocol/slh-dsa-sha2-128s-evm (Yul, MIT),
 the best public verifier that we know, which takes 86,877 + 233.29 a step on the same 21 signatures (523,088 at the
-mean): SLHDSA128s is below it on each of the 21, by 1,805 to 2,227 gas (0.39%), and units/slhdsa2_gas.py, which prints
+mean): SLHDSA128s is below it on each of the 21, by 1,790 to 2,212 gas (0.39%), and units/slhdsa2_gas.py, which prints
 the two laws and the instructions of the two programs by part, fails if it is not.
 src/slhdsa/geas/lib/SLHDSA128sCore.eas says what is ported and what is not (the raw call, the signature read or copied
 in place, the entries of the chains, the sum of the digits, the answer); it and the two programs are MIT, with
 Parallax's notice, not MIT OR Apache-2.0. The answer is 1 only if the first and the last calls of the precompile
 succeeded and the last returned 32 bytes.
+A call that sends ETH is refused like a bad signature, for 15 gas: the program could never give it back.
 
-SLHDSA128sI is the same program given M' in the place of the message (PREFIX = 0): NIST's ACVP cases of this set pass
+SLHDSA128sI is the same program given M' in the place of the message (PREFIX = 0), without the refusal of ETH: NIST's ACVP cases of this set pass
 on it, 42 of 42 (units/test_slhdsa_acvp.py). units/test_slhdsa2.py runs both on Parallax's test data, each answer
 compared with ref/slhdsa_ref.py (399 ACVP cases of several releases, 150 of the SPHINCS+ reference implementation, 21
 of OpenSSL), at gas limits below what a run takes, and assembled for an address where SHA-256 is not;

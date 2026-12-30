@@ -5,6 +5,12 @@ system contracts: ML-DSA (FIPS 204), SLH-DSA (FIPS 205) and ECDSA on P-521 (FIPS
 fn-dsa anticipates FIPS 206, which is not published; and SHRINCS, a draft BIP. Each verifier is a contract with no
 storage and no ABI.
 
+> [!WARNING]
+> **These contracts have had no formal audit.** The [reviews in this repository](#tests-and-audits) are the project's
+> own, and no independent auditor has examined the code. Until one has, treat every contract here as experimental, those
+> on Ethereum mainnet included, and use them with appropriate caution and at your own risk. A deployed contract cannot be
+> changed: a fix would be another contract, at another address.
+
 ## On Ethereum mainnet
 
 | Program | What it does | Address |
@@ -171,6 +177,9 @@ MLDSA65Register calls the first. Nobody else has to call them.
 hegota-devnet-0: other codes, some of which **answer a bad signature by a call that succeeds**.
 
 ## Tests and audits
+
+The audits listed here are the project's own reviews. None is a formal audit by an independent auditor, which has not
+been done yet.
 
 - [units/README.md](units/README.md): the tests, beyond the vectors, and what each one covers.
 - [Audit of SLHDSA128s and MLDSA65, 2026-12-30](research/AUDIT-2026-12-30.md) covers the current geas

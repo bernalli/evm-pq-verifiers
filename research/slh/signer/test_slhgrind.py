@@ -41,7 +41,9 @@ SET = "SLH-DSA-SHA2-128s"
 BIN = os.path.join(ROOT, ".scratch", "slhgrind", "slhgrind")
 FILES = {"sigGen": "88ebee9d9aa95a38cd4ecf6c0bb63668782c3af9a931acbcd6364f86e6693347",
          "keyGen": "37e3005b8c9592ea602157e46eb7d9cd17d95455b9c5fc0c1a1a4726609c8592"}
-LAW = (83744, 233.863, 40)         # SLHDSA128s: gas = 83,744 + 233.863 x steps, within 40 (units/slhdsa2_gas.py)
+# SLHDSA128s: gas = 83,755 + 233.865 x steps (units/slhdsa2_gas.py). On 480 signatures, those of SLHDSA128sI with a short
+# context among them, it is within 47 (14 rms). 80 leaves room for chance and is still well under the gas of one step.
+LAW = (83755, 233.865, 80)
 
 # FIPS 205, 10.2.2: the object identifiers of the pre-hash functions, and the functions.
 OID = bytes.fromhex("0609608648016503040200")
@@ -199,11 +201,11 @@ def searches():
                 assert out == pq.ONE, "SLHDSA128s does not accept"
                 assert abs(gas - (LAW[0] + LAW[1] * got["steps"])) <= LAW[2], "gas %d for %d steps" % (gas, got["steps"])
                 out, _ = pq.run(code, pk + bad + msg)
-                assert out == pq.ZERO
+                assert out == pq.REFUSED, "SLHDSA128s does not refuse a signature with one bit changed"
                 where = "SLHDSA128s: %d gas" % gas
             else:
                 out, gas = pq.run(pq.code_of("SLHDSA128sI"), pk + sig + mprime)
-                assert out == pq.ONE and abs(gas - (LAW[0] + LAW[1] * got["steps"])) <= 2 * LAW[2]
+                assert out == pq.ONE and abs(gas - (LAW[0] + LAW[1] * got["steps"])) <= LAW[2], "gas %d for %d steps" % (gas, got["steps"])
                 where = "SLHDSA128sI: %d gas" % gas
             print("key %d, %d levels, %d candidates, %s context: %d steps %s, %d draws; ref, slh-dsa and OpenSSL accept; %s"
                   % (key_no, levels, candidates, "a" if ctx else "no", got["steps"], got["layers"], got["draws"], where))

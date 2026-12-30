@@ -54,6 +54,11 @@
 
 #define FORWARD = 0x378b1a8cb95120513d57b6ebe8a6bea4651b6ef3
 
+;;; The end of a creation that did not leave the code (lib/MLDSARegister.eas): no bytes, and the call succeeds.
+#define %NotCreated {
+    stop               ; []
+}
+
     %Expand            ; [size]
     %Register          ; []
 Refuse:                ; [c]

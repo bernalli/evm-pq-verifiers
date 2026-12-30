@@ -85,7 +85,8 @@ def register(name, at, data, state):
     """What src/`name`Register.eas does at the address `at` for the input `data`, with the gas that it needs:
     (its answer, the state after it). `state` is the code at each address that has one (20 bytes: bytes). The
     answer is the address of the contract of the chunk, which is created if it is not there; no bytes, and the
-    same state, for an input that is refused."""
+    same state, for an input that is refused. With less gas nothing is created and no address is returned:
+    MLDSA65Register fails, and MLDSA44Register and MLDSA87Register may succeed with no bytes."""
     pkb = mldsa.sizes(name)[0]
     if len(data) != pkb + 1 or data[-1] >= count(name):
         return b"", state

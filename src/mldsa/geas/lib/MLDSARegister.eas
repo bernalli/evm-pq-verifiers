@@ -15,13 +15,15 @@
 ;;; `registered`). The program returns the 20 bytes of a if the code at a has the hash of 0x00 || chunk, and it
 ;;; tests that twice: before creating anything, so that registering a key again returns the same address, creates
 ;;; nothing and changes nothing; and after CREATE2, whatever CREATE2 answered. If the code is not there after
-;;; CREATE2 (it had too little gas to pay for the code, or the creation was refused), the program stops and returns
-;;; nothing. So an answer of 20 bytes is the address of a contract that holds the chunk, in every case, and there is
-;;; no other answer than that and no bytes. The code of that contract starts with 0x00, STOP: it runs nothing, and
-;;; so can never be removed or changed.
+;;; CREATE2 (it had too little gas to pay for the code, or the creation was refused), the program ends with
+;;; %NotCreated, which it defines: MLDSA65Register reverts, with no data, so that the call fails and a node that
+;;; estimates its gas finds a limit that registers the chunk; MLDSA44Register and MLDSA87Register stop, and the call
+;;; succeeds with no bytes. So an answer of 20 bytes is the address of a contract that holds the chunk, in every
+;;; case, and no other answer has a byte. The code of that contract starts with 0x00, STOP: it runs nothing, and so
+;;; can never be removed or changed.
 ;;;
-;;; CREATE2 is given all the gas that is left but a 64th. No value is sent with it; a value sent to the program
-;;; stays there.
+;;; CREATE2 is given all the gas that is left but a 64th. No value is sent with it. MLDSA65Register refuses a call
+;;; that sends value; a value sent to the two others stays there.
 
 #define AT = KECCAK_A + 32         ; 85 bytes
 
@@ -85,7 +87,7 @@
     extcodehash                    ; [hash, H, a, H, size]
     eq                             ; [there, a, H, size]
     jumpi @Registered              ; [a, H, size]
-    stop                           ; [a, H, size]
+    %NotCreated                    ; [a, H, size]
 Registered:                        ; [a, H, size]
     push 96                        ; [96, a, H, size]
     shl                            ; [a << 96, H, size]

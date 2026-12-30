@@ -64,8 +64,8 @@ verifier with M' or mu as its last field; the caller formats M' and computes the
 ([below](#nists-acvp-cases-i-m)).
 
 The kernels and Register are on Sepolia and hegota-devnet-0 as they are here, but for MLDSA65Register: since 2026-12-30
-it reverts if a call sends ETH, so it is another code at another address, and so are the contracts of the keys that it
-registers. **The JC2 programs there are older
+it reverts if a call sends ETH or if it could not create the contract of the chunk, so it is another code at another
+address, and so are the contracts of the keys that it registers. **The JC2 programs there are older
 codes, which return the word 0 for a bad signature in a call that succeeds**: a caller must read the word
 ([research/deployments](../../research/deployments/README.md)).
 
@@ -181,8 +181,9 @@ proof; units/test_mldsa_j.py changes each of their 4,800 bits).
 The verifiers that take an expanded key cannot tell whether its bytes are the expansion of a key. `MLDSA44Register`,
 `MLDSA65Register` and `MLDSA87Register` compute a chunk of the expanded key on chain from a FIPS 204 public key
 (ExpandA with RejNTTPoly, t1, tr), create the contract that holds it by CREATE2, or find it there, and return its
-address: 20 bytes, or nothing. Their input is `pk || c`, the public key and the number of the chunk in one byte (one,
-two or three chunks a key). An account that calls the program at its address once for each chunk of its key, keeps the
+address: 20 bytes, or nothing. If the gas is too little for the creation, `MLDSA65Register` reverts, and
+`MLDSA44Register` and `MLDSA87Register` succeed with no bytes: check that there are 20. Their input is `pk || c`, the
+public key and the number of the chunk in one byte (one, two or three chunks a key). An account that calls the program at its address once for each chunk of its key, keeps the
 addresses it was returned, in order, and gives them to `MLDSA44KC2` or `MLDSA44JC2`, gets ML-DSA.Verify of FIPS 204,
 with an empty context (for JC2, given the junctions of the signature), for that public key, trusting no other party,
 on two conditions: that the code at the address of the transform kernel MLDSAForward2 is that kernel, which holds

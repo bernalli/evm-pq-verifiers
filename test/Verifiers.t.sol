@@ -486,8 +486,8 @@ contract VerifiersTest {
     /// The registration of a chunk: the program must return 20 bytes, the address at which CREATE2 puts the
     /// contract of tools/keyblob.py for the chunk that src/mldsa/*/geas/MLDSA*Expand.eas returns, and that code must be there.
     /// Before it, if the contract is not there, a call that cannot change the state fails, and one with too little
-    /// gas for the code returns nothing and creates nothing; after it, the same call returns the same address
-    /// where nothing can be created.
+    /// gas for the code returns nothing and creates nothing (MLDSA65Register reverts, the two others succeed); after
+    /// it, the same call returns the same address where nothing can be created.
     function registerChunk(Registry memory r, bytes memory input) internal returns (bytes memory out, bytes memory chunk, uint256 used) {
         bool ok;
         (ok, chunk) = r.expand.staticcall(input);
@@ -497,7 +497,8 @@ contract VerifiersTest {
             (ok, out) = r.register.staticcall{gas: 30000000}(input);     // which takes all the gas that it is given
             require(!ok, string.concat(r.set, ": a registration where nothing can be created"));
             (ok, out) = r.register.call{gas: 3000000}(input);
-            require(ok && out.length == 0 && a.code.length == 0, string.concat(r.set, ": an address without the gas of its code"));
+            require(out.length == 0 && a.code.length == 0, string.concat(r.set, ": an address without the gas of its code"));
+            require(ok == (keccak256(bytes(r.set)) != keccak256("MLDSA65")), string.concat(r.set, ": the end of a registration without the gas of its code"));
         }
         used = gasleft();
         (ok, out) = r.register.call(input);

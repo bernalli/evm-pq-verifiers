@@ -36,8 +36,9 @@ with ref/mldsa_k2pk.py, ref/mldsa_ckey.py and ref/mldsa_pkey.py for the keys and
    state as it was; two keys of the same rho have the same first chunks; inputs that are refused, and the
    whole key, return nothing and create nothing; the least limit of gas that registers a chunk is found (it is
    above what the registration uses, CREATE2 being given all but a 64th of what is left), and at limits below
-   it the call fails or returns nothing, and nothing is created; with an account that has a nonce at the
-   address, nothing is returned; without the kernel there is no answer.
+   it, or with an account that has a nonce at the address, nothing is created and no address is returned:
+   MLDSA65Register fails, at every such limit, and MLDSA44Register and MLDSA87Register fail or return nothing;
+   without the kernel there is no answer.
 8. End to end: the public key of every vector of vectors/MLDSA44.json (65, 87) that has one, registered, and the
    vector's signature and message given to MLDSA*KC2 and MLDSA*JC2 with the addresses that the registration
    returned (the junctions of ref/mldsa_junctions.py), to MLDSA*K2 and MLDSA*J2 with the whole key that
@@ -445,6 +446,11 @@ def register_key(name, pk, state):
     return given, state, gas
 
 
+# What a registration program answers when CREATE2 does not leave the code: MLDSA65Register reverts with no data, so
+# that a call which succeeds has registered the chunk; the two others return nothing, in a call that succeeds.
+NOT_CREATED = {"MLDSA44": "0x", "MLDSA65": None, "MLDSA87": "0x"}
+
+
 def registration(args):
     name, seed, count = args
     rng = random.Random(hashlib.sha256(repr((name, seed, "register")).encode()).digest())
@@ -476,11 +482,13 @@ def registration(args):
                 tried = sorted({high * i // 12 for i in range(1, 12)} | {high - d for d in (1, 2, 100, 5000, 30000, 33000, 70000, 200 * len(runtime), 200 * len(runtime) + 40000)} | {full, full - 1})
                 for gas in tried:
                     out, used, left = pq.run_at(at, data, state, gas=gas)
-                    assert out in (None, "0x") and len(left) == len(state), "%s: with %d gas of %d, %s" % (name, gas, high, out)
+                    assert out in (None, NOT_CREATED[name]) and len(left) == len(state), "%s: with %d gas of %d, %s" % (name, gas, high, out)
+                    # one unit less than the least: the program runs to its end, and it is the creation that fails
+                    assert gas != high - 1 or out == NOT_CREATED[name], "%s: with %d gas of %d, %s" % (name, gas, high, out)
                 limits += len(tried)
                 # an account with a nonce at the address: CREATE2 is refused
                 out, used, left = pq.run_at(at, data, {**state, "0x" + want.hex(): {"code": "", "nonce": 1}})
-                assert out == "0x" and not left["0x" + want.hex()]["code"]
+                assert out == NOT_CREATED[name] and not left["0x" + want.hex()]["code"]
             out, gas, left = pq.run_at(at, data, state)
             assert out == "0x" + want.hex(), "%s: the address of a chunk is %s" % (name, out)
             assert left["0x" + want.hex()]["code"] == runtime.hex() and codes_of({a: h for a, h in left.items() if a not in world(name)}) == after
@@ -668,8 +676,8 @@ if __name__ == "__main__":
         registered = {}
         for name, keys, first, second, limits, shared, least in pool.map(registration, [(name, seed, max(cases // 60, 2)) for name in NAMES]):
             registered[name] = (first, second, least)
-            print("%s: %d public keys registered, each chunk at the address of the rule with the code of tools/keyblob.py; registered again, the same address and the same state; %d chunk(s) shared by two keys of the same rho; nothing returned nor created for the inputs that are refused, at %d gas limits below what a registration takes, and at an address that has a nonce; no answer without the kernel" % (
-                name, keys, shared, limits))
+            print("%s: %d public keys registered, each chunk at the address of the rule with the code of tools/keyblob.py; registered again, the same address and the same state; %d chunk(s) shared by two keys of the same rho; nothing returned nor created for the inputs that are refused, at %d gas limits below what a registration takes%s, and at an address that has a nonce; no answer without the kernel" % (
+                name, keys, shared, limits, " (the call fails at each)" if NOT_CREATED[name] is None else ""))
         for name, held, not_held, standard, others, tally in pool.map(end_to_end, [(name, seed, max(cases // 5, 20)) for name in NAMES]):
             said = ", ".join("%s: %d%s" % (what, k, " accepted" if valid else "") for (what, valid), k in sorted(tally.items()))
             print("%s, end to end: %d vectors of vectors/%s.json (%d that hold, %d that do not, %d public keys registered) and %d signatures made here (%d more keys): %sKC2 and %sJC2 on the addresses returned, %sK2 and %sJ2 on the whole key returned, %sKP on the packed key returned and %s on the public key all answer as ref/mldsa.py (%s)" % (

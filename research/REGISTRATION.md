@@ -15,12 +15,14 @@ Their input is pk || c, one byte after the key; n is the number of chunks of ref
 |---|---|---|---|---|
 | MLDSA44Expand, 65, 87 | below n | the chunk c of `mldsa_k2pk.expand(pk)` (`mldsa_ckey.chunks`) | 14,526 | MLDSAForward2 (STATICCALL) |
 | | n | the whole expanded key, 21,216 / 38,112 / 67,680 bytes | | |
-| MLDSA44Register, 65, 87 | below n | 20 bytes: the address of the contract whose code is 0x00 and that chunk, created if it is not there | 14,665 | MLDSAForward2, one EXTCODEHASH twice, one CREATE2 |
+| MLDSA44Register, 65, 87 | below n | 20 bytes: the address of the contract whose code is 0x00 and that chunk, created if it is not there | 14,665 (65: 14,676) | MLDSAForward2, one EXTCODEHASH twice, one CREATE2 |
 | MLDSA44ExpandP, 65, 87 | 0 | the packed key `mldsa_pkey.from_pk(pk)`, 13,120 / 24,064 / 43,840 bytes | 6,529 | nothing |
 
 Any other input (another length, another c) has no bytes for its answer, and the call does not fail. Every
-string of the length of a key is a key. `ref/mldsa_register.py` is the reference of the answers (`expanded`,
-`packed`, `register`, `registered`, `addresses`, `holds`).
+string of the length of a key is a key. A registration that creates nothing, for want of gas or because CREATE2
+is refused, returns no address: since 2026-12-30 MLDSA65Register reverts, with no data, and MLDSA44Register and
+MLDSA87Register return no bytes in a call that succeeds. `ref/mldsa_register.py` is the reference of the answers
+(`expanded`, `packed`, `register`, `registered`, `addresses`, `holds`).
 
 Sources: `src/mldsa/geas/lib/MLDSAExpand.eas` (ExpandA and tr on `lib/Keccak4y.eas`, with two hooks for the layout),
 `src/mldsa/geas/lib/MLDSAExpandKey2.eas` (the key of ref/mldsa_k2pk.py), `src/mldsa/geas/lib/MLDSAExpandKeyPacked.eas` (the packed
@@ -36,7 +38,7 @@ Where the programs are, if the deterministic deployer creates them with the salt
 | MLDSA44Register | 0xdbbf4e3cf329fd4321e7f3cb90a864b9a269a9c9 |
 | MLDSA44ExpandP | 0x7fa39e9232e223dffa9cdade5b36bd0a2a21e9fb |
 | MLDSA65Expand | 0x5d1786382b145616c5f310f1cb6534979912af0d |
-| MLDSA65Register | 0x3b0b9d362ccabf5f84c253863f211578f380c148 |
+| MLDSA65Register | 0xaa22a11b469ff751f126988b4376a7c43901c5c4 |
 | MLDSA65ExpandP | 0x42dbd37da598bccbae6a966c1cb96235e9d81e25 |
 | MLDSA87Expand | 0x30c70ab5c38302cd379582dc8df83994f65b2642 |
 | MLDSA87Register | 0xfe34b977a12f2af14cbded219678ae8c83a16ac3 |
@@ -44,7 +46,7 @@ Where the programs are, if the deterministic deployer creates them with the salt
 
 These addresses are functions of the codes: they change with any byte of a source that changes a code. Until 2026-12-30
 MLDSA65Register was at 0x52f0cc7f2c55c1784e74c90ae4a68d83313f2c55 (the code on Sepolia and hegota-devnet-0): it did not
-refuse a call that sends ETH.
+refuse a call that sends ETH, and it succeeded, with no bytes, when it had too little gas to create the contract.
 
 ## 2. What it gives
 
@@ -197,7 +199,13 @@ account cold. Measured.
 
 The last line: CREATE2 is given all the gas that is left but a 64th, so a registration needs a limit above
 what it uses by a 63rd of what the creation takes (measured by bisection on one key a set: 5,938,304 for
-5,871,013 used). With less, the program returns no bytes and nothing is created.
+5,871,013 used). With less, nothing is created: MLDSA65Register reverts, and the two others return no bytes in a
+call that succeeds. `eth_estimateGas` looks for a limit at which the call succeeds, so a success that creates nothing
+misleads it. Measured on a mainnet node on 2026-12-30, the code given by override, for the two chunks of a key of
+ML-DSA-65: when MLDSA65Register succeeded, the estimates were 5,921,159 and 4,820,708, and a call with that limit
+registered nothing; now that it reverts they are 5,968,942 and 4,859,826, and a call with that limit registers the
+chunk. For MLDSA44Register and MLDSA87Register, give more than the estimate: 2 % and 120,000 gas is what
+`research/tools/deploy_jc2.py` adds.
 
 What a transaction pays where code costs 200 gas a byte and a transaction is limited to 16,777,216 gas
 (mainnet's rules; modeled from the table: 21,000, 16 gas a byte of the input, and the execution):
@@ -224,8 +232,8 @@ the rule for the six chunks on both.
 
 Each of those is above 16,777,216. `eth_call` on Sepolia with an explicit gas says what happens: with
 16,777,216, 16,777,217 or 20,000,000 the answer is no bytes (the expansion runs, the creation cannot be paid,
-nothing is returned, as designed), and with 36,000,000 it is the address. Whether a transaction of that size is
-accepted there is not something this task could try (nothing is deployed). What the chains show (read-only,
+nothing is returned, as the three programs were then), and with 36,000,000 it is the address. Whether a transaction
+of that size is accepted there is not something this task could try (nothing is deployed). What the chains show (read-only,
 measured on 2026-12-20): on Sepolia, in the 150 blocks before 12,376,892, 4 transactions used more than
 16,777,216 gas, among them 0x205207a1..73e2, which created a contract of 21,344 bytes for 33,450,718 gas
 (1,567 gas a byte, all told), the size of a key contract of ML-DSA-44; on hegota-devnet-0, in the 300 blocks

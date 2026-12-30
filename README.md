@@ -134,7 +134,7 @@ No program here is made to be the verifier of a proof frame of EIP-8141, which g
     src/SCHEME/geas/Name.eas     a verifier; Name.hex beside it is its runtime code, as geas v0.3.3 assembles it
     src/SCHEME/geas/lib/*.eas    what several verifiers include: constants and macros, no code of their own
     src/SCHEME/yul/Name.yul      the same verifier in Yul, where available, to measure what geas gives
-                                 Name.hex is its code, as solc 0.8.38 compiles it (0.8.28 for LeanSPHINCS160)
+                                 Name.hex is its code, as solc 0.8.38 compiles it
     src/SCHEME/README.md         the programs of the scheme, their conditions and their figures
     units/                       parts run alone, and the tests (units/README.md)
     ref/                         reference code in Python, and what writes the vectors

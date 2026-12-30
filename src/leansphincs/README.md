@@ -19,6 +19,6 @@ chains take 40 × 15 − 375 = 225 steps per layer. All hashes use the EVM instr
 Gas and code size are for [geas](geas/LeanSPHINCS160.eas). Gas is the execution alone in the Foundry traces
 of the valid [vectors](../../vectors/LeanSPHINCS160.json), on Cancun, for messages of 0 to 1,000 bytes.
 Including the warm call, `test/Verifiers.t.sol` measures 82,234 to 82,646 gas. The [Yul code](yul/LeanSPHINCS160.hex)
-was compiled with solc 0.8.28 for Cancun, with the optimizer enabled for 1,000,000 runs.
+was compiled with solc 0.8.38 for Cancun, with the optimizer enabled for 1,000,000 runs.
 
 `python3 -B ref/leansphincs_vectors.py` makes the vectors with the STANDARD signer. It takes several minutes.

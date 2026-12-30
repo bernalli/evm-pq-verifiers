@@ -1,5 +1,5 @@
 //@solc steps=:
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // Keccak-f[1600] of one state, a program of its own, in Yul.
 // Written by tools/yul_lift.py from the operations of src/keccak/geas/KeccakF2.eas, whose header says what is computed and why
 // (its notices hold here): do not edit.

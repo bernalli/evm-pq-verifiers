@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; src/mldsa/87/geas/MLDSA87J2.eas with PREFIX = 0: the input is xpk || sig || junctions || M', the message as Algorithm
 ;;; 8 of FIPS 204 (ML-DSA.Verify_internal) takes it, formatted by who calls. For the tests: NIST's ACVP cases give M',
 ;;; or a context that is not empty (units/test_mldsa_j.py).

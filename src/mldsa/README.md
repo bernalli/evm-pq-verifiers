@@ -138,7 +138,7 @@ are the family **JC2**: junctions, the key in contract code, this repository's k
 
 The kernels of K, KC, KP (MLDSAForward, MLDSA44Matrix, 65, 87) and the decoding of z
 (src/mldsa/geas/lib/MLDSA*KZ.eas) are ports of ZKNoxHQ/ETHDILITHIUM's generated
-code (MIT, attributed in each file; not MIT OR Apache-2.0), and K takes ZKNox's key (ref/mldsa_kpk.py). The kernels of
+code (MIT, attributed in each file), and K takes ZKNox's key (ref/mldsa_kpk.py). The kernels of
 the "2" programs stop the transforms at factors of degree 4 and multiply there, on a key of the same size and another
 content (ref/mldsa_k2pk.py, not ZKNox's): the layers of their inverse transforms are still the ported ones, and so is
 the last stage of MLDSA65Matrix2 (MLDSA44Matrix3 and MLDSA87Matrix3 have one of their own). K, K2, KC, KC2 and KP hash

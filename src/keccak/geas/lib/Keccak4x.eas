@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; Keccak-f[1600] on the EVM, four permutations at once, in geas (github.com/fjl/geas). This file emits no code
 ;;; where it is included: it defines the macros that a program places.
 ;;;

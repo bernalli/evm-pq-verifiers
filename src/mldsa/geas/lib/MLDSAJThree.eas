@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; The plan of the junctions for ML-DSA-87: three waves of four permutations, for the eleven of a verification.
 ;;; A program includes this file after lib/MLDSAJCore.eas, which says what the junctions are and why the answer
 ;;; is ML-DSA.Verify's; lib/MLDSAJTwo.eas is the plan of ML-DSA-44 and 65.

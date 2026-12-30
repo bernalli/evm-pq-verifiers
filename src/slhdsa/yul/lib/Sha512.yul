@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // SHA-512, which the EVM has no precompile for, in Yul: the compression function of FIPS 180-4, the equivalent of
 // src/slhdsa/geas/lib/Sha512.eas, whose header says what is done otherwise than a plain reading of the standard, and why it is the
 // same function: the rotations as shifts of a product, sums that are not masked, the schedule two words at once. The

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // The verification of ML-DSA-87 with junctions, in Yul: src/mldsa/geas/lib/MLDSAJThree.eas's plan, whose header says it. Three waves of
 // four permutations, for the eleven: the last block of tr || M' (the lane 0), the junctions I_2 and I_5, and the block of c~
 // (the lane 3); then, the rows being known, the blocks 1, 3 and 6 and the junction I_8; then the blocks 4, 7 and 9 (the lane 0

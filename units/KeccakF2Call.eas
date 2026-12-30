@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; A caller of src/keccak/geas/KeccakF2.eas, as a verifier would be one: the test of the kernel through a call, and the
 ;;; measure of what a permutation then costs. The input is a state, 25 words, then a number n, a word; the state
 ;;; goes to memory and is permuted n times, each time by a call of the kernel on the 800 bytes where it is, which

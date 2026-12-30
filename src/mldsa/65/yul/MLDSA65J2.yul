@@ -1,5 +1,5 @@
 //@solc steps=dhfoDesesesestcmT:
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // ML-DSA-65 on an expanded public key, with kernels and with junctions: the EVM verifier in Yul, the equivalent of
 // src/mldsa/65/geas/MLDSA65J2.eas, whose header says what the input is (key || signature || 600 bytes of junctions || message) and what
 // the answer means: the word 1 or 0, for every input. The call reverts only if a kernel is not at its address or runs

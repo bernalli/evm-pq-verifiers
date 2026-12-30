@@ -1,5 +1,5 @@
 //@solc steps=dhfoDesicT: ssa=0
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // A part of FN-DSA-512's verification (src/fndsa/yul/lib/FNDSACore.yul), run alone: the equivalent of units/FNDSA512Decode.eas, with the
 // same input, that of the verifier, and the same output: the memory from 0 to the end of the coefficients
 // of s2 once the signature is decoded: the flags, the squares, and at PA the coefficients modulo Q, 8 bytes each. Nothing

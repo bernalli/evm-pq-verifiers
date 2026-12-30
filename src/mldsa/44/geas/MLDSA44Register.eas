@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; ML-DSA-44: the registration of a standard public key, on the EVM, in geas (github.com/fjl/geas). The input is pk
 ;;; || c: a public key of FIPS 204, 1,312 bytes, and one byte, zero: the key of this set is one chunk. The program
 ;;; computes the expanded key of pk, which is its one chunk, as MLDSA44Expand.eas does (the same macros:

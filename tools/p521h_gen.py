@@ -559,7 +559,7 @@ def table_of(base):
     return rows
 
 
-LIB_HEAD = """;;; SPDX-License-Identifier: MIT OR Apache-2.0
+LIB_HEAD = """;;; SPDX-License-Identifier: MIT
 ;;; NIST P-521 on the EVM, in geas: the points (x, y) of the curve y^2 = x^3 - 3 x + b, added and doubled with a slope
 ;;; that the caller gives and that is tested, for src/p521/geas/P521H.eas. This file is written by tools/p521h_gen.py,
 ;;; with its stack comments, and is not edited by hand. It emits no code where it is included: it defines constants
@@ -672,7 +672,7 @@ def unit_field_text():
     a.push("P521_END"); a.num(0); a.stop("return", 2)
     a.label("Reject", [".."])
     a.num(1); a.num(0); a.stop("return", 2)
-    head = """;;; SPDX-License-Identifier: MIT OR Apache-2.0
+    head = """;;; SPDX-License-Identifier: MIT
 ;;; The routines of src/p521/geas/lib/P521HField.eas, and those of src/p521/geas/lib/P521Field.eas that the hinted
 ;;; verifier places, run alone (written by tools/p521h_gen.py). The input is three words: which routine (0 ADouble, 1
 ;;; APlus, 2 AAdd, 3 ADoubleAdd, 4 LoadG0, 5 LoadG1, 6 LoadQ, 7 Double, 8 AddMixed, 9 Multiply, 10 IsZero), the word
@@ -1211,7 +1211,7 @@ def unit_recode_text():
     a = Asm()
     recode_all(a)
     a.push("4*%d" % POSITIONS, None, "size"); a.push("DIG", None, "DIG"); a.stop("return", 2)
-    head = """;;; SPDX-License-Identifier: MIT OR Apache-2.0
+    head = """;;; SPDX-License-Identifier: MIT
 ;;; The recoding of the four scalars of src/p521/geas/P521H.eas, run alone (written by tools/p521h_gen.py). The input is
 ;;; laid out as that of the program: g is the 66 bytes at %d, |v1| the 33 at %d, v2 the 33 at %d. The output is the
 ;;; digits, 4 bytes a place, %d places: for the place i, the bytes of g mod 2^261, of g >> 261, of |v1| and of v2.
@@ -1235,7 +1235,7 @@ def unit_equal_text():
     a.label("Reject", [".."])
     a.num(0); a.num(0); a.op("mstore", 2)
     a.num(32); a.num(0); a.stop("return", 2)
-    return program_head(""";;; SPDX-License-Identifier: MIT OR Apache-2.0
+    return program_head(""";;; SPDX-License-Identifier: MIT
 ;;; The two equalities of integers of src/p521/geas/P521H.eas, v1 s - v2 r = k1 n and g s - v2 e = k2 n with v2 not
 ;;; zero, run alone (written by tools/p521h_gen.py). The input is laid out as that of the program, of which r, s, the
 ;;; digest, the flags, g, |v1|, v2, |k1| and |k2| are read: no number is compared with n or with p here. The output is
@@ -1254,7 +1254,7 @@ def signed_store(a, reg, count):
     a.mul("v"); a.mstore(reg, *INTB[reg][0])
 
 
-PROGRAM_HEAD = """;;; SPDX-License-Identifier: MIT OR Apache-2.0
+PROGRAM_HEAD = """;;; SPDX-License-Identifier: MIT
 ;;; ECDSA over NIST P-521, verified with hints: the verification of a signature on a digest (FIPS 186-5, 6.4.2), on
 ;;; the EVM, in geas, for a caller that gives, with the signature, numbers that anyone can compute from it and that
 ;;; make the verification shorter. This file is written by tools/p521h_gen.py, with its stack comments, and is not

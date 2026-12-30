@@ -1,5 +1,5 @@
 //@solc steps=es: runs=1000000 ssa=0
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // ECDSA over NIST P-521, the verification of a signature on a digest (FIPS 186-5, 6.4.2), in Yul: the equivalent of
 // src/p521/geas/P521.eas, whose header gives the algorithm and the reasons, and whose notices hold here. The input is 328 bytes,
 //

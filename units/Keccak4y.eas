@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; The permutation of src/keccak/geas/lib/Keccak4y.eas, two rounds in a loop, run alone: units/Keccak4yUnit.eas says how.
 ;;; The region is 64 bytes, KECCAK_A, 64 bytes, KECCAK_B, 64 bytes.
 

@@ -334,7 +334,7 @@ KERNELS = {
     "MLDSAForward2": ("MIT", "The first six layers of ML-DSA's forward transform, in Yul.", "steps=:", 4, "full"),
     "MLDSA44Matrix3": ("MIT", "A row of ML-DSA-44's verification, in Yul.", "steps=:", 9, "full"),
     "MLDSA65Matrix2": ("MIT", "A row of ML-DSA-65's verification, in Yul.", "steps=:", 6, "near", False, 14, 3),
-    "KeccakF2": ("MIT OR Apache-2.0", "Keccak-f[1600] of one state, a program of its own, in Yul.", "steps=:", 0, "near", False, None, 0, 800),
+    "KeccakF2": ("MIT", "Keccak-f[1600] of one state, a program of its own, in Yul.", "steps=:", 0, "near", False, None, 0, 800),
     "MLDSA87Matrix3": ("MIT", "A row of ML-DSA-87's verification, in Yul.", "steps=:", 14, "near"),
 }
 
@@ -346,8 +346,8 @@ A1Y, A4Y = 0x298, 0x240          # where the units have the state
 PERMUTATIONS = {
     "Keccak1x": ("Keccak1x", "keccak1x", [("KECCAK_A()", 0x60, 0x60, 0x3c0), ("KECCAK_RC()", 0x3c0, 0x3c0, 0x6a0)], "MIT", "Keccak-f[1600] of one state, in Yul: the 25 words at KECCAK_A(), which works in 864 bytes from there.", "", "KECCAK_RC()", 0, "near",
                  {}, (13,), (((102, 104, 113, 116), 77),)),
-    "Keccak1y": ("Keccak1y", "keccak1y", [("KECCAK_A()", A1Y - 88, A1Y, A1Y + 808)], "MIT OR Apache-2.0", "Keccak-f[1600] of one state, in Yul: the 25 words at KECCAK_A(), which works in 896 bytes from KECCAK_A() - 88.", "", "KECCAK1_RC()"),
-    "Keccak4y": ("Keccak4y", "keccak4y", [("KECCAK_A()", A4Y, A4Y, A4Y + 864), ("KECCAK_B()", A4Y + 864, A4Y + 864, A4Y + 864 + 800)], "MIT OR Apache-2.0", "Keccak-f[1600] of four states, in Yul: the 25 words at KECCAK_A(), a lane of each state in each; it works at KECCAK_B() too.", "", "KECCAK4_RC()"),
+    "Keccak1y": ("Keccak1y", "keccak1y", [("KECCAK_A()", A1Y - 88, A1Y, A1Y + 808)], "MIT", "Keccak-f[1600] of one state, in Yul: the 25 words at KECCAK_A(), which works in 896 bytes from KECCAK_A() - 88.", "", "KECCAK1_RC()"),
+    "Keccak4y": ("Keccak4y", "keccak4y", [("KECCAK_A()", A4Y, A4Y, A4Y + 864), ("KECCAK_B()", A4Y + 864, A4Y + 864, A4Y + 864 + 800)], "MIT", "Keccak-f[1600] of four states, in Yul: the 25 words at KECCAK_A(), a lane of each state in each; it works at KECCAK_B() too.", "", "KECCAK4_RC()"),
 }
 
 

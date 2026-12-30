@@ -1,5 +1,5 @@
 //@solc steps=dhfoDesesicT: runs=100000
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // SLH-DSA-SHA2-192s (FIPS 205): the EVM verifier in Yul, the equivalent of src/slhdsa/geas/SLHDSA192s.eas and of its core,
 // src/slhdsa/geas/lib/SLHDSACore.eas, whose headers say what is computed and why it is the scheme.
 //

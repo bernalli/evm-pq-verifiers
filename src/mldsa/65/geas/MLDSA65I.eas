@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; ML-DSA-65.Verify_internal on an expanded public key that is in the code of contracts, with kernels and with
 ;;; junctions: the EVM verifier, in geas (github.com/fjl/geas). It is MLDSA65.eas with PREFIX = 0, and
 ;;; nothing else differs: the input is the addresses of the contracts of the key || sig || junctions || M', and

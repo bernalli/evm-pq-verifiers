@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; The registration of a chunk of an expanded ML-DSA key: the contract whose code is the chunk, created by the
 ;;; program that computed the chunk from a standard public key (lib/MLDSAExpand.eas, lib/MLDSAExpandKey2.eas). A
 ;;; program places %Register after %Expand, which leaves the chunk at OUT and its size on the stack. This file emits

@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; %ExpandSix of src/mldsa/geas/lib/MLDSAExpandKey2.eas alone: the input is 2,048 bytes, 64 words of four lanes, the word
 ;;; at 2016 - 32 n having the coefficients 4 n to 4 n + 3 of a polynomial in the NTT domain, the first in its low
 ;;; lane; the output is the 32 words that the key of ref/mldsa_k2pk.py has for that polynomial.

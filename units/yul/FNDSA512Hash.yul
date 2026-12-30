@@ -1,5 +1,5 @@
 //@solc steps=dhfoDesicT: ssa=0
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // A part of FN-DSA-512's verification (src/fndsa/yul/lib/FNDSACore.yul), run alone: the equivalent of units/FNDSA512Hash.eas, with the
 // same input, that of the verifier, and the same output: the point that the nonce and the message are hashed
 // to, 8 bytes a coefficient. Nothing is returned for an input that is too short or not of the degree.

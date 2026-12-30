@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; ML-DSA-65: the expanded key of a standard public key, computed on the EVM, in geas (github.com/fjl/geas). The
 ;;; input is pk || c: a public key of FIPS 204, 1,952 bytes, and one byte. The answer is bytes of the expanded key
 ;;; of pk that the verifiers MLDSA65.eas, K2, KC2 and J2 take (ref/mldsa_k2pk.py: `expand`), exactly as the

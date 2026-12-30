@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; What the programs that run a routine of src/keccak/geas/lib/Keccak1y.eas alone are made of: units/Keccak1y*.eas.
 ;;; This file emits no code. The input of such a program is a state, 25 words, then a number n, a word, then
 ;;; REGION_SIZE bytes; the output is REGION_SIZE bytes of memory from REGION, in which the state is at KECCAK_A, after

@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; NIST P-521 on the EVM, in geas (github.com/fjl/geas): the field of p = 2^521 - 1 and the points of the curve
 ;;; y^2 = x^3 - 3 x + b. This file emits no code where it is included: it defines the constants, and the macros
 ;;; that a program places,

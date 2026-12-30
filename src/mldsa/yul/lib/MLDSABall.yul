@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // c = SampleInBall(c~) (FIPS 204, Algorithm 29), for src/mldsa/yul/lib/MLDSATwo.yul and MLDSAThree.yul, by the batches of
 // src/mldsa/geas/lib/MLDSAKCore.eas's %BallFast, whose comments say why: the draws 0 to 31, then 32 to TAU - 1, each from a window of 32
 // bytes of the first block of SHAKE256(c~), which is a lane of the four states at KECCAK_A. The including file defines

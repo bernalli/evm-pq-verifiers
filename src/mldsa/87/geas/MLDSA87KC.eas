@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; ML-DSA-87 on an expanded public key that is in the code of contracts, with kernels: the EVM verifier, in
 ;;; geas (github.com/fjl/geas). It is MLDSA87K.eas but for where the key is. The input is a1 || a2 || a3 || sig
 ;;; || M: a1, a2, a3 are the addresses (20 bytes each) of three contracts whose codes are, each after one byte,

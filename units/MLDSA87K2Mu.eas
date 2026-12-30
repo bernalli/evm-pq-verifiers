@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; src/mldsa/87/geas/MLDSA87K2.eas with mu given (%MLDSAKVerifyMu of lib/MLDSAKCore.eas): the input is xpk || sig ||
 ;;; mu, 64 bytes that are H(tr || M', 64) as whoever calls computed it, and the unit is Algorithm 8 of FIPS 204 from
 ;;; its line 8 on; an input of another length is answered 0. For the tests: NIST's ACVP cases that give mu

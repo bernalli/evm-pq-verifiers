@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; The end of FN-DSA-1024's verification (src/fndsa/geas/lib/FNDSACore.eas), run alone. The input is the word of the
 ;;; flags, the word of the squares of s2, the coefficients of s2 h and those of the hashed point, 8 bytes each; the
 ;;; output is the verifier's answer, and a refusal (a revert with 0) for an input of another size.

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // Keccak-f[1600] of four states, in Yul: the 25 words at KECCAK_A(), a lane of each state in each; it works at KECCAK_B() too.
 // Written by tools/yul_lift.py from the operations of src/keccak/geas/lib/Keccak4y.eas, whose header says what is computed and why
 // (its notices hold here): do not edit.

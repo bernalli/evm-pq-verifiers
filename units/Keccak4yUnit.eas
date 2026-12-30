@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; What the programs that run a routine of src/keccak/geas/lib/Keccak4y.eas alone are made of: units/Keccak4y*.eas.
 ;;; This file emits no code. The input of such a program is four states, 25 words (the lane of the state j in the bits
 ;;; 64 j of each), then a number n, a word, then REGION_SIZE bytes; the output is REGION_SIZE bytes of memory from

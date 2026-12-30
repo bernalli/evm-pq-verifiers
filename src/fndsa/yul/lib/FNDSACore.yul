@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // FN-DSA: the verification of a signature, in Yul. The equivalent of src/fndsa/geas/lib/FNDSACore.eas, whose header gives the scheme
 // (Thomas Pornin's fn-dsa, github.com/pornin/rust-fn-dsa, commit 0629bb1), the algorithm, the map of the memory, and why
 // each number stays within its lane: what is said there holds here and is not repeated. src/fndsa/yul/FNDSA512.yul and

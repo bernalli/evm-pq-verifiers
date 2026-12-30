@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // The odd multiples (2 i + 1) G of the base point of P-521, i = 0 to 63: 140 bytes each, the five limbs of x then the
 // five of y, a limb in 14 bytes. The same bytes as %P521Table of src/p521/geas/lib/P521Field.eas (units/test_p521_field.py computes
 // them again); units/test_yul_p521_field.py checks that they are those. Included inside the runtime object.

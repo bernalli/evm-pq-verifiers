@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; ML-DSA-65 with another matrix, for the tests: src/mldsa/65/geas/MLDSA65Standalone.eas, but RejNTTPoly takes a
 ;;; candidate only if it is below 2^22. Half of the candidates are then rejected, and a stream is about ten blocks,
 ;;; not five: this runs the sampling one candidate at a time, and past the fifth block, and has the key absorbed

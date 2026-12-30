@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // The verification of ML-DSA-44 and ML-DSA-65 with junctions, in Yul: src/mldsa/geas/lib/MLDSAJTwo.eas's plan, whose header says it.
 // Two waves of four permutations and one alone, for the nine: alone, mu; first the block of c~ (the lane 0) and the
 // junctions I_2, I_4, I_6; then, the rows being known, the blocks 1, 3, 5 and 7, the three last from the states after the

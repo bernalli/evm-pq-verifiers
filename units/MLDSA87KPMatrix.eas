@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; The matrix of a packed key, unpacked as src/mldsa/87/geas/MLDSA87KP.eas unpacks it (%KeyPolys of
 ;;; lib/MLDSAKeyPacked.eas),
 ;;; alone: nothing is called. The input is a packed key, or the 41,216 bytes of its 56 polynomials of A. The

@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; The public key of an ML-DSA verifier with kernels, packed, in the input: what lib/MLDSAKCore.eas asks of a
 ;;; program for where its key is, as lib/MLDSAKeyCalldata.eas has it for an expanded key in the input and
 ;;; lib/MLDSAKeyCode.eas for one in the code of contracts. A program includes one of the three, after

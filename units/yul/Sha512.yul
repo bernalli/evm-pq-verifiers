@@ -1,5 +1,5 @@
 //@solc steps=dhfoDesicT:
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // The compression function of src/slhdsa/yul/lib/Sha512.yul, run alone: the equivalent of units/Sha512.eas. The input is a hash
 // value, 8 words of 32 bytes each holding a word of 64 bits, followed by blocks of 128 bytes; the output is the hash
 // value after the blocks, as 8 words. With no input, the output is the initial hash value of SHA-512.

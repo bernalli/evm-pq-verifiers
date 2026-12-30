@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; SLH-DSA-SHA2-192s (FIPS 205): the EVM verifier, in geas (github.com/fjl/geas).
 ;;;
 ;;; The input is pk || sig || msg: the public key, 48 bytes (PK.seed, PK.root), the signature, 16,224 bytes, and

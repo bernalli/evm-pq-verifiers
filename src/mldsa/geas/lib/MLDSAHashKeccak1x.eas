@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; The hashing of an ML-DSA verifier with kernels, on src/keccak/geas/lib/Keccak1x.eas: what lib/MLDSAKCore.eas takes
 ;;; from the permutation that a program places. A program includes this file before lib/MLDSAKCore.eas, or
 ;;; lib/MLDSAHashKeccak1y.eas, which has the same names for another routine: that line is the choice, and nothing else

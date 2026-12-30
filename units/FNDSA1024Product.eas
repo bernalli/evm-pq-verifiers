@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; A part of FN-DSA-1024's verification (src/fndsa/geas/lib/FNDSACore.eas), run alone: the input is that of the
 ;;; verifier, and the output is the memory from 0 to the end of the coefficients of s2 h: the flags, the squares, and
 ;;; at PA the coefficients, 8 bytes each, each a number that is the coefficient modulo Q.

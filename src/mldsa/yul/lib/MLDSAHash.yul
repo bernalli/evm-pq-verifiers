@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // mu = SHAKE256(tr || M', 64 bytes) up to its last permutation, for src/mldsa/yul/lib/MLDSATwo.yul and MLDSAThree.yul: they define
 // KECCAK_A, the state, a lane alone in the low 8 bytes of each word; permuteAlone, which permutes it; and MSG, where M' is
 // written. tr is the last 64 bytes of the key, read there; M' is the two zero bytes of an empty context, then the message,

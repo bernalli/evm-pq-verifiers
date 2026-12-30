@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // Keccak-f[1600] of one state, in Yul: the 25 words at KECCAK_A(), which works in 896 bytes from KECCAK_A() - 88.
 // Written by tools/yul_lift.py from the operations of src/keccak/geas/lib/Keccak1y.eas, whose header says what is computed and why
 // (its notices hold here): do not edit.

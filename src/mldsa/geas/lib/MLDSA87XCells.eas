@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; ML-DSA-87 on an expanded public key: the cells of the key, which MLDSA87X.eas includes. This file emits no
 ;;; code: it defines %Terms0 and %Terms1, which lib/MLDSAXCore.eas places in its step 4, and whose stack is said
 ;;; there: the sums of the products of the cells of a pair of coefficients by the columns, for the first batch of

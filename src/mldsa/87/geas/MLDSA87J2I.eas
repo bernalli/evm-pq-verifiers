@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; ML-DSA-87.Verify_internal on an expanded public key, with kernels and with junctions: the EVM verifier, in
 ;;; geas (github.com/fjl/geas). It is MLDSA87J2.eas with PREFIX = 0, and nothing else differs: the input is xpk
 ;;; || sig || junctions || M', and M' is the message as Algorithm 8 of FIPS 204 takes it, already formatted by

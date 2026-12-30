@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; ML-DSA-87 (FIPS 204) on the standard public key, in one contract that calls no other: the EVM verifier, in geas
 ;;; (github.com/fjl/geas). MLDSA87.eas, for a key that is registered once, takes much less gas.
 ;;;

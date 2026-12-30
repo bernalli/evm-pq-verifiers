@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; The comparisons of src/mldsa/44/geas/MLDSA44J2.eas run alone (lib/MLDSAJTwo.eas, lib/MLDSAJCore.eas): the junctions
 ;;; against what was computed, and c~' against c~. The input is, after as many bytes as a signature has, which are not
 ;;; read as a lane whatever they are: the junctions, 600 bytes, as the verifier is given them; the four states after

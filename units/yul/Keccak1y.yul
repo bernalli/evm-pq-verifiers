@@ -1,5 +1,5 @@
 //@solc steps=dhfoDesicT:
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // The permutation of src/keccak/yul/lib/Keccak1y.yul, run alone: the input and the output of units/Keccak1y.eas.
 object "Keccak1yUnit" {
     code {

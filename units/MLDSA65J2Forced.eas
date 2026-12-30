@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; src/mldsa/65/geas/MLDSA65J2.eas with SQ_BYTES = 24: SampleInBall reads the first 24 bytes of each block of
 ;;; SHAKE256(c~) in the place of its 136, so that the block that is permuted with the junctions is used up: the
 ;;; program keeps the four states aside, permutes that of SampleInBall alone as many times as it takes (BallSlow of

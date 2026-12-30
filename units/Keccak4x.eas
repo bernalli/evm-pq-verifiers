@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; The permutation of src/keccak/geas/lib/Keccak4x.eas, run alone: the input is a state, 25 words, and the output is the
 ;;; state that KeccakF makes of it.
 

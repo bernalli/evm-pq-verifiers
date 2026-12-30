@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; The permutations of an ML-DSA verifier with junctions, both in the program's own code: what
 ;;; lib/MLDSAJCore.eas and lib/MLDSAKCore.eas take from them. A program includes this file before
 ;;; lib/MLDSAKCore.eas, or lib/MLDSAJHashFour.eas, which has the same names; it is the choice of ML-DSA-44 and

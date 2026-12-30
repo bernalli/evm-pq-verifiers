@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // NIST P-521 in Yul: the field of p = 2^521 - 1 and the points of y^2 = x^3 - 3 x + b. The equivalent of
 // src/p521/geas/lib/P521Field.eas, whose header gives the arithmetic and the reasons, and whose notices hold here. Included in
 // the code of a runtime object, it defines the places of memory (constant functions), and the routines

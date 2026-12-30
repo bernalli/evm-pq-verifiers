@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; The routines of src/p521/geas/lib/P521Field.eas, run alone. The input is a word that says which routine (0 Double,
 ;;; 1 AddMixed, 2 AddFull, 3 Multiply, 4 IsZero), the word of INF, and the elements, the bytes of memory from RX to
 ;;; P521_END. The output is the memory from 0 to P521_END: the word 0 is what IsZero answers, the word at INF says

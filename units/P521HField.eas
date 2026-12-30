@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; The routines of src/p521/geas/lib/P521HField.eas, and those of src/p521/geas/lib/P521Field.eas that the hinted
 ;;; verifier places, run alone (written by tools/p521h_gen.py). The input is three words: which routine (0 ADouble, 1
 ;;; APlus, 2 AAdd, 3 ADoubleAdd, 4 LoadG0, 5 LoadG1, 6 LoadQ, 7 Double, 8 AddMixed, 9 Multiply, 10 IsZero), the word

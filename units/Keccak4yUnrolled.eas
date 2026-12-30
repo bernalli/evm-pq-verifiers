@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; The permutation of src/keccak/geas/lib/Keccak4y.eas, the 24 rounds one after the other, run alone:
 ;;; units/Keccak4yUnit.eas says how. The region is 64 bytes, KECCAK_A, 64 bytes, KECCAK_B, 64 bytes. The code is
 ;;; 42,055 bytes, above the limit that tools/pq.py holds a program to: units/test_keccak4y.py assembles it, and no

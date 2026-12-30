@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; A part of FN-DSA-512's verification (src/fndsa/geas/lib/FNDSACore.eas), run alone: the input is that of the
 ;;; verifier, and the output is the point that the nonce and the message are hashed to, 8 bytes a coefficient.
 

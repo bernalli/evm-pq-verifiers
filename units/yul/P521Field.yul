@@ -1,5 +1,5 @@
 //@solc steps=es: runs=1000000 ssa=0
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // The routines of src/p521/yul/lib/P521Field.yul, run alone: the input and the output of units/P521Field.eas. The input is a
 // word that says which routine (0 Double, 1 AddMixed, 2 AddFull, 3 Multiply, any other IsZero), the word of INF, and
 // the elements, the bytes of memory from RX to P521_END. The output is the memory from 0 to P521_END: the word 0 is

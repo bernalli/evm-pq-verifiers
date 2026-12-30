@@ -1,5 +1,5 @@
 //@solc steps=dhfoDesicT: ssa=0
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: MIT
 // FN-DSA-512: the EVM verifier, in Yul. The equivalent of src/fndsa/geas/FNDSA512.eas: the input is pk || sig || msg, a public key of
 // 897 bytes, a signature of 666 bytes and the message; the output is one word, 1 if sig is a signature of msg for pk, with
 // the empty context and no pre-hashing, and a revert with the word 0 if it is not, whatever the input is.

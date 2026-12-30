@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; ML-DSA-87 (FIPS 204): ML-DSA.Verify_internal, for the tests:
 ;;; src/mldsa/87/geas/MLDSA87Standalone.eas with no prefix before the message.
 ;;;

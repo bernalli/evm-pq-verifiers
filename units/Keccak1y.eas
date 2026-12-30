@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; The permutation of src/keccak/geas/lib/Keccak1y.eas, the round placed twice, run alone: units/Keccak1yUnit.eas
 ;;; says how. The state is 152 bytes into a region of 1,024: 64 bytes, the 88 that the routine writes below the state,
 ;;; the state, the 8 that it writes above it, 64 bytes.

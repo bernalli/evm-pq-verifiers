@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; ECDSA over NIST P-521: the verification of a signature on a digest (FIPS 186-5, 6.4.2), on the EVM, in geas
 ;;; (github.com/fjl/geas). The input is 328 bytes,
 ;;;

@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; ML-DSA-65 on an expanded public key, with kernels and with junctions: the EVM verifier, in geas
 ;;; (github.com/fjl/geas). It is MLDSA65K2.eas but for how its hashes are computed. The input is xpk || sig ||
 ;;; junctions || M: the expanded key of ref/mldsa_k2pk.py (38,112 bytes), a signature, 600 bytes that whoever

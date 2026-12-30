@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; The kernels of an ML-DSA verifier, those of this repository: what lib/MLDSAKCore.eas takes
 ;;; from the kernels that a program calls, as lib/MLDSAKernelsPorted.eas has it for the ported ones. A
 ;;; program includes one of the two after lib/MLDSAKCore.eas, and names its two kernels by their addresses,

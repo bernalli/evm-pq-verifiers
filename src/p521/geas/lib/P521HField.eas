@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; NIST P-521 on the EVM, in geas: the points (x, y) of the curve y^2 = x^3 - 3 x + b, added and doubled with a slope
 ;;; that the caller gives and that is tested, for src/p521/geas/P521H.eas. This file is written by tools/p521h_gen.py,
 ;;; with its stack comments, and is not edited by hand. It emits no code where it is included: it defines constants

@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; ML-DSA-87: the packed key of a standard public key, computed on the EVM, in geas (github.com/fjl/geas). The
 ;;; input is pk || 0: a public key of FIPS 204, 2,592 bytes, and one byte, zero. The answer is the packed key of pk
 ;;; that MLDSA87KP.eas takes, 43,840 bytes (ref/mldsa_pkey.py: `from_pk`), exactly; for any other input, one that is

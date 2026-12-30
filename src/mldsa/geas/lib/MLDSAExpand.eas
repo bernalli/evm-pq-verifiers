@@ -1,4 +1,4 @@
-;;; SPDX-License-Identifier: MIT OR Apache-2.0
+;;; SPDX-License-Identifier: MIT
 ;;; The expansion of a standard ML-DSA public key on the EVM, in geas (github.com/fjl/geas): what FIPS 204 makes of a
 ;;; key pk = rho || t1 before it verifies anything, ExpandA(rho) and tr = H(pk, 64), computed by a program. A verifier
 ;;; that is given an expanded key (src/mldsa/44/geas/MLDSA44.eas, K2, KC2, J2, KP) trusts its bytes; with this, they

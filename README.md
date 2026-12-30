@@ -10,6 +10,9 @@ storage and no ABI.
 > own, and no independent auditor has examined the code. Until one has, treat every contract here as experimental, those
 > on Ethereum mainnet included, and use them with appropriate caution and at your own risk. A deployed contract cannot be
 > changed: a fix would be another contract, at another address.
+>
+> Planned: the formal verification and an audit of the ML-DSA-65 and SLH-DSA-SHA2-128s contracts that are on mainnet, and
+> eventually of more variants.
 
 ## On Ethereum mainnet
 

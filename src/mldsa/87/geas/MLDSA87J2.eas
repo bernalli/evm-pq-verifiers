@@ -28,7 +28,7 @@
 ;;; 785,200, and ZKNox's verifier 863,407 by its own figures (units/mldsa_2_gas.py). Where calldata has a floor
 ;;; of 64 gas a byte (research/CLAIMS.md, C5), a transaction that calls this program pays the floor, 4,683,096
 ;;; for a message of 32 bytes: the key is in its input, and the junctions are 600 bytes more of it
-;;; (MLDSA87JC2.eas has the key in code). This file is the parameters of the set.
+;;; (MLDSA87.eas has the key in code). This file is the parameters of the set.
 
 #pragma target "cancun"
 

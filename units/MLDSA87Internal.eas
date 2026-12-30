@@ -1,6 +1,6 @@
 ;;; SPDX-License-Identifier: MIT OR Apache-2.0
-;;; ML-DSA-87 (FIPS 204): ML-DSA.Verify_internal, for the tests: src/mldsa/87/geas/MLDSA87.eas with no prefix before the
-;;; message.
+;;; ML-DSA-87 (FIPS 204): ML-DSA.Verify_internal, for the tests:
+;;; src/mldsa/87/geas/MLDSA87Standalone.eas with no prefix before the message.
 ;;;
 ;;; The input is pk || sig || M: a public key of 2592 bytes, a signature of 4627 bytes, and the message, which
 ;;; is the rest: here M is the formatted message M' of Algorithm 8, whatever its first bytes are, so that the

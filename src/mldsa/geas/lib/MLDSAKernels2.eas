@@ -5,7 +5,7 @@
 ;;; FORWARD and MATRIX.
 ;;;
 ;;; These are MLDSAForward2.eas and, for the rows, MLDSA44Matrix3.eas, MLDSA65Matrix2.eas and MLDSA87Matrix3.eas,
-;;; for the programs K2, H2, KC2, HC2, J2 and JC2 (MLDSA44Matrix3.eas and MLDSA87Matrix3.eas are
+;;; for the programs MLDSA44, K2, H2, KC2, HC2 and J2 (MLDSA44Matrix3.eas and MLDSA87Matrix3.eas are
 ;;; MLDSA44Matrix2.eas and MLDSA87Matrix2.eas for whoever calls them, the same input and the same answer, with a
 ;;; last stage that takes less: what is said here of the kernels of the rows is of the five). The
 ;;; transform of FIPS 204 is stopped after six of its eight layers: a polynomial is then 64 elements of four

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the vectors of the ML-DSA verifiers with junctions: for each of the three sets, vectors/MLDSA44J2.json
-(the key in the input) and vectors/MLDSA44JC2.json (the key in the code of contracts). Run with .venv/bin/python,
+(the key in the input) and vectors/MLDSA44.json (the key in the code of contracts). Run with .venv/bin/python,
 after ref/mldsa_k_vectors.py and ref/mldsa_2_vectors.py; it is deterministic.
 
 No key is written here: a vector takes its key in the file of the verifier without junctions on the ported
@@ -66,7 +66,7 @@ def key_fields(v):
 
 
 def vectors(name, kind):
-    program, source = name + kind + "2", name + "K2"
+    program, source = name + kind, name + "K2"
     sigb, n = mldsa.sizes(name)[1], len(mj.blocks(bytes(64 + mldsa.PARAMS[name][0] * (192 if name == "MLDSA44" else 128))))
     kernels = set(pq.kernels.kernels(program))
     out = []
@@ -179,7 +179,7 @@ def vectors(name, kind):
     assert whole[-1] == 0
     cut("the same input without its last byte, the zero byte that ends the junctions", len(whole) - 1, False)
 
-    if kind == "JC":
+    if kind == "":
         count = len(mldsa_ckey.sizes(name))
         add("the key in code, the contracts named one by one", base, good, True, codes=["#%d" % i for i in range(count)])
         if count > 1:
@@ -190,9 +190,9 @@ def vectors(name, kind):
 
 if __name__ == "__main__":
     for name in ("MLDSA44", "MLDSA65", "MLDSA87"):
-        for kind in ("J", "JC"):
+        for kind in ("J2", ""):         # MLDSA44J2, and MLDSA44, whose key is in code
             data = vectors(name, kind)
-            path = os.path.join(ROOT, "vectors", "%s%s2.json" % (name, kind))
+            path = os.path.join(ROOT, "vectors", "%s%s.json" % (name, kind))
             with open(path, "w") as f:
                 json.dump(data, f, indent=1)
                 f.write("\n")

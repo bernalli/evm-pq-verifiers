@@ -1,8 +1,8 @@
-"""Run MLDSA65Register and JC2 as transactions on a fresh Anvil chain.
+"""Run MLDSA65Register and MLDSA65 as transactions on a fresh Anvil chain.
 
 For each chunk find the first gas limit that produces the address. Send a transaction with one
 less, then retry with exactly eth_estimateGas. Check the code, the registration trace and the
-effect on JC2 after each transaction. Check both orders of creation and the dependency on each
+effect on MLDSA65 after each transaction. Check both orders of creation and the dependency on each
 kernel when the key is already registered.
 
     python3 units/test_mldsa65_registration.py [--hardfork cancun|prague|osaka]
@@ -130,7 +130,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--hardfork", choices=("cancun", "prague", "osaka"), default="cancun")
     args = parser.parse_args()
-    vector = next(v for v in pq.vectors_of("MLDSA65") if v["name"] == "a message of 32 bytes")
+    vector = next(v for v in pq.vectors_of("MLDSA65Standalone") if v["name"] == "a message of 32 bytes")
     pk, sig, msg = (bytes.fromhex(vector[key]) for key in ("pk", "sig", "msg"))
     assert vector["valid"] and mldsa.verify("MLDSA65", pk, msg, sig)
     xpk = k2.expand("MLDSA65", pk)
@@ -140,7 +140,7 @@ def main():
         deploy(rpc, "MLDSAForward2")
         deploy(rpc, "MLDSA65Matrix2")
         registrar = deploy(rpc, "MLDSA65Register")
-        verifier = deploy(rpc, "MLDSA65JC2")
+        verifier = deploy(rpc, "MLDSA65")
         expected = [mldsa_register.registered(registrar, code) for code in codes]
         assert len(expected) == 2 and list(map(len, codes)) == [21121, 16993]
         for data in (b"", pk, pk + b"\x00\x00", pk + b"\x02", pk + b"\xff"):
@@ -152,7 +152,7 @@ def main():
             return b"".join(expected) + sig + junctions + message
 
         valid = request(msg)
-        # A caller may register the chunks in either order. The order in the JC2 request is fixed.
+        # A caller may register the chunks in either order. The order in the request to MLDSA65 is fixed.
         snapshot = rpc("evm_snapshot")
         for i in (1, 0):
             assert not trace(rpc, verifier, valid, False), "incomplete key reached a kernel"
@@ -171,8 +171,8 @@ def main():
         receipt, frame = transact(rpc, verifier, request(msg + b"\0"), gas=1_000_000)
         assert receipt["status"] == "0x0" and frame.get("error") == "execution reverted" and frame["output"] == pq.ZERO
         check_dependencies(rpc, registrar, pk, verifier, valid, expected)
-        print("MLDSA65JC2: both creation orders passed, incomplete and reversed keys refused")
-        print("MLDSA65JC2: valid signature accepted, changed message refused, both kernels required")
+        print("MLDSA65: both creation orders passed, incomplete and reversed keys refused")
+        print("MLDSA65: valid signature accepted, changed message refused, both kernels required")
 
 
 if __name__ == "__main__":

@@ -17,8 +17,9 @@ program that reads its key in the code of contracts (tools/keyblob.py) has, in t
 the addresses of those contracts, which are put there for the run with the kernels: the contracts of the chunks
 of the vector's "pk", or those whose codes are its "codes".
 
-The verifiers on the kernels MLDSAForward2 and MLDSA*Matrix2 (their names end with 2) take another expanded key
-than those on the ported kernels (ref/mldsa_k2pk.py, ref/mldsa_kpk.py). A vector's key is in the layout of the
+The verifiers on the kernels MLDSAForward2 and MLDSA*Matrix2 (MLDSA44, MLDSA44I and MLDSA44M, and those whose names
+have a 2) take another expanded key than those on the ported kernels (ref/mldsa_k2pk.py, ref/mldsa_kpk.py). A
+vector's key is in the layout of the
 family of the file where it is written; when a program of the first family runs a vector of a file of the
 other, the key is made its own first (ref/mldsa_rekey.py: the same matrix, t1 and tr), and so is each of the
 vector's "codes" that is as long as a chunk and one byte; the answer must be the same. A vector can take its key
@@ -26,13 +27,13 @@ in another file: "keyfile", with "key" the index there. And it can change bytes 
 the program's layout: "patch", a list of {"at": offset, "bytes": hexadecimal}.
 
 A registration program (src/mldsa/*/geas/MLDSA*Register.eas, ref/mldsa_register.py) has other vectors: {"name", "vector", "hint"},
-for the vector "vector" of the list of its set (vectors/MLDSA44.json), which has a standard public key. That key is
+for the vector "vector" of the list of its set (vectors/MLDSA44Standalone.json), which has a standard public key. That key is
 registered: the program runs at its own address (tools/keyblob.py) for each chunk, each run from the state that
 the one before left, and must return 20 bytes, the address of a contract that it has left there and that
 `keyblob.registered` gives for its code; and the code must be 0x00 and what src/mldsa/*/geas/MLDSA*Expand.eas returns for the
 same input, the chunks together being what it returns for the whole key. Then the vector's signature and message
 are given to the verifiers that take an expanded key, each with what the programs made of the vector's key and
-nothing else: MLDSA*KC2 and MLDSA*JC2 after those addresses ("hint": the junctions that JC2 and J2 take),
+nothing else: MLDSA44KC2 and MLDSA44 after those addresses ("hint": the junctions that MLDSA44 and J2 take),
 MLDSA*K2 and MLDSA*J2 after the whole key, MLDSA*KP after what src/mldsa/*/geas/MLDSA*ExpandP.eas returns. Each must answer
 as the vector says. The gas printed is that of the registration of the vector's key, all its chunks.
 
@@ -184,7 +185,7 @@ def vectors_of(name):
     return out
 
 
-TWO = re.compile(r"MLDSA\d\d(K|H|KC|HC|J|JC)2[IM]?$")     # the verifiers on the kernels MLDSAForward2 and MLDSA*Matrix2
+TWO = re.compile(r"MLDSA\d\d((K|H|KC|HC|J)2)?[IM]?$")     # the verifiers on the kernels MLDSAForward2 and MLDSA*Matrix2 or 3
 
 
 def other_family(name, file):
@@ -241,7 +242,7 @@ def test_registered(name):
     expand = lambda data: run(code_of(std + "Expand"), data, accounts=kernels.kernels(std + "Expand"))[0] or "0x"
     keys, failures, valid, others = {}, [], [], []
     for v in listed(name):
-        base = listed(std)[v["vector"]]
+        base = listed(std + "Standalone")[v["vector"]]
         pk = bytes.fromhex(base["pk"])
         if pk not in keys:              # the key is registered once: its addresses, the gas, the whole key and the packed key
             given, spent, chunks = b"", 0, ""
@@ -266,9 +267,9 @@ def test_registered(name):
             continue
         contracts = {a: held["code"] for a, held in state.items() if a != at}
         sig, hint, msg = bytes.fromhex(base["sig"]), bytes.fromhex(v["hint"]), bytes.fromhex(base["msg"])
-        for verifier, data in ((std + "KC2", given + sig + msg), (std + "JC2", given + sig + hint + msg), (std + "K2", whole + sig + msg),
+        for verifier, data in ((std + "KC2", given + sig + msg), (std, given + sig + hint + msg), (std + "K2", whole + sig + msg),
                                (std + "J2", whole + sig + hint + msg), (std + "KP", packed + sig + msg)):
-            out, gas = run(code_of(verifier), data, accounts={**kernels.kernels(verifier), **(contracts if verifier.endswith("C2") else {})})
+            out, gas = run(code_of(verifier), data, accounts={**kernels.kernels(verifier), **(contracts if verifier in keyblob.PROGRAMS else {})})
             if out != (ONE if base["valid"] else REFUSED):
                 failures.append("%s, %s: %s, expected %s" % (v["name"], verifier, out, "1" if base["valid"] else "0"))
     return failures, valid, others

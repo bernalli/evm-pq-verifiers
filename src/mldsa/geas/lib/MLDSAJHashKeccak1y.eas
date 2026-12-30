@@ -8,7 +8,7 @@
 ;;; src/keccak/geas/lib/Keccak1y.eas's, 21,138 gas with the round placed twice (%Keccak1Routine) and 21,358 with
 ;;; the round placed once (%Keccak1RoutineCompact, 865 bytes fewer): the program places one of the two after
 ;;; %JHashRoutines, the first if it is then within the 24,576 bytes that a program may be (MLDSA44J2.eas,
-;;; MLDSA44JC2.eas), the second if not (MLDSA65J2.eas, MLDSA65JC2.eas).
+;;; MLDSA44.eas), the second if not (MLDSA65J2.eas, MLDSA65.eas).
 ;;;
 ;;;     KECCAK_A            88: the state, 25 words. Four states: the lane j of a word (its bits from 64 j) is a
 ;;;                         lane of the state j. One state: a lane in the low 8 bytes of each word, zeros above.

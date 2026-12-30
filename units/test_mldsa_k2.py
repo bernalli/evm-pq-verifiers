@@ -33,7 +33,7 @@ calls them yet.
    w1Encode(UseHint(h, A z - c t1 2^13)). And the 64 words that the last stages start from are the same in the
    two programs: the products of each, alone, leave what the two first layers of FIPS 204's inverse transform
    (lengths 1 and 2, nothing divided) make of the pointwise products, every lane below Q.
-5. Signatures: every vector of vectors/MLDSA44.json (65, 87) whose key is whole and whose hints decode, its key
+5. Signatures: every vector of vectors/MLDSA44Standalone.json (65, 87) whose key is whole and whose hints decode, its key
    expanded by ref/mldsa_k2pk.py: the rows that the kernels return are those of ref/mldsa.py, and hashing them
    gives c~ if and only if the vector says that the signature holds (when z is in range). And for those that
    hold, the last polynomial of each row made by the transform itself, as a verifier with a packed key would:
@@ -797,7 +797,7 @@ def signatures(args):
     forward2, matrix2 = pq.code_of("MLDSAForward2"), pq.code_of(name + kind)
     transform = lambda p: k2.unlanes(bytes.fromhex(pq.run(forward2, k2.lanes(p))[0][2:]))
     held = refused = 0
-    for vec in json.load(open(os.path.join(ROOT, "vectors", name + ".json"))):
+    for vec in json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json"))):
         if "input" in vec or len(vec["pk"]) != 2 * mldsa.sizes(name)[0]:
             continue
         pk, sig, msg = (bytes.fromhex(vec[x]) for x in ("pk", "sig", "msg"))

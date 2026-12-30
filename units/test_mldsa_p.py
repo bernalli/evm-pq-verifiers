@@ -23,7 +23,7 @@ They are the verifiers on an expanded key (MLDSA*K: units/test_mldsa_k.py) but f
    transforms of z Q - 1; the products c t 0 or the largest). And the constants of the kernels that the bound of
    src/mldsa/geas/lib/MLDSAKeyPacked.eas names are those of their codes.
 5. Every vector of the K verifiers whose key has a packed form (vectors/MLDSA*K.json: all but two), its key
-   packed, and every vector of the verifiers on a standard key (vectors/MLDSA*.json) whose key is whole, its key
+   packed, and every vector of the verifiers on a standard key (vectors/MLDSA*Standalone.json) whose key is whole, its key
    packed: the answer must be the vector's.
 6. Inputs changed at random. Each must be answered as ref/mldsa_pkey.py's `verify_p` says, and as the K verifier
    of the set answers on the expanded key that has the same cells (`to_xpk`), the rest of the input being the same:
@@ -285,7 +285,7 @@ def standard(name):
             assert out == (pq.ONE if vec["valid"] else pq.REFUSED), "%s, the K vector %s: %s" % (name, vec["name"], out)
             expanded += 1
     assert expanded == sum("input" not in vec for vec in listed) - 2
-    for vec in json.load(open(os.path.join(ROOT, "vectors", name + ".json"))):
+    for vec in json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json"))):
         if "input" in vec or len(vec["pk"]) != 2 * pkb:
             continue
         pk, sig, msg = (bytes.fromhex(vec[x]) for x in ("pk", "sig", "msg"))
@@ -403,7 +403,7 @@ def fuzz(args):
 
 def lacking(name):
     """Without a kernel the call fails; with too little gas it fails or answers 1."""
-    vec = next(x for x in json.load(open(os.path.join(ROOT, "vectors", name + ".json"))) if x["name"] == "a message of 32 bytes")
+    vec = next(x for x in json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json"))) if x["name"] == "a message of 32 bytes")
     data = mldsa_pkey.from_pk(name, bytes.fromhex(vec["pk"])) + bytes.fromhex(vec["sig"]) + bytes.fromhex(vec["msg"])
     code, accounts = pq.code_of(name + "KP"), kernels.kernels(name + "KP")
     out, full = pq.run(code, data, accounts=accounts)

@@ -3,13 +3,13 @@
 MLDSA87Register.eas: vectors/MLDSA44Register.json, MLDSA65Register.json and MLDSA87Register.json. Run with
 .venv/bin/python; it is deterministic.
 
-A vector is {"name", "vector", "hint"}: the vector "vector" of the list of the set (vectors/MLDSA44.json: the
-signatures of this repository's tests and NIST's ACVP cases, each with a standard public key), and "hint", the
-junctions of its key, its signature and its message, which MLDSA*JC2 takes after the signature
+A vector is {"name", "vector", "hint"}: the vector "vector" of the list of the set (vectors/MLDSA44Standalone.json:
+the signatures of this repository's tests and NIST's ACVP cases, each with a standard public key), and "hint", the
+junctions of its key, its signature and its message, which MLDSA44 (65, 87) takes after the signature
 (ref/mldsa_junctions.py; 600 zero bytes where there are none, the hints of the signature being refused before
 anything is hashed). Every vector of the set that has a whole key is there. What is done with one is in
 tools/pq.py and in test/Verifiers.t.sol: its key is registered, and the two verifiers that read their key in the
-contracts that the registration returned, MLDSA*KC2 and MLDSA*JC2, must answer as the vector says, which is what
+contracts that the registration returned, MLDSA44KC2 and MLDSA44, must answer as the vector says, which is what
 ML-DSA.Verify answers for that public key (ref/mldsa.py and dilithium-py, when the list was written).
 
 Before a vector is written, the answer of the whole path is computed here, by ref/mldsa_register.py's `holds`
@@ -34,7 +34,7 @@ AT = bytes.fromhex("00" * 19 + "01")       # the answers do not depend on where 
 def vectors(name):
     pkb, sigb = mldsa.sizes(name)
     out, expanded = [], {}
-    for i, v in enumerate(json.load(open(os.path.join(ROOT, "vectors", name + ".json")))):
+    for i, v in enumerate(json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json")))):
         if "pk" not in v:
             continue
         pk, sig, msg = (bytes.fromhex(v[x]) for x in ("pk", "sig", "msg"))
@@ -44,7 +44,7 @@ def vectors(name):
         hint = given if given is not None else bytes(mldsa_junctions.BYTES)
         assert mldsa.verify(name, pk, msg, sig) == v["valid"] == mldsa_register.holds(name, AT, pk, sig, msg)
         state = dict(zip(mldsa_register.addresses(name, AT, pk), mldsa_ckey.codes(name, xpk)))
-        assert mldsa_ckey.verify_c(name + "JC2", b"".join(state) + sig + hint + msg, state) == v["valid"]
+        assert mldsa_ckey.verify_c(name, b"".join(state) + sig + hint + msg, state) == v["valid"]
         out.append({"name": v["name"], "vector": i, "hint": hint.hex()})
     return out
 

@@ -4,7 +4,7 @@ MLDSA87X.json. Run with .venv/bin/python, after ref/mldsa_vectors.py; it is dete
 
 A vector is xpk || sig || msg with its answer, which is ref/mldsa_xpk.py's `verify_x`, and, where xpk is the
 expansion of a public key, that of ML-DSA.Verify on that key (ref/mldsa.py), which must be the same. The file
-has the vectors of the verifiers on a standard key (vectors/MLDSA*.json), their key expanded, but a few whose key
+has the vectors of the verifiers on a standard key (vectors/MLDSA*Standalone.json), their key expanded, but a few whose key
 is that of no other vector (an expanded key is 20 to 66 thousand bytes; a vector that has the key of another one
 names it by its index, "key"). units/test_mldsa_x.py runs all of them, and those of the internal interface. It
 has besides, on the expanded key itself:
@@ -48,7 +48,7 @@ def with_cell(xpk, at, value):
 
 def vectors(name):
     k, l = mldsa.PARAMS[name][:2]
-    standard = json.load(open(os.path.join(ROOT, "vectors", name + ".json")))
+    standard = json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json")))
     out = []
 
     keys = {}

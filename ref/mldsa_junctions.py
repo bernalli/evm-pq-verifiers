@@ -1,6 +1,6 @@
 """The junctions of the ML-DSA verifiers src/mldsa/44/geas/MLDSA44J2.eas, MLDSA65J2.eas and MLDSA87J2.eas, and of
-MLDSA*JC2.eas, whose key is in the code of contracts: what they are, how a caller computes them from the key,
-the signature and the message, and what those programs answer for any bytes in their place.
+MLDSA44.eas, MLDSA65.eas and MLDSA87.eas, whose key is in the code of contracts: what they are, how a caller
+computes them from the key, the signature and the message, and what those programs answer for any bytes in their place.
 
 The last hash of a verification is c~' = SHAKE256(mu || w1Encode(w1'), lambda / 4): X = mu || w1Encode(w1') is
 832 bytes (ML-DSA-44 and 65) or 1,088 (ML-DSA-87), which SHAKE256 absorbs in n = 7 or 9 blocks of 136 bytes,
@@ -25,7 +25,7 @@ it):
     row i = I_c[i] || I_b[i] || I_a[i],    (a, b, c) = (2, 4, 6) or (2, 5, 8),    i = 0 to 24.
 
 The input of a verifier is key || sig || junctions || msg (MLDSA*J2: the key of ref/mldsa_k2pk.py) or
-addresses || sig || junctions || msg (MLDSA*JC2: ref/mldsa_ckey.py)."""
+addresses || sig || junctions || msg (MLDSA44, 65, 87: ref/mldsa_ckey.py)."""
 
 import hashlib
 import os

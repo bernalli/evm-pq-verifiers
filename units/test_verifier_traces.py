@@ -1,4 +1,4 @@
-"""Trace SLHDSA128s and MLDSA65JC2 from fresh OpenSSL signatures to the calls of their deployed runtimes.
+"""Trace SLHDSA128s and MLDSA65 from fresh OpenSSL signatures to the calls of their deployed runtimes.
 
 Run with Python 3, OpenSSL 3.5+ and Anvil with IPC and callTracer. Only the local, temporary chain is used.
 The contracts are deployed from their creation code. The key contracts are created by MLDSA65Register
@@ -6,7 +6,7 @@ with exactly the gas returned by eth_estimateGas.
 Send nonzero value to the verifiers and Register and check the reverts, balances and absence of child calls.
 For each signature, also check a different message with the same signature, recomputing the junctions.
 Check the decoder's bounds before the first kernel call and change each junction bit separately on one
-valid call to the complete MLDSA65JC2.
+valid call to the complete MLDSA65.
 
     python3 units/test_verifier_traces.py [path/to/mldsa_65_verify_test.json]
 
@@ -170,7 +170,7 @@ def check_ml(rpc, addresses, chunks, pk, xpk, sig, msg, valid):
     assert mldsa.verify_internal("MLDSA65", pk, b"\0\0" + msg, sig, reference) == valid
     junctions = mldsa_junctions.junctions("MLDSA65", xpk, sig, msg)
     assert len(junctions) == 600
-    calls = trace(rpc, addresses["MLDSA65JC2"], chunks + sig + junctions + msg, valid)
+    calls = trace(rpc, addresses["MLDSA65"], chunks + sig + junctions + msg, valid)
     assert len(calls) == 12
     transforms = []
     for i, poly in enumerate(reference["z"] + [reference["c"]]):
@@ -205,12 +205,12 @@ def check_junction_bits(rpc, verifier, chunks, xpk, sig, msg):
             raise AssertionError("Wrong result for junction bit %d" % i) from error
         junctions[i // 8] ^= 1 << (i % 8)
     trace(rpc, verifier, prefix + junctions + msg, True, top_only=True)
-    print("MLDSA65JC2: 4800 single-bit junction changes reverted with the word 0")
+    print("MLDSA65: 4800 single-bit junction changes reverted with the word 0")
 
 
 def check_decoder(rpc, addresses, chunks, pk, xpk, sig, msg):
     """Distinguish a rejection by the decoder from a subsequent hash mismatch on the same input."""
-    verifier = addresses["MLDSA65JC2"]
+    verifier = addresses["MLDSA65"]
     ct, z, hints = sig[:48], sig[48:-61], sig[-61:]
     assert len(z) == 3200
 
@@ -250,7 +250,7 @@ def check_decoder(rpc, addresses, chunks, pk, xpk, sig, msg):
     for h in bad:
         assert mldsa.hint_unpack(h, 6, 55) is None
         rejected_early(ct + z + h, ("hints", h.hex()))
-    print("MLDSA65JC2: 2560 out-of-range coefficients and %d malformed hint encodings rejected before the kernels" % len(bad))
+    print("MLDSA65: 2560 out-of-range coefficients and %d malformed hint encodings rejected before the kernels" % len(bad))
 
 
 def signatures(algorithm, lengths):
@@ -284,12 +284,12 @@ def signatures(algorithm, lengths):
 
 
 def wycheproof(rpc, addresses, path):
-    """Only signatures with a standard length and empty context have a direct JC2 encoding."""
+    """Only signatures with a standard length and empty context have a direct encoding for MLDSA65."""
     data = path.read_bytes()
     vectors = json.loads(data)
     assert vectors["algorithm"] == "ML-DSA-65"
-    code = pq.code_of("MLDSA65JC2")
-    accounts = kernels.kernels("MLDSA65JC2")
+    code = pq.code_of("MLDSA65")
+    accounts = kernels.kernels("MLDSA65")
     keys = {}
     accepted = refused = skipped = 0
     for group in vectors["testGroups"]:
@@ -314,7 +314,7 @@ def wycheproof(rpc, addresses, path):
             # Malformed hints have no defined junctions and must be rejected before using them.
             junctions = mldsa_junctions.junctions("MLDSA65", xpk, sig, msg)
             given = chunks + sig + (junctions or bytes(600)) + msg
-            calls = trace(rpc, addresses["MLDSA65JC2"], given, valid)
+            calls = trace(rpc, addresses["MLDSA65"], given, valid)
             if junctions is None:
                 assert not valid and not calls, case["tcId"]
             out, _ = pq.run(code, given, accounts={**accounts, **held})
@@ -336,9 +336,9 @@ def main():
     slh_lengths = [*range(64), 68, 69, 70, 71, 4096, 65536]
     ml_lengths = [*range(136), 204, 205, 206, 207, 340, 341, 342, 343, 4096, 65536]
     with anvil() as rpc:
-        names = ["SLHDSA128s", "MLDSAForward2", "MLDSA65Matrix2", "MLDSA65Register", "MLDSA65JC2"]
+        names = ["SLHDSA128s", "MLDSAForward2", "MLDSA65Matrix2", "MLDSA65Register", "MLDSA65"]
         addresses = {name: deploy(rpc, name) for name in names}
-        for name in ("SLHDSA128s", "MLDSA65JC2", "MLDSA65Register"):
+        for name in ("SLHDSA128s", "MLDSA65", "MLDSA65Register"):
             refuse_value(rpc, addresses[name], b"", "0x" if name == "MLDSA65Register" else pq.ZERO)
         count = 0
         for pk, sig, msg, valid in signatures("SLH-DSA-SHA2-128s", slh_lengths):
@@ -356,10 +356,10 @@ def main():
             count += check_ml(rpc, addresses, chunks, pk, xpk, sig, msg, valid)
             if valid and len(msg) == 32:
                 junctions = mldsa_junctions.junctions("MLDSA65", xpk, sig, msg)
-                refuse_value(rpc, addresses["MLDSA65JC2"], chunks + sig + junctions + msg, pq.ZERO)
+                refuse_value(rpc, addresses["MLDSA65"], chunks + sig + junctions + msg, pq.ZERO)
                 check_decoder(rpc, addresses, chunks, pk, xpk, sig, msg)
-                check_junction_bits(rpc, addresses["MLDSA65JC2"], chunks, xpk, sig, msg)
-        print("MLDSA65JC2: %d signatures and %d changed messages, %d kernel calls checked" % (
+                check_junction_bits(rpc, addresses["MLDSA65"], chunks, xpk, sig, msg)
+        print("MLDSA65: %d signatures and %d changed messages, %d kernel calls checked" % (
             len(ml_lengths), len(ml_lengths), count))
         print("Both verifiers and MLDSA65Register refused 1 wei and 2^64 wei before any child call")
         if args.wycheproof:

@@ -2,7 +2,7 @@
 what src/mldsa/44/geas/MLDSA44Expand.eas, MLDSA65Expand.eas and MLDSA87Expand.eas answer, what src/mldsa/*/geas/MLDSA*ExpandP.eas answer,
 and what src/mldsa/44/geas/MLDSA44Register.eas, MLDSA65Register.eas and MLDSA87Register.eas answer and create, for any input.
 
-A verifier that takes an expanded key (ref/mldsa_k2pk.py: MLDSA*K2, J2; ref/mldsa_ckey.py: MLDSA*KC2, JC2, whose
+A verifier that takes an expanded key (ref/mldsa_k2pk.py: MLDSA*K2, J2; ref/mldsa_ckey.py: MLDSA44, MLDSA44KC2, whose
 key is in the code of contracts; ref/mldsa_pkey.py: MLDSA*KP) trusts the bytes that it is given. These programs
 compute those bytes from a public key of FIPS 204, pk = rho || t1 (1,312, 1,952 or 2,592 bytes), so that an
 account can bind itself to the standard's expansion of pk without anyone's word.
@@ -25,7 +25,7 @@ deterministic deployer creates it). `addresses` are the ones of a key.
 
 What this gives (`holds`). Let R be the address of MLDSA44Register. An account that calls R with pk || c for each
 chunk c, takes an answer only if it is 20 bytes, and keeps those addresses in the order of the chunks, then gives
-them to MLDSA44KC2 or MLDSA44JC2 before a signature and a message, gets ML-DSA.Verify of FIPS 204 for pk: the
+them to MLDSA44 or MLDSA44KC2 before a signature and a message, gets ML-DSA.Verify of FIPS 204 for pk: the
 code at those addresses is the expansion of pk because the program computed it, and the code of a contract does
 not change (this one starts with 0x00, STOP, and runs nothing). The account must keep what R returned to it and
 nothing else: an address of a key contract that comes from anywhere else is a key that somebody chose.

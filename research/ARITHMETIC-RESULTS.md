@@ -235,7 +235,7 @@ and the last stages are used unchanged.
   reference and the 64 words of the products exactly four times the elements;
 - for each set, the two together on 352 + 656 rows: the same bytes as the ported kernels on ZKNox's key for the
   same matrix, and as ref/mldsa.py;
-- the vectors of vectors/MLDSA44.json, 65 and 87 whose hints decode (39 / 37 / 41, of which 13 / 12 / 13 hold),
+- the vectors of vectors/MLDSA44Standalone.json, 65 and 87 whose hints decode (39 / 37 / 41, of which 13 / 12 / 13 hold),
   each row as ref/mldsa.py's; and for those that hold, again with the last polynomial of each row as
   MLDSAForward2 returns it for q - t1 2^13, not reduced (what a packed key gives: section 6.2);
 - calldata of random bytes: the bytes of a row back, the same gas;

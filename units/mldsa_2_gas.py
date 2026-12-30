@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The gas of the ML-DSA verifiers on the kernels MLDSAForward2 and MLDSA*Matrix2 (MLDSA*K2, H2, KC2, HC2, and
-J2, JC2, which take junctions: ref/mldsa_junctions.py) next to the verifiers on the ported kernels (MLDSA*K, H,
-KC, HC), on signatures of random 32-byte messages. And the verifiers with junctions that are given M' (J2I, JC2I:
-the two bytes of an empty context and the message) or mu (J2M, JC2M: its 64 bytes), for the same signatures.
+J2 and MLDSA44, 65, 87, which take junctions: ref/mldsa_junctions.py) next to the verifiers on the ported kernels (MLDSA*K, H,
+KC, HC), on signatures of random 32-byte messages. And the verifiers with junctions that are given M' (J2I, and
+MLDSA44I: the two bytes of an empty context and the message) or mu (J2M, and MLDSA44M: its 64 bytes), for the same signatures.
 
     .venv/bin/python units/mldsa_2_gas.py [signatures for each set, default 100] [seed, default 1]
 
@@ -24,7 +24,7 @@ units/mldsa_p_gas.py):
   gas): at that figure a verifier answers 1 on both networks, and with one gas less the call fails.
 
 With the key in the input (K, H, K2, H2, J2) the floor is what is paid, whatever is executed: the execution is
-what those programs are set against other verifiers by. With the key in code (KC, HC, KC2, HC2, JC2) the
+what those programs are set against other verifiers by. With the key in code (KC, HC, KC2, HC2, MLDSA44) the
 execution is what is paid. (The transaction is the call of the verifier itself: an account that calls it adds
 its own execution and its own calldata.) The last line of a set is what the 600 bytes of the junctions add to
 the calldata of a verifier that takes them, at 16 gas a byte that is not zero and 4 a byte that is."""
@@ -46,14 +46,15 @@ import mldsa_kpk
 import mldsa_vectors as v
 import pq
 
-KINDS = ("K", "K2", "H", "H2", "KC", "KC2", "HC", "HC2", "J2", "JC2", "J2I", "JC2I", "J2M", "JC2M")
+KINDS = ("K", "K2", "H", "H2", "KC", "KC2", "HC", "HC2", "J2", "", "J2I", "I", "J2M", "M")     # what follows the set in the name of a program
+PLAIN = ("", "I", "M")                   # MLDSA44, MLDSA44I, MLDSA44M: junctions, the key in code, the kernels of the "2" programs
 ZKNOX = {"MLDSA44": 517536, "MLDSA65": 618042, "MLDSA87": 863407}
 NODE_COLD, NODE_CODE = 400, 100         # what the networks measured count more: a first access of an account, an EXTCODESIZE or EXTCODECOPY
 
 
 def node_more(name, kind):
     """What the networks measured count more than `evm run` for a verification."""
-    chunks = len(mldsa_ckey.sizes(name)) if "C" in kind else 0
+    chunks = len(mldsa_ckey.sizes(name)) if name + kind in mldsa_ckey.PROGRAMS else 0
     return NODE_COLD * (2 + chunks) + NODE_CODE * (chunks + 2 * mldsa_ckey.mldsa.PARAMS[name][0] + 1 if chunks else 0)
 
 
@@ -75,12 +76,13 @@ def measure(args):
         given = mldsa_junctions.junctions(name, keys["2"], sig, msg)
         out["junctions"].append(16 * (len(given) - given.count(0)) + 4 * given.count(0))
         for kind in KINDS:
-            two = "2" if "2" in kind else ""
-            start = addresses[two] if "C" in kind else keys[two]
+            two = "2" if "2" in kind or kind in PLAIN else ""
+            in_code = name + kind in mldsa_ckey.PROGRAMS
+            start = addresses[two] if in_code else keys[two]
             # M' of the same message for a verifier that takes M', and mu for one that takes mu: the same junctions
             last = b"\0\0" + msg if kind.endswith("I") else hashlib.shake_256(keys[two][-64:] + b"\0\0" + msg).digest(64) if kind.endswith("M") else msg
-            data = start + sig + (hints[two] if kind.startswith("H") else given if kind.startswith("J") else b"") + last
-            accounts = {**kernels.kernels(name + kind), **(held[two] if "C" in kind else {})}
+            data = start + sig + (hints[two] if kind.startswith("H") else given if kind.startswith("J") or kind in PLAIN else b"") + last
+            accounts = {**kernels.kernels(name + kind), **(held[two] if in_code else {})}
             answer, gas = pq.run(pq.code_of(name + kind), data, accounts=accounts)
             assert answer == pq.ONE
             zeros = data.count(0)

@@ -87,7 +87,7 @@ def run(args):
     name, seed, count = args
     rng = random.Random(hashlib.sha256(repr((name, seed)).encode()).digest())
     keys = [v.SCHEMES[name]._keygen_internal(rng.randbytes(32)) for _ in range(2)]
-    code = pq.code_of(name)
+    code = pq.code_of(name + "Standalone")
     tally = {}
     for n in range(count):
         what, pk, sig, msg = case(name, rng, keys)

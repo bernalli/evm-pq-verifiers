@@ -2,7 +2,7 @@
 ;;; ML-DSA: the verification of a signature on the EVM, in geas (github.com/fjl/geas). This file emits no code
 ;;; where it is included: it defines the constants and the macros that the three verifiers are made of,
 ;;;
-;;;     MLDSA44.eas, MLDSA65.eas, MLDSA87.eas
+;;;     MLDSA44Standalone.eas, MLDSA65Standalone.eas, MLDSA87Standalone.eas
 ;;;
 ;;; each of which defines the parameters of its set and places %MLDSAVerify (the program, which ends by a
 ;;; return), %MLDSARoutines (what it jumps to), Keccak4x.eas's routine, and the tables.

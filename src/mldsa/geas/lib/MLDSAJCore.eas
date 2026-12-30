@@ -2,9 +2,9 @@
 ;;; ML-DSA on an expanded public key, with kernels and with junctions: what the verifiers
 ;;;
 ;;;     MLDSA44J2.eas, MLDSA65J2.eas, MLDSA87J2.eas       the key in the input
-;;;     MLDSA44JC2.eas, MLDSA65JC2.eas, MLDSA87JC2.eas    the key in the code of contracts
-;;;     MLDSA*J2I.eas, MLDSA*JC2I.eas                     the same, for M' as ML-DSA.Verify_internal takes it
-;;;     MLDSA*J2M.eas, MLDSA*JC2M.eas                     the same, for mu given in the place of a message
+;;;     MLDSA44.eas, MLDSA65.eas, MLDSA87.eas             the key in the code of contracts
+;;;     MLDSA44J2I.eas, MLDSA44I.eas, 65, 87              the same, for M' as ML-DSA.Verify_internal takes it
+;;;     MLDSA44J2M.eas, MLDSA44M.eas, 65, 87              the same, for mu given in the place of a message
 ;;;
 ;;; have besides lib/MLDSAKCore.eas, in geas (github.com/fjl/geas). This file emits no code where it is included.
 ;;; They are MLDSA*K2.eas and MLDSA*KC2.eas, with the same reading of the key, of z and of the hints, the same

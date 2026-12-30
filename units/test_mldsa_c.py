@@ -7,7 +7,7 @@ MLDSA87KC.eas, and with a hint MLDSA44HC.eas, MLDSA65HC.eas, MLDSA87HC.eas) agai
 They are the verifiers whose key is in their input (MLDSA*K, MLDSA*H: units/test_mldsa_k.py, units/test_mldsa_h.py)
 but for the reading of the key (src/mldsa/geas/lib/MLDSAKeyCode.eas), which is what is tested here, on both families:
 
-1. Every vector of the verifiers on a standard key (vectors/MLDSA*.json) whose key is whole, its key expanded and
+1. Every vector of the verifiers on a standard key (vectors/MLDSA*Standalone.json) whose key is whole, its key expanded and
    cut into the contracts of tools/keyblob.py (and with its hint, for MLDSA*HC): the answer must be the vector's,
    which is ML-DSA.Verify's.
 2. Inputs changed at random, each run on the two verifiers of the set, which must answer as ref/mldsa_ckey.py's
@@ -77,7 +77,7 @@ def in_code(name, codes):
 def standard(name):
     pkb = mldsa.sizes(name)[0]
     count, expanded = 0, {}
-    for vec in json.load(open(os.path.join(ROOT, "vectors", name + ".json"))):
+    for vec in json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json"))):
         if "input" in vec or len(vec["pk"]) != 2 * pkb:
             continue
         pk, sig, msg = (bytes.fromhex(vec[x]) for x in ("pk", "sig", "msg"))
@@ -217,7 +217,7 @@ def fuzz(args):
 def lacking(name):
     """Without the contracts of its key a verifier answers 0; without a kernel the call fails; with too little
     gas it fails or answers 1."""
-    vec = next(x for x in json.load(open(os.path.join(ROOT, "vectors", name + ".json"))) if x["name"] == "a message of 32 bytes")
+    vec = next(x for x in json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json"))) if x["name"] == "a message of 32 bytes")
     xpk = mldsa_kpk.expand(name, bytes.fromhex(vec["pk"]))
     codes = mldsa_ckey.codes(name, xpk)
     addresses, state = in_code(name, codes)

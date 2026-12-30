@@ -38,11 +38,11 @@ contract VerifiersTest {
         return true;
     }
 
-    /// SLHDSA128s and MLDSA65JC2 refuse value, which they could never give back: on an input that they answer 1, the
+    /// SLHDSA128s and MLDSA65 refuse value, which they could never give back: on an input that they answer 1, the
     /// same call with 1 wei must revert with the word 0, and the wei must not stay there.
     function refusesValue(string memory name, address verifier, bytes memory input) internal {
         bytes32 h = keccak256(bytes(name));
-        if (h != keccak256("SLHDSA128s") && h != keccak256("MLDSA65JC2")) return;
+        if (h != keccak256("SLHDSA128s") && h != keccak256("MLDSA65")) return;
         (bool ok, bytes memory out) = verifier.call{value: 1}(input);
         require(!ok && out.length == 32 && uint256(bytes32(out)) == 0 && verifier.balance == 0, string.concat(name, ": value is not refused"));
         (ok, out) = verifier.call(input);
@@ -212,8 +212,9 @@ contract VerifiersTest {
     }
 
     // ------------------------------------------------------------------------------------------------------------
-    // The verifiers on the kernels MLDSAForward2 and MLDSA*Matrix2 (their names end with 2). Their expanded key
-    // is another than that of the verifiers on the ported kernels (ref/mldsa_k2pk.py, ref/mldsa_kpk.py), and
+    // The verifiers on the kernels MLDSAForward2 and MLDSA*Matrix2 (MLDSA44, 65 and 87, their I and M programs, and
+    // those whose names have a 2: `isTwo`). Their expanded key is another than that of the verifiers on the ported
+    // kernels (ref/mldsa_k2pk.py, ref/mldsa_kpk.py), and
     // their lists stand for those of the others: a vector that is written in a file of the other family has its
     // key made this family's before it is given (`rekey`, as ref/mldsa_rekey.py), and so has each of its codes
     // that is as long as a chunk and one byte. A vector can take its key in another file ("keyfile", "key") and
@@ -252,11 +253,13 @@ contract VerifiersTest {
         emit log_named_uint(string.concat(name, ": most gas of a valid signature"), t.most);
     }
 
-    /// Whether a file, or a program, is of the family whose names end with 2.
+    /// Whether a program, or its file of vectors, is on the kernels MLDSAForward2 and MLDSA*Matrix2: MLDSA44, whose
+    /// name is that of its set, 7 letters, and those whose names end with 2; and each with an I or an M, for M' or mu.
     function isTwo(string memory name) internal pure returns (bool) {
         bytes memory b = bytes(name);
-        bytes1 last = b[b.length - 1];
-        return last == "2" || ((last == "I" || last == "M") && b[b.length - 2] == "2");     // J2I, J2M: M' or mu given
+        uint256 end = b.length;
+        if (b[end - 1] == "I" || b[end - 1] == "M") end--;
+        return end == 7 || b[end - 1] == "2";
     }
 
     /// The vectors of vectors/`file`.json on the verifier, and those of the files that its list stands for.
@@ -425,16 +428,16 @@ contract VerifiersTest {
     // ------------------------------------------------------------------------------------------------------------
     // The expansion and the registration of a standard public key (src/mldsa/*/geas/MLDSA*Expand.eas, src/mldsa/*/geas/MLDSA*ExpandP.eas,
     // src/mldsa/*/geas/MLDSA*Register.eas; ref/mldsa_register.py). A vector of vectors/MLDSA44Register.json is {"name", "vector",
-    // "hint"}: the vector "vector" of vectors/MLDSA44.json, which has a standard public key, and the junctions
-    // that MLDSA44JC2 takes for it. Its key is registered by the program, here, and the verifiers that take an
-    // expanded key are given what the programs made of it and nothing else: MLDSA*KC2 and MLDSA*JC2 the addresses
+    // "hint"}: the vector "vector" of vectors/MLDSA44Standalone.json, which has a standard public key, and the
+    // junctions that MLDSA44 takes for it. Its key is registered by the program, here, and the verifiers that take an
+    // expanded key are given what the programs made of it and nothing else: MLDSA44KC2 and MLDSA44 the addresses
     // that the registration returned, MLDSA*K2 and MLDSA*J2 the bytes that MLDSA*Expand returned for the whole
     // key, MLDSA*KP those of MLDSA*ExpandP. Each must answer as the vector says, which is ML-DSA.Verify's answer
     // for that public key.
 
     /// What a run of the registration of a set keeps: the programs, the number of chunks of a key, the most gas
-    /// that the registration of a key took (all its chunks) and the keys registered; the verifiers KC2, JC2, K2
-    /// and J2; the list of the set and the list of the registration.
+    /// that the registration of a key took (all its chunks) and the keys registered; the verifiers MLDSA44KC2,
+    /// MLDSA44, K2 and J2; the list of the set and the list of the registration.
     struct Registry {
         string set;
         address register;
@@ -549,14 +552,14 @@ contract VerifiersTest {
         Registry memory r;
         (r.set, r.chunks) = (set, chunks);
         (r.register, r.expand) = (deployed(string.concat(set, "Register")), deployed(string.concat(set, "Expand")));
-        r.verifiers = [verifierAt(string.concat(set, "KC2")), verifierAt(string.concat(set, "JC2")),
+        r.verifiers = [verifierAt(string.concat(set, "KC2")), verifierAt(set),
                        verifierAt(string.concat(set, "K2")), verifierAt(string.concat(set, "J2"))];
-        r.standard = vm.readFile(string.concat("vectors/", set, ".json"));
+        r.standard = vm.readFile(string.concat("vectors/", set, "Standalone.json"));
         r.json = vm.readFile(string.concat("vectors/", set, "Register.json"));
         uint256 count;
         for (; vm.keyExistsJson(r.json, at(count, "")); count++) runRegistered(r, count);
         require(count > 0 && r.keys > 0, string.concat(set, ": no vector"));
-        emit log_named_uint(string.concat(set, "Register: vectors, each on KC2, JC2, K2 and J2"), count);
+        emit log_named_uint(string.concat(set, "Register: vectors, each on the set's verifier, KC2, K2 and J2"), count);
         emit log_named_uint(string.concat(set, "Register: keys registered"), r.keys);
         emit log_named_uint(string.concat(set, "Register: most gas of the registration of a key"), r.most);
     }
@@ -589,7 +592,7 @@ contract VerifiersTest {
         kernel(matrix);
         address expand = deployed(string.concat(set, "ExpandP"));
         address verifier = verifierAt(string.concat(set, "KP"));
-        string memory standard = vm.readFile(string.concat("vectors/", set, ".json"));
+        string memory standard = vm.readFile(string.concat("vectors/", set, "Standalone.json"));
         uint256 count;
         for (uint256 n = 0; vm.keyExistsJson(standard, at(n, "")); n++) {
             if (!vm.keyExistsJson(standard, at(n, ".pk"))) continue;
@@ -615,7 +618,7 @@ contract VerifiersTest {
     function test_MLDSA44ExpandP() public { checkPacked("MLDSA44", "MLDSA44Matrix"); }
     function test_MLDSA65ExpandP() public { checkPacked("MLDSA65", "MLDSA65Matrix"); }
     function test_MLDSA87ExpandP() public { checkPacked("MLDSA87", "MLDSA87Matrix"); }
-    function test_MLDSA44() public { check("MLDSA44"); }
+    function test_MLDSA44Standalone() public { check("MLDSA44Standalone"); }
     function test_MLDSA44K() public { checkWithKernels("MLDSA44K", "MLDSA44Matrix"); }
     function test_MLDSA65K() public { checkWithKernels("MLDSA65K", "MLDSA65Matrix"); }
     function test_MLDSA87K() public { checkWithKernels("MLDSA87K", "MLDSA87Matrix"); }
@@ -643,28 +646,28 @@ contract VerifiersTest {
     function test_MLDSA44J2() public { checkTwo("MLDSA44J2", "MLDSA44Matrix3", new uint256[](0), 4, 4); }
     function test_MLDSA65J2() public { checkTwo("MLDSA65J2", "MLDSA65Matrix2", new uint256[](0), 6, 5); }
     function test_MLDSA87J2() public { checkTwo("MLDSA87J2", "MLDSA87Matrix3", new uint256[](0), 8, 7); }
-    function test_MLDSA44JC2() public { checkTwo("MLDSA44JC2", "MLDSA44Matrix3", cut(21216), 4, 4); }
-    function test_MLDSA65JC2() public { checkTwo("MLDSA65JC2", "MLDSA65Matrix2", cut(21120, 16992), 6, 5); }
-    function test_MLDSA87JC2() public { checkTwo("MLDSA87JC2", "MLDSA87Matrix3", cut(22176, 22176, 23328), 8, 7); }
+    function test_MLDSA44() public { checkTwo("MLDSA44", "MLDSA44Matrix3", cut(21216), 4, 4); }
+    function test_MLDSA65() public { checkTwo("MLDSA65", "MLDSA65Matrix2", cut(21120, 16992), 6, 5); }
+    function test_MLDSA87() public { checkTwo("MLDSA87", "MLDSA87Matrix3", cut(22176, 22176, 23328), 8, 7); }
     function test_MLDSA44J2I() public { checkTwo("MLDSA44J2I", "MLDSA44Matrix3", new uint256[](0), 4, 4); }
     function test_MLDSA65J2I() public { checkTwo("MLDSA65J2I", "MLDSA65Matrix2", new uint256[](0), 6, 5); }
     function test_MLDSA87J2I() public { checkTwo("MLDSA87J2I", "MLDSA87Matrix3", new uint256[](0), 8, 7); }
     function test_MLDSA44J2M() public { checkTwo("MLDSA44J2M", "MLDSA44Matrix3", new uint256[](0), 4, 4); }
     function test_MLDSA65J2M() public { checkTwo("MLDSA65J2M", "MLDSA65Matrix2", new uint256[](0), 6, 5); }
     function test_MLDSA87J2M() public { checkTwo("MLDSA87J2M", "MLDSA87Matrix3", new uint256[](0), 8, 7); }
-    function test_MLDSA44JC2I() public { checkTwo("MLDSA44JC2I", "MLDSA44Matrix3", cut(21216), 4, 4); }
-    function test_MLDSA65JC2I() public { checkTwo("MLDSA65JC2I", "MLDSA65Matrix2", cut(21120, 16992), 6, 5); }
-    function test_MLDSA87JC2I() public { checkTwo("MLDSA87JC2I", "MLDSA87Matrix3", cut(22176, 22176, 23328), 8, 7); }
-    function test_MLDSA44JC2M() public { checkTwo("MLDSA44JC2M", "MLDSA44Matrix3", cut(21216), 4, 4); }
-    function test_MLDSA65JC2M() public { checkTwo("MLDSA65JC2M", "MLDSA65Matrix2", cut(21120, 16992), 6, 5); }
-    function test_MLDSA87JC2M() public { checkTwo("MLDSA87JC2M", "MLDSA87Matrix3", cut(22176, 22176, 23328), 8, 7); }
+    function test_MLDSA44I() public { checkTwo("MLDSA44I", "MLDSA44Matrix3", cut(21216), 4, 4); }
+    function test_MLDSA65I() public { checkTwo("MLDSA65I", "MLDSA65Matrix2", cut(21120, 16992), 6, 5); }
+    function test_MLDSA87I() public { checkTwo("MLDSA87I", "MLDSA87Matrix3", cut(22176, 22176, 23328), 8, 7); }
+    function test_MLDSA44M() public { checkTwo("MLDSA44M", "MLDSA44Matrix3", cut(21216), 4, 4); }
+    function test_MLDSA65M() public { checkTwo("MLDSA65M", "MLDSA65Matrix2", cut(21120, 16992), 6, 5); }
+    function test_MLDSA87M() public { checkTwo("MLDSA87M", "MLDSA87Matrix3", cut(22176, 22176, 23328), 8, 7); }
     function test_MLDSA44KP() public { checkWithKernels("MLDSA44KP", "MLDSA44Matrix"); }
     function test_MLDSA65KP() public { checkWithKernels("MLDSA65KP", "MLDSA65Matrix"); }
     function test_MLDSA87KP() public { checkWithKernels("MLDSA87KP", "MLDSA87Matrix"); }
     function test_MLDSA44X() public { check("MLDSA44X"); }
-    function test_MLDSA65() public { check("MLDSA65"); }
+    function test_MLDSA65Standalone() public { check("MLDSA65Standalone"); }
     function test_MLDSA65X() public { check("MLDSA65X"); }
-    function test_MLDSA87() public { check("MLDSA87"); }
+    function test_MLDSA87Standalone() public { check("MLDSA87Standalone"); }
     function test_MLDSA87X() public { check("MLDSA87X"); }
     function test_FNDSA512() public { check("FNDSA512"); }
     function test_FNDSA1024() public { check("FNDSA1024"); }

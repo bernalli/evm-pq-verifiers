@@ -11,7 +11,7 @@ references.
    kernel of the rows must give w1Encode(UseHint(h, A z - c t1 2^13)) of ref/mldsa.py, for random keys, responses,
    challenges and hints, and for the largest ones: every coefficient of the key Q - 1, every lane of z at one of
    its two bounds, every hint set.
-3. Every vector of the verifiers on a standard key (vectors/MLDSA*.json) whose key is whole, with its key
+3. Every vector of the verifiers on a standard key (vectors/MLDSA*Standalone.json) whose key is whole, with its key
    expanded, and the vectors of the internal interface (vectors/MLDSA*Internal.json: NIST's ACVP cases of that
    interface and of the external one with any context), on units/MLDSA*KInternal.
 4. Inputs changed at random. A case of units/mldsa_fuzz.py (a valid key, signature and message, then bits of the
@@ -112,7 +112,7 @@ def standard(name):
     pkb = mldsa.sizes(name)[0]
     accounts = kernels.kernels(name + "K")
     code, count = pq.code_of(name + "K"), 0
-    for vec in json.load(open(os.path.join(ROOT, "vectors", name + ".json"))):
+    for vec in json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json"))):
         if "input" in vec or len(vec["pk"]) != 2 * pkb:
             continue
         pk, sig, msg = (bytes.fromhex(vec[x]) for x in ("pk", "sig", "msg"))
@@ -298,7 +298,7 @@ def zdecode(args):
 
 def lacking(name):
     """Without a kernel the call fails; with too little gas it fails or answers 1."""
-    vec = next(x for x in json.load(open(os.path.join(ROOT, "vectors", name + ".json"))) if x["name"] == "a message of 32 bytes")
+    vec = next(x for x in json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json"))) if x["name"] == "a message of 32 bytes")
     data = mldsa_kpk.expand(name, bytes.fromhex(vec["pk"])) + bytes.fromhex(vec["sig"]) + bytes.fromhex(vec["msg"])
     code, accounts = pq.code_of(name + "K"), kernels.kernels(name + "K")
     out, full = pq.run(code, data, accounts=accounts)

@@ -153,7 +153,7 @@ def vectors(name):
         taken += 1
     assert left == 2 and taken + left + 5 == len(listed)
 
-    first = next(v for v in json.load(open(os.path.join(ROOT, "vectors", name + ".json"))) if v["name"] == "a message of 32 bytes")
+    first = next(v for v in json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json"))) if v["name"] == "a message of 32 bytes")
     pk, sig, msg = (bytes.fromhex(first[x]) for x in ("pk", "sig", "msg"))
     pkey = mldsa_pkey.from_pk(name, pk)
     assert pkey in keys

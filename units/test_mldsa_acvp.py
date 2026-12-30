@@ -20,7 +20,7 @@ Each case goes through four paths, and each must give NIST's answer:
      src/MLDSA*J2I for M', src/MLDSA*J2M for mu;
   c. the verifier with junctions whose key is in the code of contracts, the contracts being created by the
      program src/MLDSA*Register from the standard public key of the case, each registration run from the state
-     that the one before left (tools/pq.py, `run_at`): src/MLDSA*JC2I, src/MLDSA*JC2M;
+     that the one before left (tools/pq.py, `run_at`): src/MLDSA44I, src/MLDSA44M (65, 87);
   d. the verifier of b on the key that the program src/MLDSA*Expand returns for the standard public key.
 
 The table is, for each set and each path, the cases that are answered as NIST says, of 15 a group: the test
@@ -44,7 +44,7 @@ import pq
 import test_mldsa_expand as te
 
 NAMES = ("MLDSA44", "MLDSA65", "MLDSA87")
-PATHS = ("a. K2Internal / K2Mu, the reference's key", "b. J2I / J2M, the reference's key", "c. JC2I / JC2M, contracts of MLDSA*Register", "d. J2I / J2M, the key of MLDSA*Expand")
+PATHS = ("a. K2Internal / K2Mu, the reference's key", "b. J2I / J2M, the reference's key", "c. I / M, contracts of MLDSA*Register", "d. J2I / J2M, the key of MLDSA*Expand")
 
 
 def one(args):
@@ -80,7 +80,7 @@ def one(args):
         addresses, state, gas = te.register_key(name, pk, state)
         contracts = {a: held["code"] for a, held in state.items() if a != te.at_of(name)}
         held = mldsa_ckey.key_of(name, [bytes.fromhex(contracts["0x" + addresses[20 * i:20 * i + 20].hex()]) for i in range(len(addresses) // 20)])
-        program = name + "JC2" + way
+        program = name + way
         passed[2] += pq.run(pq.code_of(program), addresses + sig + (junctions if held == xpk else given(held)) + field, accounts={**kernels.kernels(program), **contracts})[0] == said[want]
         # d: the key expanded on the chain
         whole = te.answer(name + "Expand", pk + bytes([mldsa_register.count(name)]), te.FORWARD)[0]

@@ -9,7 +9,7 @@ storage and no ABI.
 
 | Program | What it does | Address |
 |---|---|---|
-| MLDSA65JC2 | verifies ML-DSA-65 (FIPS 204) | [`0x999f5435c4d9f9c09208520fdfe51a60654ac5da`](https://etherscan.io/address/0x999f5435c4d9f9c09208520fdfe51a60654ac5da) |
+| MLDSA65 | verifies ML-DSA-65 (FIPS 204) | [`0x999f5435c4d9f9c09208520fdfe51a60654ac5da`](https://etherscan.io/address/0x999f5435c4d9f9c09208520fdfe51a60654ac5da) |
 | MLDSA65Register | registers an ML-DSA-65 public key, once | [`0xaa22a11b469ff751f126988b4376a7c43901c5c4`](https://etherscan.io/address/0xaa22a11b469ff751f126988b4376a7c43901c5c4) |
 | SLHDSA128s | verifies SLH-DSA-SHA2-128s (FIPS 205) | [`0x404425e154b6e2ad9502a1bb03df2e27d12313de`](https://etherscan.io/address/0x404425e154b6e2ad9502a1bb03df2e27d12313de) |
 
@@ -31,7 +31,7 @@ Each call must succeed and return exactly 20 bytes: the address of a contract th
 The wallet keeps the two addresses, in order. The two take about 10.65M gas as transactions, and are never needed again
 for that key.
 
-**For each transaction**, it makes one `STATICCALL` to `MLDSA65JC2`, with the lengths in bytes:
+**For each transaction**, it makes one `STATICCALL` to `MLDSA65`, with the lengths in bytes:
 
     address0 (20) || address1 (20) || signature (3309) || junctions (600) || message
 
@@ -64,7 +64,7 @@ its programs, their conditions and how they were measured.
 
 | Scheme | Program | Gas | Page |
 |---|---|---|---|
-| ML-DSA-44, 65, 87 (FIPS 204), key in contract code | MLDSA44JC2, MLDSA65JC2, MLDSA87JC2 | 380k, 489k, 699k | [src/mldsa](src/mldsa/README.md) |
+| ML-DSA-44, 65, 87 (FIPS 204), key in contract code | MLDSA44, MLDSA65, MLDSA87 | 380k, 489k, 699k | [src/mldsa](src/mldsa/README.md) |
 | SLH-DSA-SHA2-128s (FIPS 205) | SLHDSA128s | 0.50M to 0.53M | [src/slhdsa](src/slhdsa/README.md) |
 | SLH-DSA-SHA2-192s (FIPS 205) | SLHDSA192s | 8.15M to 8.24M | [src/slhdsa](src/slhdsa/README.md) |
 | FN-DSA-512, 1024 (not a standard yet) | FNDSA512, FNDSA1024 | 0.78M to 0.95M, 1.57M to 1.77M | [src/fndsa](src/fndsa/README.md) |
@@ -74,7 +74,7 @@ its programs, their conditions and how they were measured.
 
 ### ML-DSA
 
-The default is MLDSA44JC2, MLDSA65JC2 and MLDSA87JC2: ML-DSA.Verify of FIPS 204, with no assumption added.
+The default is MLDSA44, MLDSA65 and MLDSA87: ML-DSA.Verify of FIPS 204, with no assumption added.
 
 | | ML-DSA-44 | ML-DSA-65 | ML-DSA-87 |
 |---|---|---|---|
@@ -112,7 +112,7 @@ Check field lengths before concatenation. The input carries no separate signatur
 takes the standard number of signature bytes and reads the following fields at fixed offsets.
 
 Use `STATICCALL` for verification and send zero value to Register. On calls carrying ETH, `SLHDSA128s` and
-`MLDSA65JC2` revert with the word 0 and `MLDSA65Register` reverts with empty data. Other programs, including
+`MLDSA65` revert with the word 0 and `MLDSA65Register` reverts with empty data. Other programs, including
 the kernels, can retain ETH sent to them in a successful call and have no way to send it back.
 
 No input makes a verifier return 1 for a signature that the scheme refuses, in any of the tests; the page of each
@@ -147,7 +147,7 @@ both use. ML-DSA has a folder for each parameter set, `src/mldsa/44/`, `65/` and
 ## Deployment
 
 The contracts of [the top of this page](#on-ethereum-mainnet) were created on Ethereum mainnet on 2026-12-30, once for
-everyone. MLDSA65JC2 calls two more, its kernels, since the whole does not fit in the 24,576 bytes of a contract;
+everyone. MLDSA65 calls two more, its kernels, since the whole does not fit in the 24,576 bytes of a contract;
 MLDSA65Register calls the first. Nobody else has to call them.
 
 | Kernel | What it computes | Address |
@@ -159,12 +159,12 @@ MLDSA65Register calls the first. Nobody else has to call them.
 |---|---|
 | [creation of MLDSAForward2](https://etherscan.io/tx/0x7ff47107aadcf183d7c112a385475136e0790ae34c74a77b20166174fe088cac) | 1,574,649 |
 | [creation of MLDSA65Matrix2](https://etherscan.io/tx/0xef9feabe7d28b71253794d574f6d8cc40f8a956682e4f77219d364d543a4d117) | 4,438,839 |
-| [creation of MLDSA65JC2](https://etherscan.io/tx/0xd792beb9612c11e01ecc1e15af0a21559636a382b58bbf282b97baa835e9fc82) | 5,252,493 |
+| [creation of MLDSA65](https://etherscan.io/tx/0xd792beb9612c11e01ecc1e15af0a21559636a382b58bbf282b97baa835e9fc82) | 5,252,493 |
 | [creation of MLDSA65Register](https://etherscan.io/tx/0x2f7741fb6e447ab4dc9f12e89afab7d4e628f4483c98c9a602e91484eccb0722) | 3,176,091 |
 | [creation of SLHDSA128s](https://etherscan.io/tx/0x754ff3391395580c31d2c5c8661caf602be4e3026d518e7c81a32d3a04455ddf) | 3,623,549 |
 | [registration of a test key, part 0](https://etherscan.io/tx/0xca9fcd298d316af61a0543e26fb5268345a13c600a9c79866df1f9fe89024627) | 5,873,378 |
 | [registration of a test key, part 1](https://etherscan.io/tx/0x72bfc99d200364fb139cc917773cccd46e75f1407f42a111d213ca49e034869b) | 4,781,592 |
-| [a verification by MLDSA65JC2](https://etherscan.io/tx/0x9b57c449fd6faa4b4e2e8903097129c7b95651388842b9f092bc6591395915a7) | 572,936 |
+| [a verification by MLDSA65](https://etherscan.io/tx/0x9b57c449fd6faa4b4e2e8903097129c7b95651388842b9f092bc6591395915a7) | 572,936 |
 | [a verification by SLHDSA128s](https://etherscan.io/tx/0x2544a63a5432b7f59bd02d9b030334d7698af38c06ac048c3b245c9237d00367) | 665,583 |
 
 [research/deployments/README.md](research/deployments/README.md) is the whole record, with what is on Sepolia and
@@ -173,7 +173,7 @@ hegota-devnet-0: other codes, some of which **answer a bad signature by a call t
 ## Tests and audits
 
 - [units/README.md](units/README.md): the tests, beyond the vectors, and what each one covers.
-- [Audit of SLHDSA128s and MLDSA65JC2, 2026-12-30](research/AUDIT-2026-12-30.md) covers the current geas
+- [Audit of SLHDSA128s and MLDSA65, 2026-12-30](research/AUDIT-2026-12-30.md) covers the current geas
   runtimes, registration, kernel calls and what a caller must check.
 - [research/AUDITS.md](research/AUDITS.md): the audits of 2026-12-23 and 2026-12-24. No input was found on which a
   program accepts what it must not, refuses a valid signature or differs from its reference; a few properties are

@@ -6,7 +6,7 @@
 The kernels are those of the verifiers with kernels, which units/test_mldsa_k.py tests alone; and the reading of
 the signature (the hints, z) is lib/MLDSAKCore.eas's, which it tests too. Here:
 
-1. Every vector of the verifiers on a standard key (vectors/MLDSA*.json) whose key is whole, its key expanded,
+1. Every vector of the verifiers on a standard key (vectors/MLDSA*Standalone.json) whose key is whole, its key expanded,
    with the hint that ref/mldsa_hint.py computes for it: the answer must be the vector's, which is ML-DSA.Verify's.
    And the vectors of the internal interface (vectors/MLDSA*Internal.json: NIST's ACVP cases of that interface
    and of the external one with any context), on units/MLDSA*HInternal.
@@ -87,7 +87,7 @@ def standard(name):
     pkb = mldsa.sizes(name)[0]
     accounts = kernels.kernels(name + "H")
     code, count, expanded = pq.code_of(name + "H"), 0, {}
-    for vec in json.load(open(os.path.join(ROOT, "vectors", name + ".json"))):
+    for vec in json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json"))):
         if "input" in vec or len(vec["pk"]) != 2 * pkb:
             continue
         pk, sig, msg = (bytes.fromhex(vec[x]) for x in ("pk", "sig", "msg"))
@@ -372,7 +372,7 @@ def fuzz(args):
 
 def lacking(name):
     """Without a kernel the call fails; with too little gas it fails or answers 1."""
-    vec = next(x for x in json.load(open(os.path.join(ROOT, "vectors", name + ".json"))) if x["name"] == "a message of 32 bytes")
+    vec = next(x for x in json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json"))) if x["name"] == "a message of 32 bytes")
     data = hinted(name, mldsa_kpk.expand(name, bytes.fromhex(vec["pk"])), bytes.fromhex(vec["sig"]) + bytes.fromhex(vec["msg"]))
     code, accounts = pq.code_of(name + "H"), kernels.kernels(name + "H")
     out, full = pq.run(code, data, accounts=accounts)

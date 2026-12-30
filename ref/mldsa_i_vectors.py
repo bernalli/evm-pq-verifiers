@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the vectors of the ML-DSA verifiers with junctions whose last field is M' (src/mldsa/44/geas/MLDSA44J2I.eas, 65, 87)
-or mu (src/mldsa/44/geas/MLDSA44J2M.eas, 65, 87), and of those with the key in code (MLDSA*JC2I, MLDSA*JC2M), whose lists
+or mu (src/mldsa/44/geas/MLDSA44J2M.eas, 65, 87), and of those with the key in code (MLDSA44I, MLDSA44M, 65, 87), whose lists
 stand for the same vectors. Run with .venv/bin/python; it is deterministic.
 
 A vector has a standard public key ("spk"), which the tools expand for the verifier (tools/pq.py, by
@@ -89,9 +89,9 @@ if __name__ == "__main__":
         lists = vectors(name)
         for is_mu, way in ((False, "I"), (True, "M")):
             files = {"J2" + way: lists[is_mu],
-                     "JC2" + way: [{"name": "the %d vectors of %sJ2%s, the key of each in the code of contracts" % (len(lists[is_mu]), name, way), "vectors": name + "J2" + way}]}
+                     way: [{"name": "the %d vectors of %sJ2%s, the key of each in the code of contracts" % (len(lists[is_mu]), name, way), "vectors": name + "J2" + way}]}
             for kind, data in files.items():
                 with open(os.path.join(ROOT, "vectors", name + kind + ".json"), "w") as f:
                     json.dump(data, f, indent=1)
                     f.write("\n")
-            print("vectors/%sJ2%s.json: %d vectors, %d that hold; vectors/%sJC2%s.json stands for them" % (name, way, len(lists[is_mu]), sum(v["valid"] for v in lists[is_mu]), name, way))
+            print("vectors/%sJ2%s.json: %d vectors, %d that hold; vectors/%s%s.json stands for them" % (name, way, len(lists[is_mu]), sum(v["valid"] for v in lists[is_mu]), name, way))

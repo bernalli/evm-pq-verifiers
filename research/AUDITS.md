@@ -3,17 +3,19 @@
 > Names. This document is a record and keeps the names of its time. Until 2026-12-30 `SLHDSA128s` was the first
 > verifier of SLH-DSA-SHA2-128s (lib/SLHDSACore.eas with n = 16; removed, last at commit cd3aeea), and `SLHDSA128s2`,
 > `SLHDSA128s2I` and `lib/SLHDSA2Core.eas` were the programs now named `SLHDSA128s`, `SLHDSA128sI` and
-> `lib/SLHDSA128sCore.eas` (vectors/SLHDSA128s2I.json is now vectors/SLHDSA128sI.json).
+> `lib/SLHDSA128sCore.eas` (vectors/SLHDSA128s2I.json is now vectors/SLHDSA128sI.json). Until the same day `MLDSA44JC2`,
+> `MLDSA44JC2I` and `MLDSA44JC2M` (65, 87) were the programs now named `MLDSA44`, `MLDSA44I` and `MLDSA44M`, and
+> `MLDSA44` was the one now named `MLDSA44Standalone`; their vectors are renamed with them, not their codes.
 
 ## The audit of 2026-12-30
 
-[SLHDSA128s and MLDSA65JC2](AUDIT-2026-12-30.md) covers the current geas verifiers, both ML-DSA kernels and
+[SLHDSA128s and MLDSA65](AUDIT-2026-12-30.md) covers the current geas verifiers, both ML-DSA kernels and
 MLDSA65Register. No incorrect verification result was observed. Both verifiers and Register reject ETH
 since c59a427. The final pass at 5cce1eb confirmed that failed creation of a key chunk reverts. Malformed
 registration input can still succeed with an empty result. The report includes gas measurements,
 runtime hashes and deterministic addresses. Its three
 [deployment helper findings](AUDIT-2026-12-30.md#deployment-helper-findings-at-5cce1eb), one of them a command error
-that could print the signing key, were fixed after the report, the same day: `research/tools/deploy_jc2.py` never
+that could print the signing key, were fixed after the report, the same day: `research/tools/deploy_mldsa.py` never
 prints the key, does not run without its assertions, and saves the gas formula with the receipt.
 
 ## The audit of 2026-12-23

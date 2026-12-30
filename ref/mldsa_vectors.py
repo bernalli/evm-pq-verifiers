@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the vectors of the ML-DSA verifiers: vectors/MLDSA44.json, MLDSA65.json, MLDSA87.json, and those of the
+"""Writes the vectors of the ML-DSA verifiers on a standard key: vectors/MLDSA44Standalone.json, 65, 87, and those of the
 unit programs units/MLDSA*Internal.eas and units/MLDSA*Rejections.eas. Run with .venv/bin/python; it is
 deterministic, and needs dilithium-py and, the first time, the network (NIST's vectors, at a fixed commit, kept
 under .scratch/mldsa/dl and checked by their hash).
@@ -316,7 +316,7 @@ def write(file, data):
 
 if __name__ == "__main__":
     for name in SCHEMES:
-        write(name, vectors(name))
+        write(name + "Standalone", vectors(name))
         write(name + "Internal", internal(name))
     for name in ("MLDSA44", "MLDSA65"):
         write(name + "Rejections", rejections(name))

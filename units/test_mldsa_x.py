@@ -3,7 +3,7 @@
 
     .venv/bin/python units/test_mldsa_x.py [cases for each set, default 300] [seed, default 1] [X or K, default X]
 
-1. Every vector of the verifiers on a standard key (vectors/MLDSA*.json) whose key is whole, with its key
+1. Every vector of the verifiers on a standard key (vectors/MLDSA*Standalone.json) whose key is whole, with its key
    expanded: the program must answer as the vector says.
 2. The vectors of the internal interface (vectors/MLDSA*Internal.json: NIST's ACVP cases of that interface and of
    the external one with any context), on units/MLDSA*XInternal.
@@ -42,7 +42,7 @@ def standard(args):
     name, suffix = args
     pkb = mldsa.sizes(name)[0]
     code, count = pq.code_of(name + suffix), 0
-    for vec in json.load(open(os.path.join(ROOT, "vectors", name + ".json"))):
+    for vec in json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json"))):
         if "input" in vec or len(vec["pk"]) != 2 * pkb:
             continue
         pk, sig, msg = (bytes.fromhex(vec[x]) for x in ("pk", "sig", "msg"))

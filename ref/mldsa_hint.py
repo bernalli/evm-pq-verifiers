@@ -45,7 +45,8 @@ TAILS = (b"", b"\x00")                  # what follows the padded blocks in the 
 
 def kernels2(name):
     """Whether `name` is of a program on the kernels MLDSAForward2 and MLDSA*Matrix2: its key is then
-    ref/mldsa_k2pk.py's, and its answer is defined for every key."""
+    ref/mldsa_k2pk.py's, and its answer is defined for every key. MLDSA44 is a set here, not the program of that name
+    (ref/mldsa_ckey.py knows it: `JUNCTIONS`)."""
     return bool(re.search(r"2[IM]?$", name))
 
 

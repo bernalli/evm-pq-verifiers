@@ -1,10 +1,10 @@
 ;;; SPDX-License-Identifier: MIT OR Apache-2.0
 ;;; ML-DSA-87.Verify_internal on an expanded public key that is in the code of contracts, with kernels and with
-;;; junctions: the EVM verifier, in geas (github.com/fjl/geas). It is MLDSA87JC2.eas with PREFIX = 0, and
+;;; junctions: the EVM verifier, in geas (github.com/fjl/geas). It is MLDSA87.eas with PREFIX = 0, and
 ;;; nothing else differs: the input is the addresses of the contracts of the key || sig || junctions || M', and
 ;;; M' is the message as Algorithm 8 of FIPS 204 takes it, already formatted by whoever calls. The answer is the
 ;;; word 1 if ML-DSA.Verify_internal accepts sig for M' under the key and the junctions are those of that key,
-;;; signature and M' (ref/mldsa_junctions.py, with no prefix); a revert with the word 0 if not. MLDSA87JC2.eas
+;;; signature and M' (ref/mldsa_junctions.py, with no prefix); a revert with the word 0 if not. MLDSA87.eas
 ;;; says what the junctions are and why nothing is assumed, and the rest.
 ;;;
 ;;; What this program does not do. It does not format M': for ML-DSA.Verify (Algorithm 3) M' is 0x00, the length
@@ -15,7 +15,7 @@
 ;;; NIST's ACVP cases of signature verification that have a message are run on it, each formatted by the test
 ;;; (units/test_mldsa_acvp.py; ref/mldsa_acvp.py is the formatting).
 ;;;
-;;; The gas is that of MLDSA87JC2.eas for an M' two bytes longer than its message. This file is the parameters of
+;;; The gas is that of MLDSA87.eas for an M' two bytes longer than its message. This file is the parameters of
 ;;; the set.
 
 #pragma target "cancun"

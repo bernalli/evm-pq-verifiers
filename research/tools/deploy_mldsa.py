@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Deploys and tests MLDSA44JC2 and MLDSA65JC2 on a network: their kernels, the two verifiers and the two
+"""Deploys and tests MLDSA44 and MLDSA65 on a network: their kernels, the two verifiers and the two
 registration programs through the deterministic deployer (their addresses are functions of their codes), then
 the registration of one standard public key a level by the registration program itself, then the standard
 vectors of that key through the verifiers.
 
-    deploy_jc2.py NETWORK plan        what is there and what is not (reads only)
-    deploy_jc2.py NETWORK deploy      creates what is not there
-    deploy_jc2.py NETWORK register    registers the test key of each level
-    deploy_jc2.py NETWORK test        eth_call of every standard vector of that key, and of a few other inputs
-    deploy_jc2.py NETWORK send        one verification of each level as a transaction: its receipt
+    deploy_mldsa.py NETWORK plan        what is there and what is not (reads only)
+    deploy_mldsa.py NETWORK deploy      creates what is not there
+    deploy_mldsa.py NETWORK register    registers the test key of each level
+    deploy_mldsa.py NETWORK test        eth_call of every standard vector of that key, and of a few other inputs
+    deploy_mldsa.py NETWORK send        one verification of each level as a transaction: its receipt
 
-A third argument names the levels (44,65 if none): deploy_jc2.py hegota deploy 87
+A third argument names the levels (44,65 if none): deploy_mldsa.py hegota deploy 87
 
 NETWORK is `sepolia` (RPC in SEPOLIA_RPC_URL), `hegota`, `mainnet` (MAINNET_RPC_URL, or a public node) or `fork`, a
 local anvil at FORK_RPC_URL that has mainnet's state: a rehearsal, whose log goes to .scratch. The key that signs is
@@ -52,8 +52,8 @@ NETWORKS = {
     "hegota": {"rpc": "https://rpc.hegota-devnet-0.ethpandaops.io/", "fees": ["--gas-price", "2gwei", "--priority-gas-price", "1gwei"], "base": 15000},
 }                                       # base: what a transaction pays there before its input and its execution
 DEPLOYER = "0x" + kernels.DEPLOYER.hex()
-LEVELS = ["MLDSA" + n for n in (sys.argv[3].split(",") if len(sys.argv) > 3 else ["44", "65"])]      # deploy_jc2.py NETWORK ACTION [44,65,87]
-PROGRAMS = ["MLDSAForward2"] + [kernels.KERNELS[level + "JC2"]["MATRIX"] for level in LEVELS] + [level + "JC2" for level in LEVELS] + [level + "Register" for level in LEVELS]
+LEVELS = ["MLDSA" + n for n in (sys.argv[3].split(",") if len(sys.argv) > 3 else ["44", "65"])]      # deploy_mldsa.py NETWORK ACTION [44,65,87]
+PROGRAMS = ["MLDSAForward2"] + [kernels.KERNELS[level]["MATRIX"] for level in LEVELS] + LEVELS + [level + "Register" for level in LEVELS]
 ONE = "0x" + "00" * 31 + "01"
 REFUSED = "revert 0x" + "00" * 32          # as tools/pq.py: the call reverts, with the word 0
 
@@ -139,8 +139,8 @@ def address(name):
 
 
 def test_key(level):
-    """The standard public key of vectors/LEVEL.json that most vectors use, and those vectors."""
-    vectors = json.load(open(os.path.join(ROOT, "vectors", level + ".json")))
+    """The standard public key of vectors/LEVELStandalone.json that most vectors use, and those vectors."""
+    vectors = json.load(open(os.path.join(ROOT, "vectors", level + "Standalone.json")))
     by = {}
     for v in vectors:
         if len(v.get("pk", "")) == 2 * mldsa_ckey.mldsa.sizes(level)[0] and "sig" in v:
@@ -227,8 +227,8 @@ def inputs(level):
 
 def test(net):
     for level in LEVELS:
-        verifier = address(level + "JC2")
-        assert net.code(verifier) == "0x" + runtime(level + "JC2").hex(), level + "JC2 is not there"
+        verifier = address(level)
+        assert net.code(verifier) == "0x" + runtime(level).hex(), level + " is not there"
         cases, _ = inputs(level)
         right, wrong = 0, []
         pk, _ = test_key(level)
@@ -240,18 +240,18 @@ def test(net):
                 right += 1
             else:
                 wrong.append((name, got))
-        net.record({"what": "eth_call of %s at %s" % (level + "JC2", verifier), "inputs": len(cases), "valid": sum(1 for c in cases if c[2]), "right": right, "wrong": wrong,
+        net.record({"what": "eth_call of %s at %s" % (level, verifier), "inputs": len(cases), "valid": sum(1 for c in cases if c[2]), "right": right, "wrong": wrong,
                     **({"key": "%d of its contracts given by a state override" % len(given)} if given else {})})
         assert not wrong, wrong
 
 
 def send(net):
     for level in LEVELS:
-        verifier = address(level + "JC2")
+        verifier = address(level)
         _, (name, data) = inputs(level)
         assert net.call(verifier, "0x" + data.hex()) == ONE
         z = data.count(0)
-        net.send(verifier, "0x" + data.hex(), "verification by %s of the vector '%s'" % (level + "JC2", name), margin=1.05, more=30000,
+        net.send(verifier, "0x" + data.hex(), "verification by %s of the vector '%s'" % (level, name), margin=1.05, more=30000,
                  rule="%d + 16 x %d + 4 x %d + execution" % (NETWORKS[net.name]["base"], len(data) - z, z))
 
 

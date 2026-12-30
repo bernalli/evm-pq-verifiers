@@ -20,7 +20,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [HERE, os.path.join(ROOT, "tools"), os.path.join(ROOT, "ref")]
-import deploy_jc2 as d
+import deploy_mldsa as d
 import kernels
 import mldsa_acvp
 import mldsa_junctions as mj
@@ -61,7 +61,7 @@ def call(url, to, data):
 
 def deploy(net, levels):
     for name in ["MLDSAForward2"] + [kernels.KERNELS[level + "J2I"]["MATRIX"] for level in levels]:
-        assert net.code(d.address(name)) == "0x" + d.runtime(name).hex(), name + " is not there: deploy the JC2 set first"
+        assert net.code(d.address(name)) == "0x" + d.runtime(name).hex(), name + " is not there: deploy_mldsa.py NETWORK deploy creates it"
     for name in programs(levels):
         want = "0x" + d.runtime(name).hex()
         if net.code(d.address(name)) == want:

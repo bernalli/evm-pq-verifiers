@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The ML-DSA verifiers with junctions against the references: for each set, src/mldsa/44/geas/MLDSA44J2.eas (the key in the
-input) and src/mldsa/44/geas/MLDSA44JC2.eas (the key in the code of contracts).
+input) and src/mldsa/44/geas/MLDSA44.eas (the key in the code of contracts).
 
     .venv/bin/python units/test_mldsa_j.py [cases for each set and worker, default 300] [seed, default 1]
 
@@ -12,7 +12,7 @@ with the junctions of the signature and no others: `verify`, which is compared w
 
 1. The six verifiers name their two kernels by the addresses that tools/kernels.py computes; and none of the
    sources that they are made of has a KECCAK256 instruction, nor is lib/MLDSAHCore.eas among them.
-2. Every vector of the two lists of a set (vectors/MLDSA*J2.json, MLDSA*JC2.json), and the vectors of the
+2. Every vector of the two lists of a set (vectors/MLDSA44J2.json, MLDSA44.json), and the vectors of the
    internal interface (vectors/MLDSA*Internal.json: NIST's ACVP cases) on units/MLDSA*J2Internal, which has
    PREFIX = 0, with the junctions of each.
 3. The comparisons alone (units/MLDSA*J2Checks): one bit of the input changed at a time. Every bit of the three
@@ -60,7 +60,7 @@ import test_mldsa_c as tc
 from mldsa import Q
 
 NAMES = ("MLDSA44", "MLDSA65", "MLDSA87")
-KINDS = ("J2", "JC2")
+KINDS = ("J2", "")              # what follows the set in the names of the two programs: MLDSA44J2, and MLDSA44, whose key is in code
 mj.computed = functools.lru_cache(maxsize=64)(mj.computed)      # the same key, signature and message are asked several times
 
 
@@ -70,12 +70,12 @@ def inputs(name, xpk, sig, msg, given=None, held=None, prefix=b"\x00\x00", block
     if given is None:
         given = mj.junctions(name, xpk, sig, msg, prefix, block) or bytes(mj.BYTES)
     addresses, state = tc.in_code(name, held if held is not None else mldsa_ckey.codes(name, xpk))
-    return {"J2": (xpk + sig + given + msg, {}), "JC2": (addresses + sig + given + msg, state)}
+    return {"J2": (xpk + sig + given + msg, {}), "": (addresses + sig + given + msg, state)}
 
 
 def model(name, kind, data, state, prefix=b"\x00\x00", block=136):
     """What the references say that the program answers."""
-    if kind == "JC2":
+    if kind == "":
         return mldsa_ckey.verify_c(name + kind, data, state, prefix, block)
     return mj.verify_j(name, data, prefix, block)
 
@@ -328,7 +328,7 @@ def fuzz(args):
                 whole = inputs(name, xpk, v.SCHEMES[name]._sign_internal(keys[0][1], b"\0\0", bytes(32)), b"")
                 cut = {}
                 for program, (data, state) in whole.items():
-                    start = 20 * n_codes if program == "JC2" else xb
+                    start = 20 * n_codes if program == "" else xb
                     least = start + sigb + mj.BYTES
                     cut[program] = (data[:rng.choice([0, 1, 19, start - 1, start, start + sigb - 1, start + sigb, start + sigb + 23, least - 1, rng.randrange(least)])], state)
                 run("the length", cut, False)
@@ -362,7 +362,7 @@ def fuzz(args):
                 at = rng.randrange(20 * n_codes)
                 made = {program: (data[:at] + bytes([data[at] ^ (1 << rng.randrange(8))]) + data[at + 1:], state) for program, (data, state) in made.items()}
                 what = "a bit of an address"
-            run(what, made, only=("JC2",))
+            run(what, made, only=("",))
         else:
             run("a signature that holds, a message of %s" % ("one block with tr" if len(msg) < 70 else "more than one block with tr"), inputs(name, xpk, sig, msg, given=given), True)
     return name, tally
@@ -371,7 +371,7 @@ def fuzz(args):
 def lacking(name):
     """Without a kernel the call fails; without the contracts of its key a verifier answers 0; with too little gas
     it fails or answers 1."""
-    vec = next(x for x in json.load(open(os.path.join(ROOT, "vectors", name + ".json"))) if x["name"] == "a message of 32 bytes")
+    vec = next(x for x in json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json"))) if x["name"] == "a message of 32 bytes")
     xpk = mldsa_k2pk.expand(name, bytes.fromhex(vec["pk"]))
     made = inputs(name, xpk, bytes.fromhex(vec["sig"]), bytes.fromhex(vec["msg"]))
     out = []
@@ -407,7 +407,7 @@ if __name__ == "__main__":
     workers = 10
     with concurrent.futures.ProcessPoolExecutor(max_workers=24) as pool:
         for name, counts, inner in pool.map(standard, NAMES):
-            print("%s: %d vectors of J2 (%d that hold) and %d of JC2 (%d), and %d of the internal interface on J2, all answered as they say" % (
+            print("%s: %d vectors of J2 (%d that hold) and %d of the program whose key is in code (%d), and %d of the internal interface on J2, all answered as they say" % (
                 name, sum(counts[0]), counts[0][0], sum(counts[1]), counts[1][0], inner))
         total = {}
         for name, tally in pool.map(compared, [(name, seed, w, 16) for name in NAMES for w in range(16)]):

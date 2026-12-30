@@ -1,5 +1,5 @@
 """What the node of a network says of the registration of a standard ML-DSA public key (src/mldsa/*/geas/MLDSA*Register.eas):
-for each chunk of the key of the first vector of vectors/MLDSA44.json (65, 87), `eth_call` and `eth_estimateGas`
+for each chunk of the key of the first vector of vectors/MLDSA44Standalone.json (65, 87), `eth_call` and `eth_estimateGas`
 of a transaction that calls the registration program at its address, the program and its kernel being given as
 code overrides. Nothing is deployed and no key is used: the sender is an address that nobody has.
 Usage: register_estimate.py RPC_URL [Name ...]"""
@@ -39,7 +39,7 @@ if __name__ == "__main__":
     url, names = sys.argv[1], sys.argv[2:] or ["MLDSA44", "MLDSA65", "MLDSA87"]
     print("chain", rpc(url, "eth_chainId", []).get("result"), "block", rpc(url, "eth_blockNumber", []).get("result"))
     for name in names:
-        pk = bytes.fromhex(pq.listed(name)[0]["pk"])
+        pk = bytes.fromhex(pq.listed(name + "Standalone")[0]["pk"])
         at = "0x" + keyblob.register_address(name).hex()
         overrides = {at: {"code": "0x" + pq.code_of(name + "Register")}}
         overrides.update({a: {"code": "0x" + code} for a, code in kernels.kernels(name + "Register").items()})

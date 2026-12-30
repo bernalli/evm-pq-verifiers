@@ -3,7 +3,9 @@
 > Names. This document is a record and keeps the names of its time. Until 2026-12-30 `SLHDSA128s` was the first
 > verifier of SLH-DSA-SHA2-128s (lib/SLHDSACore.eas with n = 16; removed, last at commit cd3aeea), and `SLHDSA128s2`,
 > `SLHDSA128s2I` and `lib/SLHDSA2Core.eas` were the programs now named `SLHDSA128s`, `SLHDSA128sI` and
-> `lib/SLHDSA128sCore.eas` (vectors/SLHDSA128s2I.json is now vectors/SLHDSA128sI.json).
+> `lib/SLHDSA128sCore.eas` (vectors/SLHDSA128s2I.json is now vectors/SLHDSA128sI.json). Until the same day `MLDSA44JC2`,
+> `MLDSA44JC2I` and `MLDSA44JC2M` (65, 87) were the programs now named `MLDSA44`, `MLDSA44I` and `MLDSA44M`, and
+> `MLDSA44` was the one now named `MLDSA44Standalone`; their vectors are renamed with them, not their codes.
 
 Statuses are those of `CLAIMS.md`. A figure marked *modeled* is not a result.
 

@@ -8,7 +8,7 @@
 ;;; permutes a state alone only when tr || M' is more than one block, once a block but the last, or when
 ;;; SampleInBall reads a second block of SHAKE256(c~): a routine of one state would not fit beside this one
 ;;; within the 24,576 bytes that a program may be (src/keccak/geas/lib/Keccak1y.eas's shortest: 25,785 and 25,802
-;;; bytes for MLDSA87J2.eas and MLDSA87JC2.eas), and a message of 32 bytes costs the same either way.
+;;; bytes for MLDSA87J2.eas and MLDSA87.eas), and a message of 32 bytes costs the same either way.
 ;;;
 ;;;     KECCAK_A            0: the state, 25 words. Four states: the lane j of a word (its bits from 64 j) is a
 ;;;                         lane of the state j. One state: a lane in the low 8 bytes of each word, zeros above

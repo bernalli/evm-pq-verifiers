@@ -109,7 +109,7 @@ def vectors(program):
 
 
 if __name__ == "__main__":
-    for program in sorted(p for p in mldsa_ckey.PROGRAMS if not mldsa_ckey.kernels2(p)):       # the others: ref/mldsa_2_vectors.py
+    for program in sorted(p for p in mldsa_ckey.PROGRAMS if not mldsa_ckey.kernels2(p) and p not in mldsa_ckey.JUNCTIONS):     # the others: ref/mldsa_2_vectors.py, mldsa_j_vectors.py
         data = vectors(program)
         with open(os.path.join(ROOT, "vectors", program + ".json"), "w") as f:
             f.write("[\n" + ",\n".join(json.dumps(v) for v in data) + "\n]\n")

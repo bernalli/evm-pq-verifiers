@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Deploys and tests SLHDSA128s, or SHRINCS, on a network, through the deterministic deployer (the address is a
-function of the code, the same on every network that has that deployer), as research/tools/deploy_jc2.py does for
+function of the code, the same on every network that has that deployer), as research/tools/deploy_mldsa.py does for
 ML-DSA. A third argument names the program: SLHDSA128s (if none) or SHRINCS.
 
     deploy_slhdsa.py NETWORK plan        what is there (reads only)
@@ -15,7 +15,7 @@ The deployments on record (research/deployments/README.md) are of the first SLHD
 program that was removed on 2026-12-30 (its last commit is cd3aeea): this script now deploys the program that has
 the name since, at another address.
 
-NETWORK, the key that signs, the fees and the log are as deploy_jc2.py says: `sepolia`, `hegota`, `mainnet` or `fork`.
+NETWORK, the key that signs, the fees and the log are as deploy_mldsa.py says: `sepolia`, `hegota`, `mainnet` or `fork`.
 """
 
 import hashlib
@@ -24,13 +24,13 @@ import os
 import sys
 
 NAME = sys.argv[3] if len(sys.argv) > 3 else "SLHDSA128s"
-del sys.argv[3:]                    # deploy_jc2, imported below, reads a third argument of its own
+del sys.argv[3:]                    # deploy_mldsa, imported below, reads a third argument of its own
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [HERE, os.path.join(ROOT, "tools"), os.path.join(ROOT, "ref")]
 import kernels
 import pq
-from deploy_jc2 import DEPLOYER, ONE, REFUSED, Net, said, sh
+from deploy_mldsa import DEPLOYER, ONE, REFUSED, Net, said, sh
 
 OLD = {"SLHDSA128s": {"sepolia": "0xffca9ce037938dc3081285ac5ec83120f2bdd823", "hegota": "0x6594157f1d690cbebaa93dd13579feb14e81f5c9"},
        "SHRINCS": {"sepolia": "0xc9bcda853252232da2f52669665d1625274264e5"}}[NAME]

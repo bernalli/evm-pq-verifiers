@@ -15,7 +15,7 @@ on all of them.
 1. The verifiers name their kernels by the addresses that tools/kernels.py computes.
 2. The key of the other family made this one's (ref/mldsa_rekey.py), which the vectors go through: it is
    ref/mldsa_k2pk.py's `from_k`, polynomial by polynomial, chunk by chunk, with the words that are not read kept.
-3. Every vector of the verifiers on a standard key (vectors/MLDSA*.json) whose key is whole, its key expanded,
+3. Every vector of the verifiers on a standard key (vectors/MLDSA*Standalone.json) whose key is whole, its key expanded,
    on the four programs (with the hint that ref/mldsa_hint.py computes, and with the key in contracts): the
    answer must be the vector's, which is ML-DSA.Verify's. And the vectors of the internal interface
    (vectors/MLDSA*Internal.json: NIST's ACVP cases of that interface and of the external one with any context),
@@ -151,7 +151,7 @@ def rekeyed(args):
 def standard(name):
     pkb = mldsa.sizes(name)[0]
     count, inner, expanded = 0, 0, {}
-    for vec in json.load(open(os.path.join(ROOT, "vectors", name + ".json"))):
+    for vec in json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json"))):
         if "input" in vec or len(vec["pk"]) != 2 * pkb:
             continue
         pk, sig, msg = (bytes.fromhex(vec[x]) for x in ("pk", "sig", "msg"))
@@ -365,7 +365,7 @@ def fuzz(args):
 def lacking(name):
     """Without a kernel the call fails, and with the kernels of the other family in their place; without the
     contracts of its key a verifier answers 0; with too little gas it fails or answers 1."""
-    vec = next(x for x in json.load(open(os.path.join(ROOT, "vectors", name + ".json"))) if x["name"] == "a message of 32 bytes")
+    vec = next(x for x in json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json"))) if x["name"] == "a message of 32 bytes")
     xpk = mldsa_k2pk.expand(name, bytes.fromhex(vec["pk"]))
     made = inputs(name, xpk, bytes.fromhex(vec["sig"]), bytes.fromhex(vec["msg"]))
     forward = pq.code_of("MLDSAForward")    # the ported kernel of the transforms: it returns 4,096 bytes

@@ -1,7 +1,7 @@
 ;;; SPDX-License-Identifier: MIT OR Apache-2.0
 ;;; ML-DSA-44: the expanded key of a standard public key, computed on the EVM, in geas (github.com/fjl/geas). The
 ;;; input is pk || c: a public key of FIPS 204, 1,312 bytes, and one byte. The answer is bytes of the expanded key
-;;; of pk that the verifiers MLDSA44K2.eas, KC2, J2 and JC2 take (ref/mldsa_k2pk.py: `expand`), exactly as the
+;;; of pk that the verifiers MLDSA44.eas, K2, KC2 and J2 take (ref/mldsa_k2pk.py: `expand`), exactly as the
 ;;; references compute them (ref/mldsa_register.py: `expanded`). The key of this set is one chunk, 21,216 bytes,
 ;;; which c = 0 asks for; c = 1 asks for the whole key, 21,216 bytes, the same bytes here. For any other input, one
 ;;; that is not 1,313 bytes or whose last byte is above 1, the answer is no bytes. Every string of 1,312 bytes is a

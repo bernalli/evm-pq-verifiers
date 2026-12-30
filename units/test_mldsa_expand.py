@@ -39,11 +39,11 @@ with ref/mldsa_k2pk.py, ref/mldsa_ckey.py and ref/mldsa_pkey.py for the keys and
    it, or with an account that has a nonce at the address, nothing is created and no address is returned:
    MLDSA65Register fails, at every such limit, and MLDSA44Register and MLDSA87Register fail or return nothing.
    Without the kernel only the last chunk fails, since it alone contains t1.
-8. End to end: the public key of every vector of vectors/MLDSA44.json (65, 87) that has one, registered, and the
-   vector's signature and message given to MLDSA*KC2 and MLDSA*JC2 with the addresses that the registration
+8. End to end: the public key of every vector of vectors/MLDSA44Standalone.json (65, 87) that has one, registered, and the
+   vector's signature and message given to MLDSA44KC2 and MLDSA44 with the addresses that the registration
    returned (the junctions of ref/mldsa_junctions.py), to MLDSA*K2 and MLDSA*J2 with the whole key that
    MLDSA*Expand returned, and to MLDSA*KP with the key that MLDSA*ExpandP returned: the answer of each is the
-   vector's, that of the program on the standard key (src/mldsa/44/geas/MLDSA44.eas) and that of ref/mldsa.py. And the same
+   vector's, that of the program on the standard key (src/mldsa/44/geas/MLDSA44Standalone.eas) and that of ref/mldsa.py. And the same
    for signatures made here, valid and changed (units/mldsa_fuzz.py), against dilithium-py and ref/mldsa.py.
 9. Faults: 16 changes of the sources, one at a time (FAULTS), each built here and found by the check that is
    named for it: the keys of 3, the conversion alone, tr alone, a key of 4, or the bound 2^23 - 2^17 of 6. The
@@ -531,9 +531,9 @@ def paths(name, pk, sig, msg, keys, state):
     junctions = mldsa_junctions.junctions(name, xpk, sig, msg) or bytes(mldsa_junctions.BYTES)
     contracts = {a: held["code"] for a, held in state[0].items() if a != at_of(name)}
     out = {}
-    for program, data in ((name + "KC2", given + sig + msg), (name + "JC2", given + sig + junctions + msg), (name + "K2", whole + sig + msg),
-                          (name + "J2", whole + sig + junctions + msg), (name + "KP", packed + sig + msg), (name, pk + sig + msg)):
-        out[program] = pq.run(pq.code_of(program), data, accounts={**kernels.kernels(program), **(contracts if program.endswith("C2") else {})})[0]
+    for program, data in ((name + "KC2", given + sig + msg), (name, given + sig + junctions + msg), (name + "K2", whole + sig + msg),
+                          (name + "J2", whole + sig + junctions + msg), (name + "KP", packed + sig + msg), (name + "Standalone", pk + sig + msg)):
+        out[program] = pq.run(pq.code_of(program), data, accounts={**kernels.kernels(program), **(contracts if program in mldsa_ckey.PROGRAMS else {})})[0]
     return out
 
 
@@ -541,7 +541,7 @@ def end_to_end(args):
     name, seed, count = args
     pkb, sigb = mldsa.sizes(name)
     keys, state, held, not_held = {}, [world(name)], 0, 0
-    for vec in json.load(open(os.path.join(ROOT, "vectors", name + ".json"))):
+    for vec in json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json"))):
         if "pk" not in vec:
             continue
         pk, sig, msg = (bytes.fromhex(vec[x]) for x in ("pk", "sig", "msg"))
@@ -684,7 +684,7 @@ if __name__ == "__main__":
                 name, keys, shared, limits, " (the call fails at each)" if NOT_CREATED[name] is None else ""))
         for name, held, not_held, standard, others, tally in pool.map(end_to_end, [(name, seed, max(cases // 5, 20)) for name in NAMES]):
             said = ", ".join("%s: %d%s" % (what, k, " accepted" if valid else "") for (what, valid), k in sorted(tally.items()))
-            print("%s, end to end: %d vectors of vectors/%s.json (%d that hold, %d that do not, %d public keys registered) and %d signatures made here (%d more keys): %sKC2 and %sJC2 on the addresses returned, %sK2 and %sJ2 on the whole key returned, %sKP on the packed key returned and %s on the public key all answer as ref/mldsa.py (%s)" % (
+            print("%s, end to end: %d vectors of vectors/%sStandalone.json (%d that hold, %d that do not, %d public keys registered) and %d signatures made here (%d more keys): %sKC2 and %s on the addresses returned, %sK2 and %sJ2 on the whole key returned, %sKP on the packed key returned and %sStandalone on the public key all answer as ref/mldsa.py (%s)" % (
                 name, held + not_held, name, held, not_held, standard, sum(tally.values()), others, name, name, name, name, name, name, said))
         for name, keys, found in pool.map(faults, NAMES):
             print("%s, faults: %d found, each by the check named (%s)" % (name, len(found), "; ".join("%s: %s" % (what, ", ".join("%s %d" % kv for kv in seen.items())) for what, seen in found.items())))

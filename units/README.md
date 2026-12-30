@@ -26,10 +26,10 @@ are run alone (Name.eas, and yul/Name.yul for the Yul) and the other tests:
     .venv/bin/python units/test_mldsa_p.py          # KP: the unpacking and t1 alone, fuzz with any key bytes
     .venv/bin/python units/test_mldsa_k2.py         # the "2" kernels alone, against Python and the ported ones
     .venv/bin/python units/test_mldsa_2.py          # K2, H2, KC2, HC2
-    .venv/bin/python units/test_mldsa_j.py          # J2, JC2: every bit of the junctions, forced builds, fuzz
+    .venv/bin/python units/test_mldsa_j.py          # J2, and MLDSA44, 65, 87: every bit of the junctions, forced builds, fuzz
     .venv/bin/python units/test_mldsa_acvp.py       # every NIST ACVP sigVer case, 180, through four paths
     .venv/bin/python units/test_mldsa_ball.py       # SampleInBall of the exact families on any first block
-    .venv/bin/python units/test_mldsa_j.py          # J2, JC2: the comparisons with every bit flipped, forced builds, fuzz
+    .venv/bin/python units/test_mldsa_j.py          # J2, and MLDSA44, 65, 87: the comparisons with every bit flipped, forced builds, fuzz
     .venv/bin/python units/test_mldsa_expand.py     # Expand, ExpandP, Register against the references, and end to end
     python3 research/tools/gas_limits.py MLDSA44KC2  # with less gas than it takes: a failed call, never an answer
     python3 units/test_keccak1y.py; python3 units/test_keccakf2.py   # the newer Keccak-f, in code and as a kernel
@@ -41,7 +41,7 @@ The vectors are written by ref/*_vectors.py (`.venv`: pycryptodome, dilithium-py
 signer is the Rust tool of ref/fndsa_tool; SHRINCS's is the BIP's own implementation, which ref/shrincs_vectors.py
 downloads at a pinned commit).
 
-## SLHDSA128s and MLDSA65JC2 on a local chain
+## SLHDSA128s and MLDSA65 on a local chain
 
     python3 units/test_verifier_traces.py
     python3 units/test_verifier_traces.py /path/to/mldsa_65_verify_test.json
@@ -49,7 +49,7 @@ downloads at a pinned commit).
 Use Python 3 with Unix sockets, OpenSSL 3.5 or later with both signature algorithms, and Anvil with IPC,
 the default CREATE2 deployer and `callTracer`. The test starts its own temporary Cancun chain, deploys the
 checked-in runtimes and registers the ML-DSA key at the node's gas estimate. It checks every SHA-256 and kernel call for fresh OpenSSL
-signatures and changed messages. On JC2 it checks the coefficient bounds and hint decoding before the
+signatures and changed messages. On MLDSA65 it checks the coefficient bounds and hint decoding before the
 first kernel call, then changes each of the 4,800 junction bits separately on one valid call.
 It also sends 1 wei and 2^64 wei to both verifiers and Register, checking the revert data, account
 balances and absence of child calls. It checks each registration both before and after the chunk exists.
@@ -67,7 +67,7 @@ the raw interface separately. See the [audit](../research/AUDIT-2026-12-30.md) f
 This test uses Python and Anvil with a repository vector. The default fork is Cancun. It finds each
 chunk's minimum gas by bisection and tests a transaction one gas below it, a retry at the node's estimate
 and a repeat registration. It checks occupied addresses, malformed input, the registration kernel calls,
-the exact code at each address, both creation orders and JC2 before and after the key is complete.
+the exact code at each address, both creation orders and MLDSA65 before and after the key is complete.
 It also removes and restores each kernel on the local chain to check the response of both programs.
 
 ## The stack comments

@@ -34,7 +34,7 @@ On a chain a contract of a chunk is where the registration program of its set cr
 ref/mldsa_register.py): by CREATE2 with the salt 0 and the creation code above, from the program's own address,
 which is the one at which the deterministic deployer creates the program (tools/kernels.py). `registered` is that
 address for a code, and `register_address` the program's: both are functions of codes alone. Those contracts hold
-the key of ref/mldsa_k2pk.py, the one of the verifiers whose names end with C2."""
+the key of ref/mldsa_k2pk.py, the one of MLDSA44, 65 and 87 and of the verifiers whose names end with C2."""
 
 import os
 import sys

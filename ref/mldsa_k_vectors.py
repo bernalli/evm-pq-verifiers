@@ -4,7 +4,7 @@ Run with .venv/bin/python, after ref/mldsa_vectors.py; it is deterministic.
 
 A vector is xpk || sig || msg with its answer, which is ref/mldsa_kpk.py's `verify_k`, and, where xpk is the
 expansion of a public key, that of ML-DSA.Verify on that key (ref/mldsa.py), which must be the same. The file
-has the vectors of the verifiers on a standard key (vectors/MLDSA*.json), their key expanded, but a few whose key
+has the vectors of the verifiers on a standard key (vectors/MLDSA*Standalone.json), their key expanded, but a few whose key
 is that of no other vector (an expanded key is 21 to 68 thousand bytes; a vector that has the key of another one
 names it by its index, "key"). units/test_mldsa_k.py runs all of them, and those of the internal interface. It
 has besides, on the expanded key itself:
@@ -35,7 +35,7 @@ def cell_at(name, polynomial, n):
 
 def vectors(name):
     k, l = mldsa.PARAMS[name][:2]
-    standard = json.load(open(os.path.join(ROOT, "vectors", name + ".json")))
+    standard = json.load(open(os.path.join(ROOT, "vectors", name + "Standalone.json")))
     out, keys = [], {}
 
     def add(label, xpk, sig, msg, pk=None):

@@ -7,7 +7,7 @@ read-only calls.
 
 ## 1. What is built
 
-A verifier that takes an expanded key trusts its bytes (K2, J2, KP: the key in the input; KC2, JC2: the key in
+A verifier that takes an expanded key trusts its bytes (K2, J2, KP: the key in the input; MLDSA44, KC2: the key in
 the code of contracts). Nine programs now compute those bytes from a public key of FIPS 204, pk = rho || t1.
 Their input is pk || c, one byte after the key; n is the number of chunks of ref/mldsa_ckey.py (1, 2, 3).
 
@@ -53,9 +53,9 @@ refuse a call that sends ETH, and it succeeded, with no bytes, when it had too l
 
 Let R be the address of MLDSA44Register (65, 87).
 
-**The key in code (KC2, JC2).** An account that calls R with pk || c for each chunk c, takes an answer only if
+**The key in code (MLDSA44, KC2).** An account that calls R with pk || c for each chunk c, takes an answer only if
 it is 20 bytes, and keeps those addresses in the order of the chunks, then gives them to MLDSA44KC2 or
-MLDSA44JC2 before a signature and a message, gets ML-DSA.Verify of FIPS 204 for pk, trusting no other party, on
+MLDSA44 before a signature and a message, gets ML-DSA.Verify of FIPS 204 for pk, trusting no other party, on
 two conditions: the code at MLDSAForward2's address is that kernel (Register checks only that the call succeeds and
 returns 2,048 bytes; the audit of 2026-12-23 registered a wrong key with other code there), and the expansion is
 right (tested, not proved).
@@ -63,7 +63,7 @@ right (tested, not proved).
 - What the account must do: keep what R returned to it, in a call that it made itself (or the hash of it).
   Nothing else.
 - What it must not do: take the address of a key contract from anywhere else (its caller, an event, another
-  contract, a computation off chain that it does not redo). KC2 and JC2 trust the code at the addresses that
+  contract, a computation off chain that it does not redo). KC2 and MLDSA44 trust the code at the addresses that
   they are given; R is the only thing that knows what that code is.
 
 Why it holds, each step with its status:
@@ -76,7 +76,7 @@ Why it holds, each step with its status:
 | R4 | `%ExpandCanonical` is the residue of each lane below 2^27; the lanes that MLDSAForward2 returns for inputs from 1 to Q are below 2^27 | proved (header: BARRETT) on the kernel's own bound (its header, by intervals on its code: `units/test_mldsa_k2.py`) | - |
 | R5 | RejNTTPoly: a candidate is the 23 low bits of three bytes, taken if below Q, in the order of the stream, as many blocks as it takes | measured: keys searched for with a candidate equal to Q and to Q - 1, dropped candidates on block boundaries; bounds 2^21, 2^22, 2^23 - 2^17, 2^23 against the references changed the same way (streams of 5 to 22 blocks) | test items 4 and 6 |
 | R6 | The code of a contract that starts with 0x00 cannot change: it runs nothing | proved from the EVM's rules (a contract's code changes only if it runs SELFDESTRUCT, and not even then since EIP-6780) | - |
-| R7 | For a key that `expand` made, KC2 and JC2 answer as ML-DSA.Verify on pk | measured by the other agent's tests of those families, and here end to end (item 8) | `units/test_mldsa_2.py`, `test_mldsa_j.py`, section 4 |
+| R7 | For a key that `expand` made, KC2 and MLDSA44 answer as ML-DSA.Verify on pk | measured by the other agent's tests of those families, and here end to end (item 8) | `units/test_mldsa_2.py`, `test_mldsa_j.py`, section 4 |
 | R8 | R is the program of this repository on any chain where it is at its address: the address is a function of its code (CREATE2 of the deterministic deployer), and an account that has no code there answers no bytes, which the account refuses | proved from CREATE2's rule, given collision resistance of Keccak-256 | `tools/kernels.py` |
 
 **The key in the input (K2, J2, KP).** The same by a hash: the account calls MLDSA44Expand with pk || n
@@ -158,14 +158,14 @@ in `.scratch/arith/reg/test_300_1.txt`). All measured.
    (the whole key among them), at 22 / 44 / 66 gas limits below the least that registers (found by bisection),
    and at an address that has a nonce. The last chunk gives no answer without the kernel. Earlier chunks only
    contain matrix rows and can be registered without it.
-8. End to end: the 48 / 47 / 50 vectors of vectors/MLDSA44.json (65, 87) that have a whole key (13 / 12 / 13 that
-   hold; NIST's ACVP cases among them), 9 / 8 / 8 keys registered, and 52 / 54 / 48 signatures made and changed
-   here (13 / 9 / 10 more keys): KC2 and JC2 on the addresses returned, K2 and J2 on the whole key returned, KP on the packed key
-   returned, and the verifier on the standard key, all answer as ref/mldsa.py (and dilithium-py for those made
-   here). The same vectors are `vectors/MLDSA*Register.json`, run by `tools/pq.py test` (48 programs with
-   vectors, 0 failures) and by `forge test` (51 passed: `test_MLDSA44Register`, 65, 87 run KC2, JC2, K2 and J2
-   on each vector; `test_MLDSA44ExpandP`, 65, 87 run KP; the Solidity side also checks the address rule, the
-   code, a static call before and after, and a call with too little gas).
+8. End to end: the 48 / 47 / 50 vectors of vectors/MLDSA44Standalone.json (65, 87) that have a whole key (13 / 12 / 13
+   that hold; NIST's ACVP cases among them), 9 / 8 / 8 keys registered, and 52 / 54 / 48 signatures made and changed
+   here (13 / 9 / 10 more keys): KC2 and MLDSA44 on the addresses returned, K2 and J2 on the whole key returned, KP on
+   the packed key returned, and the verifier on the standard key, all answer as ref/mldsa.py (and dilithium-py for
+   those made here). The same vectors are `vectors/MLDSA*Register.json`, run by `tools/pq.py test` (48 programs with
+   vectors, 0 failures) and by `forge test` (51 passed: `test_MLDSA44Register`, 65, 87 run KC2, MLDSA44, K2 and J2 on
+   each vector; `test_MLDSA44ExpandP`, 65, 87 run KP; the Solidity side also checks the address rule, the code, a
+   static call before and after, and a call with too little gas).
 9. Faults, 16 for each set, each found by the check named: a constant of the conversion; its quarter; the bound
    Q + 1 and the bound Q - 1 (found by the keys of 4 and by no other key); 8 candidates taken without the
    test of the bound; 8 taken when 7 are left (found with the bound 2^23 - 2^17, on 6 to 8 keys of 8); a block
@@ -207,7 +207,7 @@ misleads it. Measured on a mainnet node on 2026-12-30, the code given by overrid
 ML-DSA-65: when MLDSA65Register succeeded, the estimates were 5,921,159 and 4,820,708, and a call with that limit
 registered nothing; now that it reverts they are 5,968,942 and 4,859,826, and a call with that limit registers the
 chunk. For MLDSA44Register and MLDSA87Register, give more than the estimate: 2 % and 120,000 gas is what
-`research/tools/deploy_jc2.py` adds.
+`research/tools/deploy_mldsa.py` adds.
 
 What a transaction pays where code costs 200 gas a byte and a transaction is limited to 16,777,216 gas
 (mainnet's rules; modeled from the table: 21,000, 16 gas a byte of the input, and the execution):
@@ -259,7 +259,7 @@ accepted there": conjectured from that, not tried.
   limit, and the tests of the registration use it. To be fixed by whoever owns those tests.
 - A value sent to a registration program stays there: it has no instruction that sends anything.
 - The registration is not tried on a network. Section 5 says what the nodes answer to calls and estimates.
-- The programs depend on MLDSAForward2 at its address for t1, as KC2 and JC2 do. ExpandP depends on nothing.
+- The programs depend on MLDSAForward2 at its address for t1, as KC2 and MLDSA44 do. ExpandP depends on nothing.
 - A fork that changed the cost or the rules of CREATE2, EXTCODEHASH or of code deposit would change the gas,
   not the answers: an address is returned only after the code has been read.
 - The whole key of ML-DSA-87 is 67,680 bytes of return data and 84,064 bytes of memory in one call (4.77M gas):

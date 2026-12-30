@@ -35,7 +35,7 @@
 ;;; the code at 200 gas a byte and 32,000 the creation; it must be given about 67,300 more than it uses, CREATE2
 ;;; keeping a 64th of the gas aside. Registering a key that is registered executes about 1,585,900. Where a byte of
 ;;; code costs about 1,543 gas, as on Sepolia and hegota-devnet-0 on 2026-12-20, the nodes estimate 34,567,272 for
-;;; the call (research/REGISTRATION.md). This file is the parameters of the set.
+;;; the call. This file is the parameters of the set.
 
 #pragma target "cancun"
 

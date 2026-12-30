@@ -64,15 +64,14 @@
 ;;;    signature refuse as they do in FIPS 204, and if c~' is not c~, then S* is not S, whatever R* is. Unless,
 ;;;    again, S* has the two fingerprints of S.
 ;;;  - That nobody finds a state S* that is not S and has the two fingerprints of S is an assumption that FIPS
-;;;    204's verification does not need (HS2 of research/REVIEW-HINTED-SPONGE.md). It is about f on states of which
+;;;    204's verification does not need (HS2, below). It is about f on states of which
 ;;;    the adversary chooses all 1,600 bits, the capacity included. It holds if f is an ideal permutation, the
 ;;;    object that the proofs of the sponge start from; it does not follow from the collision or preimage
 ;;;    resistance of Keccak-256, nor from the indifferentiability of the sponge, which say nothing of a state whose
 ;;;    capacity is chosen. In that model, with S* bound to start with c~, which decides c and so the message that
-;;;    is fingerprinted, the review finds no better than a search on the 512 bits of the two fingerprints: about
+;;;    is fingerprinted, we know no better than a search on the 512 bits of the two fingerprints: about
 ;;;    2^256 queries for a classical adversary and about 2^170 for a quantum one, for the three sets. That is the
 ;;;    level of c~ itself in ML-DSA-87 (512 bits: no margin) and above it in ML-DSA-44 and 65.
-;;;    research/HINTED-SPONGE.md has the argument.
 ;;;
 ;;; So this program is not the function ML-DSA.Verify: it is a relation with one more input, which holds for
 ;;; every signature that ML-DSA.Verify accepts (with its hint) and, under HS2, for no other. Its answer is not

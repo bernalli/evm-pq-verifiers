@@ -20,49 +20,33 @@
 ;;; for the verifier, the account being warm: 131 for the call, its arguments and the two tests
 ;;; (units/KeccakF2Call.eas); the first call of a transaction finds the account cold, and pays 2,500 more.
 ;;;
-;;; The code is that of pq-ratchets PR #943 (github.com/MuncleUscles/pq-ratchets, branch research, commit
-;;; 6828ba57, research/artifacts/keccak-f1600-deferred-iota.json: "Keccak-f[1600] at 20,622 gas by deferring iota
-;;; into two theta correction windows", by evgk with OpenAI Codex), instruction for instruction: this source
-;;; assembles to the 22,512 bytes of that artifact's code, whose SHA-256 is
-;;; 748d5eb4925f99f27b862079e1eca2faa62b186ae7d2f273e7d4da32a633ec07 (units/test_keccakf2.py compares them; the
-;;; artifact, a JSON file, has the SHA-256 d76b774c2ce535ab46a93279dcf59a77ea74a53e4adca2a0d8734f857b85cb5f,
-;;; which the record of the pull request gives). That record (branch evidence,
-;;; reports/pr-943-6828ba572847-e73dfcb0640a.json) says of the artifact that its checker, evm-staged-keccak-v1,
-;;; proved its code equivalent to a reference Keccak-f[1600], the entry, each of the 24 rounds and the exit, with
-;;; Z3 and a SAT solver, and measured 20,622 gas. The proofs were not run again here: the test is, 5,000 states
-;;; against ref/keccak.py, and the gas. The generator of the code, a Python program, is under "CC0-1.0 OR MIT OR
-;;; Apache-2.0" at the recipient's choice, taken here as MIT OR Apache-2.0, and says of itself:
+;;; The rounds are those of pq-ratchets PR #943, by evgk (github.com/MuncleUscles/pq-ratchets,
+;;; CC0-1.0 OR MIT OR Apache-2.0).
 ;;;
-;;;     Full Keccak-f[1600] for 25 clean, zero-extended 64-bit lanes. Adapted from banse's pq-ratchets PR #652.
-;;;     Earlier work includes Th0rgal #615, banse #524, MuncleUscles #322 and the layouts in #204, #213, #241 and
-;;;     #273. See the submission record for provenance.
+;;; This source assembles to 22,512 bytes, whose SHA-256 is
+;;; 748d5eb4925f99f27b862079e1eca2faa62b186ae7d2f273e7d4da32a633ec07. units/test_keccakf2.py checks it, and
+;;; compares the answers with ref/keccak.py on 5,000 states. The call (800 bytes of lanes in, 800 out) is that of
+;;; the helper of ZKNoxHQ/ETHFALCON (test/f1600_zknox.hex, MIT).
 ;;;
-;;; and its record: "evgk directed this work. OpenAI Codex and its parallel agents designed and tested the
-;;; deferred iota, corrected the two parity windows, scheduled stack and memory operations and prepared this
-;;; submission. The code extends the credited #652 generator by banse and its cited predecessors." The call (800
-;;; bytes of lanes in, 800 out) is that of the helper of ZKNoxHQ/ETHFALCON (test/f1600_zknox.hex, MIT). What is
-;;; changed here is the form only: the instructions are written as geas, in macros for the parts that repeat, with
-;;; the stack after each.
-;;;
-;;; How it works (the generator's words, mostly). Between rounds the 25 lanes are seven words on the stack: from
-;;; the bottom G, W4, W0, W3, W2, F, W1. A word Wk holds four lanes, of the rows 3, 2, 4 and 0 from its high lane
-;;; down, their columns going up by two modulo five: the five lanes that chi combines are then at the same place
-;;; of five words. F and G hold the row 1; of G only the lanes at the bits 0 and 128 count. Every lane is kept
-;;; rotated left by a common amount, 10 after the round 0 and 6 less after each round, so that the rotations of
-;;; rho are fixed ones: a lane times PAIR << r, PAIR being 1 + 2^64, is the lane twice, side by side, shifted by
-;;; r, and 64 bits of it, wherever they are read, are the lane rotated. The products go to memory at places that
-;;; overlap, each store covering the bytes of the one before that are not wanted, and chi reads its words where
-;;; four rotated lanes lie side by side. Theta's five column sums and their corrections are made in two windows of
-;;; memory in the same way. Chi is given its lanes complemented, which lets `or` do its `and` of a complement:
-;;; the round 0 leaves the seven words complemented, and from the round 2 on theta's corrections are, by their
-;;; masks. And the constant of a round (iota) is not added by that round, from the round 1 to the round 22: the
-;;; lane (0, 0) is left without it, and the theta of the next round, which is given it, takes it in the same two
-;;; masks, at the cost of no instruction. The last round adds its own.
+;;; How it works. Between rounds the 25 lanes are seven words on the stack: from the bottom G, W4, W0, W3, W2, F,
+;;; W1. A word Wk holds four lanes, of the rows 3, 2, 4 and 0 from its high lane down, their columns going up by
+;;; two modulo five: the five lanes that chi combines are then at the same place of five words. F and G hold the
+;;; row 1; of G only the lanes at the bits 0 and 128 count. Every lane is kept rotated left by a common amount, 10
+;;; after the round 0 and 6 less after each round, so that the rotations of rho are fixed ones: a lane times PAIR
+;;; << r, PAIR being 1 + 2^64, is the lane twice, side by side, shifted by r, and 64 bits of it, wherever they are
+;;; read, are the lane rotated. The products go to memory at places that overlap, each store covering the bytes of
+;;; the one before that are not wanted, and chi reads its words where four rotated lanes lie side by side. Theta's
+;;; five column sums and their corrections are made in two windows of memory in the same way. Chi is given its
+;;; lanes complemented, which lets `or` do its `and` of a complement: the round 0 leaves the seven words
+;;; complemented, and from the round 2 on theta's corrections are, by their masks. And the constant of a round
+;;; (iota) is not added by that round, from the round 1 to the round 22: the lane (0, 0) is left without it, and
+;;; the theta of the next round, which is given it, takes it in the same two masks, at the cost of no instruction.
+;;; The last round adds its own.
 ;;;
 ;;; Numbers that the code has without a push: 800 is `calldatasize`; the size of memory, where an address is
 ;;; that size, is `msize`; and where the place of an instruction in the code is the number wanted, `pc`: eight
 ;;; times, in the round 0, for which thirteen pushes before them are wider than their numbers (push17 448). So
-;;; the code is the helper's only where it is, at the start of a program whose input is 800 bytes: lib/Keccak1y.eas
+;;; the code is right only where it is, at the start of a program whose input is 800 bytes: lib/Keccak1y.eas
 ;;; is the same rounds for a verifier's own code.
 ;;;
 ;;; Every instruction is followed by the stack that it leaves, top first: a and a number is the lane of that

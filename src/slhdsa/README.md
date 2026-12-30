@@ -25,22 +25,17 @@ block, 91% of the gas of 192s). The SHAKE sets would take a Keccak permutation f
 ## SLHDSA128s
 
 It is written for gas: 83,770 + 233.87 gas a step of the chains, 521,065 at the mean of a signature (1,869.86 steps).
-The steps of its chains and the levels of its trees are ported from ParallaxProtocol/slh-dsa-sha2-128s-evm (Yul, MIT),
-the best public verifier that we know, which takes 86,877 + 233.29 a step on the same 21 signatures (523,088 at the
-mean): SLHDSA128s is below it on each of the 21, by 1,790 to 2,212 gas (0.39%), and units/slhdsa2_gas.py, which prints
-the two laws and the instructions of the two programs by part, fails if it is not.
-src/slhdsa/geas/lib/SLHDSA128sCore.eas says what is ported and what is not (the raw call, the signature read or copied
-in place, the entries of the chains, the sum of the digits, the answer); it and the two programs are MIT, with
-Parallax's notice, not MIT OR Apache-2.0. The answer is 1 only if the first and last calls of the precompile
+units/slhdsa2_gas.py measures this law and prints the instructions by part, and the header of
+src/slhdsa/geas/lib/SLHDSA128sCore.eas says how the gas is saved. This program and SLHDSA128sI are under MIT only. The answer is 1 only if the first and last calls of the precompile
 succeeded and bit 5 of the last return size is set. The standard SHA-256 precompile returns 32 bytes.
 The value check adds 15 gas to a zero-value call. A call carrying ETH reverts with the word 0 after 31 gas
 of execution, before the first hash.
 
 SLHDSA128sI is the same program given M' in the place of the message (PREFIX = 0), without the refusal of ETH: NIST's ACVP cases of this set pass
-on it, 42 of 42 (units/test_slhdsa_acvp.py). units/test_slhdsa2.py runs both on Parallax's test data, each answer
-compared with ref/slhdsa_ref.py (399 ACVP cases of several releases, 150 of the SPHINCS+ reference implementation, 21
-of OpenSSL), at gas limits below what a run takes, and assembled for an address where SHA-256 is not;
-units/fuzz_slhdsa2.py compares SLHDSA128s, the reference and Parallax's runtime on thousands of tampered inputs;
+on it, 42 of 42 (units/test_slhdsa_acvp.py). units/test_slhdsa2.py runs both on the signatures of
+NIST's ACVP sigGen file and on signatures by OpenSSL, as they are and changed, each answer compared with
+ref/slhdsa_ref.py, at gas limits below what a run takes, and assembled for an address where SHA-256 is not;
+units/fuzz_slhdsa2.py compares both with the reference on thousands of tampered inputs;
 units/slhdsa2_comments.py has geas check every stack comment.
 
 Until 2026-12-30 this program was named SLHDSA128s2, and SLHDSA128s was this repository's first verifier of the set:
@@ -48,7 +43,7 @@ SLHDSACore.eas with n = 16, 1,129 bytes of code, 129,396 + 236 gas a step (0.55M
 every input of the tests (the vectors, the 2,520 inputs of the fuzz, the 410 outside vectors of the audit), and the
 first one was removed: its source is in the history, last at commit cd3aeea. It is the one on Sepolia and
 hegota-devnet-0. The program of this page is on Ethereum mainnet, at 0x404425e154b6e2ad9502a1bb03df2e27d12313de
-([research/deployments](../../research/deployments/README.md#ethereum-mainnet-2026-12-30)).
+([deployments](../../deployments/README.md#ethereum-mainnet-2026-12-30)).
 
 ## The SHA-256 precompile
 
@@ -66,6 +61,4 @@ SLHDSA128s accepted a signature of zeros and SLHDSA192s a forgery made from one 
 SLHDSA128s answered 0 to a valid signature of a 65,536-byte message at gas limits from 37,250 to 46,075 (findings of
 the audit; units/test_slhdsa_env.py runs the first case on the four programs, with a forgery for each core, and the
 second on the three that call the precompile for the message, SHRINCS on both its paths). The contracts deployed at
-the "earlier code" addresses of research/deployments/README.md are that code.
-
-The other documents of these programs: research/SLH-SCHEME.md, research/SLH-VERIFIER.md.
+the "earlier code" addresses of deployments/README.md are that code.

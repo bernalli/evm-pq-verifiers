@@ -6,11 +6,11 @@
 ;;; ported kernels (lib/MLDSAKernelsPorted.eas): it calls MLDSAForward.eas for t1, and lays out what that kernel
 ;;; returns as MLDSA44Matrix.eas (65, 87) reads a key.
 ;;;
-;;; For an account that stores no key the key is calldata, and where calldata has a floor of 64 gas a byte
-;;; (research/CLAIMS.md, C5) a byte of key costs more than what it takes to compute it from fewer: so the key
-;;; here is the shortest that the kernels can be given, 13,120, 24,064 and 43,840 bytes where the expanded key is
-;;; 21,216, 38,112 and 67,680 (ref/mldsa_pkey.py makes it of a standard key, or of an expanded one). For a
-;;; public key pk = (rho, t1) of K rows and L columns, PKEY bytes:
+;;; For an account that stores no key the key is calldata, and where calldata has a floor of 64 gas a byte, a byte
+;;; of key costs more than what it takes to compute it from fewer: so the key here is the shortest that the
+;;; kernels can be given, 13,120, 24,064 and 43,840 bytes where the expanded key is 21,216, 38,112 and 67,680
+;;; (ref/mldsa_pkey.py makes it of a standard key, or of an expanded one). For a public key pk = (rho, t1) of K
+;;; rows and L columns, PKEY bytes:
 ;;;
 ;;;     A     at 736 (L i + j), the polynomial A[i][j] of ExpandA(rho), which is in the NTT domain: 32 numbers of
 ;;;           23 bytes, the most significant byte first. The number g has the coefficients 8 g to 8 g + 7, 23 bits

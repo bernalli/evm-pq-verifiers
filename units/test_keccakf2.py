@@ -1,6 +1,6 @@
-"""src/keccak/geas/KeccakF2.eas, the Keccak-f[1600] of pq-ratchets PR #943 as a program that a verifier calls.
+"""src/keccak/geas/KeccakF2.eas, Keccak-f[1600] as a program that a verifier calls.
 
-  - its code is the published one: the 22,512 bytes of the artifact of that pull request, by their SHA-256;
+  - its code is the 22,512 bytes that its header gives, by their SHA-256;
   - run on a state (800 bytes of calldata), it returns the state that ref/keccak.py computes, for 20,622 gas
     whatever the state: every state of one bit (1,600), lanes of equal bits, one lane of ones, random states;
   - called by units/KeccakF2Call.eas, which is to it what a verifier is, n times on the state where it is in the
@@ -15,10 +15,7 @@ sys.path[:0] = [os.path.join(ROOT, "tools"), os.path.join(ROOT, "ref")]
 import keccak, kernels, pq
 
 STATES = int(sys.argv[1]) if len(sys.argv) > 1 else 4000
-# SHA-256 of the code of research/artifacts/keccak-f1600-deferred-iota.json (pq-ratchets, branch research, commit
-# 6828ba57), a file whose own SHA-256, d76b774c2ce535ab46a93279dcf59a77ea74a53e4adca2a0d8734f857b85cb5f, is in the
-# record of the pull request
-PUBLISHED = "748d5eb4925f99f27b862079e1eca2faa62b186ae7d2f273e7d4da32a633ec07"
+CODE = "748d5eb4925f99f27b862079e1eca2faa62b186ae7d2f273e7d4da32a633ec07"
 FRAME = 20622           # the gas of the kernel's own execution
 CALL = 131              # of the caller, for one permutation: 100 for the call, its six arguments, the two tests
 LOOP = 32               # of the loop of units/KeccakF2Call.eas, a turn
@@ -63,13 +60,13 @@ def called(i):
 
 if __name__ == "__main__":
     runtime = bytes.fromhex(code)
-    assert len(runtime) == 22512 and hashlib.sha256(runtime).hexdigest() == PUBLISHED, "not the published code"
+    assert len(runtime) == 22512 and hashlib.sha256(runtime).hexdigest() == CODE, "not the code of the header"
     named = re.search(r"^#define KECCAK = (0x[0-9a-f]{40})\b", open(os.path.join(ROOT, "units", "KeccakF2Call.eas")).read(), re.M)
     assert named and named.group(1) == address, "units/KeccakF2Call.eas names the kernel by another address than %s" % address
     with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
         list(pool.map(direct, range(STATES)))
         calls = sum(pool.map(called, range(max(STATES // 40, 20))))
-    print("the code is the published one: %d bytes, SHA-256 %s; its address %s" % (len(runtime), PUBLISHED, address))
+    print("the code: %d bytes, SHA-256 %s; its address %s" % (len(runtime), CODE, address))
     print("ok: %d states, %d gas each; %d more permutations through the caller" % (STATES, FRAME, calls))
 
     # what a permutation costs a caller: the account cold (the first call) and warm

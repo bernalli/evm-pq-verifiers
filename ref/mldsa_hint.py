@@ -12,8 +12,8 @@ with kernels (ref/mldsa_kpk.py; ref/mldsa_k2pk.py for a program whose name ends 
 
 (a lane with its bytes reversed is the number that Keccak makes of it, written as the EVM reads numbers), 368,
 352 and 336 bytes for the three sets. `hint` computes it from the input; `verify_h` is what the program answers
-for any bytes in its place: research/HINTED-SPONGE.md says why that is ML-DSA.Verify's answer for the hint that
-`hint` gives, and what is assumed of other hints. The hint is the same for the two families of kernels: it is
+for any bytes in its place: ML-DSA.Verify's answer for the hint that `hint` gives; what is assumed of other hints is
+in src/mldsa/geas/lib/MLDSAHCore.eas. The hint is the same for the two families of kernels: it is
 made of mu, of c~ and of w1Encode(w1'), which the two compute alike for a key of the same matrix, t1 and tr.
 
 In every function, `name` is a set (MLDSA44: the key is ref/mldsa_kpk.py's) or a program (MLDSA44H, MLDSA44H2,

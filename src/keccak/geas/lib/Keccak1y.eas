@@ -30,11 +30,12 @@
 ;;;     they run: they take up to 64 words of it above `back`, and %Keccak1RoutineUnrolled 19;
 ;;;   - nothing reads the calldata, nor its size.
 ;;;
-;;; The rounds are those of pq-ratchets PR #943 (github.com/MuncleUscles/pq-ratchets, branch research, commit
-;;; 6828ba57, research/artifacts/keccak-f1600-deferred-iota.json: "Keccak-f[1600] at 20,622 gas by deferring iota
-;;; into two theta correction windows", by evgk with OpenAI Codex), a program of its own that a verifier calls,
-;;; which src/keccak/geas/KeccakF2.eas is, instruction for instruction, and whose header says how the rounds
-;;; work. Here the same instructions are in a routine of the verifier's own code:
+;;; The rounds are those of pq-ratchets PR #943, by evgk (github.com/MuncleUscles/pq-ratchets,
+;;; CC0-1.0 OR MIT OR Apache-2.0).
+;;;
+;;; They are the rounds of src/keccak/geas/KeccakF2.eas, a program of its own that a verifier calls (the helper,
+;;; below), whose header says how they work. Here the same instructions are in a routine of the verifier's own
+;;; code:
 ;;;
 ;;;   - the state is read in memory, not in the calldata, and written back where it was read: the 25 words that
 ;;;     the last round writes, which are at 88 of the helper's memory, are the state's;
@@ -55,13 +56,7 @@
 ;;;     pushed first. That is, a round, 6 gas for the two `dup` and 7 for the drop (11 for the four masks of two
 ;;;     rounds) more than pushing the masks where they are taken, and the test of the loop, 17.
 ;;;
-;;; That generator is under "CC0-1.0 OR MIT OR Apache-2.0" at the recipient's choice, taken here as MIT OR
-;;; Apache-2.0, and says of itself: "Adapted from banse's pq-ratchets PR #652. Earlier work includes Th0rgal #615,
-;;; banse #524, MuncleUscles #322 and the layouts in #204, #213, #241 and #273"; its record: "evgk directed this
-;;; work. OpenAI Codex and its parallel agents designed and tested the deferred iota, corrected the two parity
-;;; windows, scheduled stack and memory operations and prepared this submission. The code extends the credited
-;;; #652 generator by banse and its cited predecessors." The proofs of that record are of the helper's bytes, not
-;;; of this routine, which is tested: units/test_keccak1y.py compares it with ref/keccak.py.
+;;; units/test_keccak1y.py compares the routines with ref/keccak.py.
 ;;;
 ;;; Every instruction is followed by the stack that it leaves, top first. In the parts of a round the stack is
 ;;; written down to the words of the round, and `..` is what is under them: the masks, when they are there, and
@@ -263,7 +258,7 @@ Keccak1F:                                   ; [back]
 }
 
 ;;; -------------------------------------------------------------------------------------------------------------
-;;; The parts of the rounds: the instructions of pq-ratchets PR #943.
+;;; The parts of the rounds: the instructions of KeccakF2.eas.
 
 ;;; The round 0, from the state in memory: the 25 lanes are read as 15 words, a lane or two a word (the second,
 ;;; read 16 bytes further, is 128 bits higher), then theta, rho and pi, and chi with the constant of the round. It

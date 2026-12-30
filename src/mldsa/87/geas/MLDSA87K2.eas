@@ -21,9 +21,9 @@
 ;;; which multiplies what is left, an element of four coefficients a word. If one of them is not deployed, or a call
 ;;; of it runs out of gas, the call of this program fails with no data. About 785,200 gas for a message of 32 bytes, the
 ;;; kernels' accounts being cold: MLDSA87K.eas takes 846,700, and ZKNox's verifier 863,407 by its own figures
-;;; (units/mldsa_2_gas.py). Where calldata has a floor of 64 gas a byte (research/CLAIMS.md, C5), a transaction that
-;;; calls this program pays the floor, 4,644,696 for a message of 32 bytes, as one that calls MLDSA87K.eas does: the
-;;; key is in its input. This file is the parameters of the set.
+;;; (units/mldsa_2_gas.py). Where calldata has a floor of 64 gas a byte, a transaction that calls this program
+;;; pays the floor, 4,644,696 for a message of 32 bytes, as one that calls MLDSA87K.eas does: the key is in its
+;;; input. This file is the parameters of the set.
 
 #pragma target "cancun"
 

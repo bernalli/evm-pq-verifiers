@@ -10,8 +10,8 @@ The answer must be the state after n permutations, each lane alone in its word, 
 routine's unchanged. The gas of a run does not depend on the state: the routine has one path.
 
 And first, without running anything: the routine of units/Keccak1yLowUnrolled.hex, the 24 rounds with the state
-at 88, is the code of src/keccak/geas/KeccakF2.hex instruction for instruction, the helper of pq-ratchets PR #943 whose
-bytes that pull request's record has proofs of, but for what `same_as_helper` lists: the lanes read in memory,
+at 88, is the code of src/keccak/geas/KeccakF2.hex instruction for instruction (the helper),
+but for what `same_as_helper` lists: the lanes read in memory,
 the word of the lane 19 written to zero, the numbers pushed, the jump back. (At 88 the routine's memory starts
 at 0, as the helper's: the addresses are the same numbers.) The two loops are the same parts of the source,
 their masks taken on the stack.

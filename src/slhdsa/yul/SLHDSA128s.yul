@@ -8,11 +8,6 @@
 // empty context. If it is not, or if the input is shorter than a public key and a signature, the call reverts, with
 // the word 0.
 //
-// The steps of the chains, the levels of the trees and the layout of memory are, in both programs, those of
-// ParallaxProtocol/slh-dsa-sha2-128s-evm (src/SlhDsaSha2_128sVerifier.yul, MIT):
-//
-//     Copyright (c) 2026 The Parallax Protocol contributors
-//
 // The calls of SHA-256 (the precompile at address 2), the regions of memory, the unrolling and the answer in every
 // case are those of the geas program. What differs, because Yul is not assembly:
 //

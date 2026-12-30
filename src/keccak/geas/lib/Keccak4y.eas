@@ -32,8 +32,7 @@
 ;;; A round is that of Keccak4x.eas, which says it: theta's five sums C and five corrections D, then, for each
 ;;; plane y of the next state, its five lanes B[x] = rot(a[x + 3 y, x] ^ D[x + 3 y]), each rotated by its offset
 ;;; (theta, rho, pi), and chi on them, with the round constant in the lane (0, 0) (iota). It is 644 instructions
-;;; and 1,931 gas here, for 749 and 2,212 there. What is done otherwise, each measured alone in
-;;; research/KECCAK-RESULTS.md:
+;;; and 1,931 gas here, for 749 and 2,212 there. What is done otherwise, each measured alone:
 ;;;
 ;;;   - Chi takes a lane from the stack at its last use. The five lanes of a plane are, from the top, B2, B3, B0,
 ;;;     B1, B4 (or B0 and B1 the other way). The lanes 0 and 1 of the next state copy their three operands; the

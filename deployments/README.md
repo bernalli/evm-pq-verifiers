@@ -3,7 +3,7 @@
 ## Ethereum mainnet (2026-12-30)
 
 SLHDSA128s, and ML-DSA-65 with junctions and the key in code, as they are in src/ at commit f8d52b9 (the codes that the
-[audit of 2026-12-30](../AUDIT-2026-12-30.md) reviewed at 5cce1eb). They were created by the deterministic deployer
+audit of 2026-12-30 reviewed at 5cce1eb). They were created by the deterministic deployer
 with the salt 0, so each address is a function of the code. These programs revert with the word 0 for what is not a
 signature: what the next section says of the older codes does not hold here. The verifiers and MLDSA65Register also
 refuse a call that sends ETH; the two kernels do not.
@@ -30,7 +30,7 @@ refuse a call that sends ETH; the two kernels do not.
   **665,583** for SLHDSA128s on an empty message (tx
   `0x2544a63a5432b7f59bd02d9b030334d7698af38c06ac048c3b245c9237d00367`).
 - In all: 9 transactions and 29,959,110 gas, of which 18,065,621 for the five programs and 10,654,970 for the key.
-  [mainnet.json](mainnet.json) is the log of research/tools/deploy_mldsa.py and deploy_slhdsa.py; MLDSA65 has there the
+  [mainnet.json](mainnet.json) is the log of tools/deploy_mldsa.py and deploy_slhdsa.py; MLDSA65 has there the
   name that it had that day, MLDSA65JC2.
 
 ## What the codes on the test networks answer
@@ -62,7 +62,7 @@ signature (above). A caller must look at the word, and no proof frame of EIP-814
 not on these networks.
 
 **SHRINCS at 0x813636ea32fa45cc86b6eab662ac5b41c7980217** is src/shrincs/geas/SHRINCS.hex as of commit 4f7460c, with
-the fixes of the audit, created by the deterministic deployer (research/tools/deploy_slhdsa.py with the argument
+the fixes of the audit, created by the deterministic deployer (tools/deploy_slhdsa.py with the argument
 SHRINCS). The code there is that file, the 176 vectors of vectors/SHRINCS.json are answered as expected (`eth_call`),
 and the first valid signature of the BIP sent as a transaction used 88,135 gas in all (tx
 `0xad7f33ff5120f164c33c5e221c39562126b9e65eeaa6881c9244316f784e830a`). A contract that calls it with 46,075 gas on a
@@ -79,7 +79,7 @@ the BIP (548 bytes, one sibling; 601 bytes of calldata), used 88,124 gas in all 
 
 **SLHDSA128s at 0x91a0f60b7d6acfc1df1d44ea1b706aca5f37a355** is src/slhdsa/geas/SLHDSA128s.hex as of commit 4f7460c,
 with the fixes of the audit, created on both networks by the deterministic deployer (salt 0), so the address is a
-function of the code (research/tools/deploy_slhdsa.py; research/deployments/*.json). On both, the code there is that
+function of the code (tools/deploy_slhdsa.py; deployments/*.json). On both, the code there is that
 file, the 50 vectors of vectors/SLHDSA128s.json are answered as expected (`eth_call`), and a verification sent as a
 transaction used 709,202 gas in all (Sepolia tx `0x5ed6956129caf818b376e54caa4bbe03a3970d06bde1403de821825ece11134d`,
 Hegota tx `0x7910f1d14271ae01d21c42d10fc230bdae0f36a6f1a5160df9724d33ef13fcbe`). A contract that calls it with 37,250
@@ -90,7 +90,7 @@ The code at each earlier address of SLHDSA128s is src/slhdsa/geas/SLHDSA128s.hex
 its code is 11391db1…), before the fixes of 2026-12-23 (src/slhdsa/README.md, "The SHA-256 precompile"): address 2 is
 SHA-256 on both networks, so the deployed code answers as FIPS 205 does, except that a caller who chooses the gas of a
 call can have a valid signature of a long message answered 0 in place of a failed call. The receipts are
-research/deployments/slhdsa128s-*-receipt.json. The 50 vectors of vectors/SLHDSA128s.json are answered there as
+deployments/slhdsa128s-*-receipt.json. The 50 vectors of vectors/SLHDSA128s.json are answered there as
 expected (`eth_call`), and a verification sent as a transaction used 709,191 gas in all on both (Sepolia tx
 `0x36ed77cc4c4f5edaae10920d3393bbcc5eede9dbd58794280d6da35c139e25ec`, Hegota tx
 `0xba57b656d60be6fecd909adf20600b0df5b2339307904af151dac06dcc2b4429`: the execution, the 21,000 of a transaction and
@@ -100,7 +100,7 @@ expected (`eth_call`), and a verification sent as a transaction used 709,191 gas
 
 > Names. From here on this is a record and keeps the names of its time. MLDSA44JC2, MLDSA65JC2 and MLDSA87JC2 are
 > earlier codes of the programs named MLDSA44, MLDSA65 and MLDSA87 since 2026-12-30; vectors/MLDSA44.json is now
-> vectors/MLDSA44Standalone.json (65, 87), and research/tools/deploy_jc2.py is deploy_mldsa.py.
+> vectors/MLDSA44Standalone.json (65, 87), and tools/deploy_jc2.py is deploy_mldsa.py.
 
 On Sepolia (11155111) and hegota-devnet-0 (705632405), at the same addresses on both: the programs are created by the
 deterministic deployer, so each address is a function of the code, and the test keys by the registration programs,
@@ -134,7 +134,7 @@ from standard public keys.
   `0x1cfa40641cc6869d4f606c143a078e7d9076d56210f69979ec6486cfb4e6d8b7`,
   `0xacb8648ce8781881244fb3dc1c3007ecf0ce0c27921d9b2f1f5038f0ff1865e5`.
 - In all: 12 transactions and 295,166,625 gas a network, of which 198,181,479 once for the seven programs and
-  95,964,049 for the three key contracts. research/tools/deploy_jc2.py did it and research/deployments/ has its log.
+  95,964,049 for the three key contracts. tools/deploy_jc2.py did it and deployments/ has its log.
 
 ### ML-DSA-87, junction states, key in code (2026-12-20)
 
@@ -183,7 +183,7 @@ the case's M' are given to MLDSA*J2I, or its mu to MLDSA*J2M; the answer is comp
 |---|---|---|---|---|
 | answered as NIST says | 15 of 15 | 15 of 15 | 15 of 15 | 15 of 15 |
 
-M' is formatted by the caller as FIPS 204 says (here research/tools/acvp_onchain.py with ref/mldsa_acvp.py): the
+M' is formatted by the caller as FIPS 204 says (ref/mldsa_acvp.py): the
 programs do not format it and compute no pre-hash, so the pre-hash group is ML-DSA.Verify_internal on the M' of
 HashML-DSA, not HashML-DSA.Verify with its hash computed on chain. The registered-key path (JC2I, JC2M on contracts
 made by MLDSA*Register) runs the same 180 cases in units/test_mldsa_acvp.py and in the forge test, not on the

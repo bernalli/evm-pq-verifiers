@@ -8,10 +8,7 @@
 // sig, ctx, pk) of the specification is true for the empty context. If it is not, or if the input is shorter than a
 // public key and the signature that this byte announces, the call reverts, with the word 0.
 //
-// The steps of the chains, the levels of the trees and the layout of memory are those of SLHDSA128s.yul, from
-// ParallaxProtocol/slh-dsa-sha2-128s-evm (src/SlhDsaSha2_128sVerifier.yul, MIT):
-//
-//     Copyright (c) 2026 The Parallax Protocol contributors
+// The steps of the chains, the levels of the trees and the layout of memory are those of SLHDSA128s.yul.
 //
 // This program calls SHA-256 (the precompile at address 2) on the same bytes and in the same order as the geas one. The
 // rest is arranged in another way, which takes less gas in Yul:

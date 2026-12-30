@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The SLH-DSA programs, and SHRINCS which shares their core, in two conditions that the vectors do not reach: the
 SHA-256 precompile is not there, and the caller chooses the gas. Two findings of the audit of 2026-12-23
-(research/CLAIMS.md, C28) are tested here, on SLHDSA128s, SLHDSA128sI, SLHDSA192s and SHRINCS:
+are tested here, on SLHDSA128s, SLHDSA128sI, SLHDSA192s and SHRINCS:
 
   1. With no precompile at address 2 (an account with no code), every call of it succeeds and computes nothing.
      The answer must then never be 1: each program requires that its last call returned the 32 bytes of a hash.

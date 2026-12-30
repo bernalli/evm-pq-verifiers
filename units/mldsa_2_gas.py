@@ -13,8 +13,8 @@ units/mldsa_p_gas.py):
 - the execution of the verifier alone, as `evm run` counts it, every account that it reaches being cold: the two
   kernels and, for a key in code, the contracts of the key. ZKNoxHQ/ETHDILITHIUM's verifier, which takes the
   key in its input, is 517,536, 618,042 and 863,407 for the three sets by its own figures;
-- what a transaction that carries the input pays where calldata has a floor of 64 gas a byte (research/CLAIMS.md,
-  C5): 15,000 + max(16 nz + 4 z + execution, 64 (nz + z)), nz and z being the bytes of the input that are not
+- what a transaction that carries the input pays where calldata has a floor of 64 gas a byte:
+  15,000 + max(16 nz + 4 z + execution, 64 (nz + z)), nz and z being the bytes of the input that are not
   zero and that are; and whether the floor is what is paid;
 - the same with the execution as Sepolia and hegota-devnet-0 counted it on 2026-12-19, which is not as
   go-ethereum 1.16.8's `evm` does under Cancun's rules: 400 gas more for the first access of an account (3,000

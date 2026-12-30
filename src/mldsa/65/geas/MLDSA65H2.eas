@@ -23,8 +23,8 @@
 ;;; out of gas, the call of this program fails with no data. About 423,700 gas for a message of 32 bytes, the kernels'
 ;;; accounts being cold (MLDSA65H.eas: 467,100; MLDSA65K2.eas: 560,400; ZKNox's verifier, which takes no hint: 618,042
 ;;; by its own figures), and the 5,600 of the hint's calldata (units/mldsa_2_gas.py). Where calldata has a floor of 64
-;;; gas a byte (research/CLAIMS.md, C5), a transaction that calls this program pays the floor, 2,690,520 for a message
-;;; of 32 bytes: the key is in its input. This file is the parameters of the set.
+;;; gas a byte, a transaction that calls this program pays the floor, 2,690,520 for a message of 32 bytes: the key
+;;; is in its input. This file is the parameters of the set.
 
 #pragma target "cancun"
 

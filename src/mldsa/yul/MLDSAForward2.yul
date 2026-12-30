@@ -1,8 +1,8 @@
 //@solc steps=:
 // SPDX-License-Identifier: MIT
 // The first six layers of ML-DSA's forward transform, in Yul.
-// Written by tools/yul_lift.py from the operations of src/mldsa/geas/MLDSAForward2.eas, whose header says what is computed, why, and
-// whose work it is (its notices hold here): do not edit.
+// Written by tools/yul_lift.py from the operations of src/mldsa/geas/MLDSAForward2.eas, whose header says what is computed and why
+// (its notices hold here): do not edit.
 object "MLDSAForward2" {
     code {
         datacopy(0, dataoffset("MLDSAForward2_deployed"), datasize("MLDSAForward2_deployed"))

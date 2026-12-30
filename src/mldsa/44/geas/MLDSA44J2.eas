@@ -23,10 +23,9 @@
 ;;; src/keccak/geas/lib/Keccak4y.eas, and one alone by src/keccak/geas/lib/Keccak1y.eas. If a kernel is not
 ;;; deployed, or a call of it runs out of gas, the call of this program fails with no data. About 376,200 gas for
 ;;; a message of 32 bytes, the kernels' accounts being cold: MLDSA44K2.eas takes 454,500, and ZKNox's verifier
-;;; 517,536 by its own figures (units/mldsa_2_gas.py). Where calldata has a floor of 64 gas a byte
-;;; (research/CLAIMS.md, C5), a transaction that calls this program pays the floor, 1,568,152 for a message of 32
-;;; bytes: the key is in its input, and the junctions are 600 bytes more of it (MLDSA44.eas has the key in
-;;; code). This file is the parameters of the set.
+;;; 517,536 by its own figures (units/mldsa_2_gas.py). Where calldata has a floor of 64 gas a byte, a transaction
+;;; that calls this program pays the floor, 1,568,152 for a message of 32 bytes: the key is in its input, and the
+;;; junctions are 600 bytes more of it (MLDSA44.eas has the key in code). This file is the parameters of the set.
 
 #pragma target "cancun"
 

@@ -2,15 +2,11 @@
 // A chain of a one-time key of SLH-DSA with SHA-2 (chain of FIPS 205), in Yul, for the verifiers SLHDSA128s, SLHDSA192s
 // and SHRINCS. The program that includes this file defines N(), the bytes of a hash value.
 //
-// What a step does is from ParallaxProtocol/slh-dsa-sha2-128s-evm (src/SlhDsaSha2_128sVerifier.yul, MIT):
-//
-//     Copyright (c) 2026 The Parallax Protocol contributors
-//
-// and so in src/slhdsa/geas/lib/SLHDSA128sCore.eas: the flag of a call, 1, is the place of the input of the next, or the position 1;
-// returndatasize() is 32; the last step returns its value to the place of the chain's end.
+// A step is that of src/slhdsa/geas/lib/SLHDSA128sCore.eas: the flag of a call, 1, is the place of the input of the next, or the
+// position 1; returndatasize() is 32; the last step returns its value to the place of the chain's end.
 //
 // What is not as there: the geas enters the 15 steps, straight code, by a jump that it computes from the digit. Yul has
-// no such jump (Parallax's program has it by `verbatim`, which is not used here). Here four comparisons find the digit,
+// no such jump. Here four comparisons find the digit,
 // and each of the 16 cases has the steps that are left, written out: 120 steps, 2.2 kB, once for all the chains.
 // With a loop over the steps SLHDSA128s takes 11% more gas, with cases that share the steps that follow them 9%.
 

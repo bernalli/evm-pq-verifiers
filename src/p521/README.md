@@ -33,7 +33,7 @@ tests that R is on the curve, the two equalities as integers, and that g G + v1 
 sum of four multiples by scalars of 261 bits computed on points (x, y): the division that each addition and doubling
 needs is a slope of the input, tested by a multiplication. Since v2 is not zero and is below n, that test is
 equivalent to the verification of FIPS 186-5 (argued by hand in ref/p521h.py and src/p521/geas/P521H.eas, not
-machine-checked; CLAIMS C26): whatever the hints are, the answer is 1 only for a signature that P521 accepts, and the
+machine-checked): whatever the hints are, the answer is 1 only for a signature that P521 accepts, and the
 hints of ref/p521h.py make it 1 for every such signature (units/test_p521h.py: the 425 vectors of P521 that are a key,
 a signature and a digest, with their hints; 2,400 inputs compared with ref/p521h.py; every routine at the bounds of
 its limbs; 34 programs written without one of the tests, each failing a test). It calls no precompile. With every

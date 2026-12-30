@@ -3,7 +3,7 @@ signature that holds: never 0. tools/pq.py's `run` ignores its gas limit when ot
 limit comes from the prestate), so this sweep uses `run_at`, which applies it.
 Usage: gas_limits.py Name [Name ...]"""
 import os, sys
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "tools")]
 import pq
 

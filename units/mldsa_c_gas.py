@@ -10,7 +10,7 @@ Two figures for each, the mean over the signatures (those of units/mldsa_k_gas.p
 - the execution of the verifier alone, as `evm run` counts it, every account that it reaches being cold: the two
   kernels (2,600 gas each in the place of 100) and, for a key in code, the contracts of the key (2,600 each);
 - what a transaction that carries the input pays where calldata has a floor of 64 gas a byte (measured on
-  Sepolia and on hegota-devnet-0: research/CLAIMS.md, C5):
+  Sepolia and on hegota-devnet-0):
 
       15,000 + max(16 nz + 4 z + execution, 64 (nz + z))
 

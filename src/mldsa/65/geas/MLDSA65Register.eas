@@ -37,8 +37,8 @@
 ;;; are the 38,114 bytes of the two codes at 200 gas a byte and 64,000 the two creations; they must be given about
 ;;; 67,000 and 53,900 more than they use, CREATE2 keeping a 64th of the gas aside. Registering a chunk that is
 ;;; registered executes about 1,554,000 and 1,290,800. Where a byte of code costs about 1,543 gas, as on Sepolia and
-;;; hegota-devnet-0 on 2026-12-20, the nodes estimate 34,398,270 and 27,763,628 for the two calls
-;;; (research/REGISTRATION.md). This file is the parameters of the set.
+;;; hegota-devnet-0 on 2026-12-20, the nodes estimate 34,398,270 and 27,763,628 for the two calls. This file is
+;;; the parameters of the set.
 
 #pragma target "cancun"
 

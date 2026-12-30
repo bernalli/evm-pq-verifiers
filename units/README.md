@@ -31,10 +31,10 @@ are run alone (Name.eas, and yul/Name.yul for the Yul) and the other tests:
     .venv/bin/python units/test_mldsa_ball.py       # SampleInBall of the exact families on any first block
     .venv/bin/python units/test_mldsa_j.py          # J2, and MLDSA44, 65, 87: the comparisons with every bit flipped, forced builds, fuzz
     .venv/bin/python units/test_mldsa_expand.py     # Expand, ExpandP, Register against the references, and end to end
-    python3 research/tools/gas_limits.py MLDSA44KC2  # with less gas than it takes: a failed call, never an answer
+    python3 units/gas_limits.py MLDSA44KC2           # with less gas than it takes: a failed call, never an answer
     python3 units/test_keccak1y.py; python3 units/test_keccakf2.py   # the newer Keccak-f, in code and as a kernel
     .venv/bin/python units/mldsa_2_gas.py           # the execution figures above (also mldsa_h_gas, mldsa_c_gas, mldsa_p_gas)
-    .venv/bin/python research/check_fingerprint.py  # the identity the hinted hashing rests on
+    .venv/bin/python units/check_fingerprint.py     # the identity the hinted hashing rests on
     python3 units/test_keccak4x.py; python3 units/test_keccak1x.py; python3 units/test_sha512.py
 
 The vectors are written by ref/*_vectors.py (`.venv`: pycryptodome, dilithium-py, slh-dsa, cryptography; FN-DSA's
@@ -56,7 +56,7 @@ balances and absence of child calls. It checks each registration both before and
 
 The optional [Wycheproof file](https://github.com/C2SP/wycheproof/blob/main/testvectors_v1/mldsa_65_verify_test.json)
 also needs go-ethereum's `evm` as for `tools/pq.py`. The test prints the file hash and counts cases outside
-the raw interface separately. See the [audit](../research/AUDIT-2026-12-30.md) for the version tested.
+the raw interface separately.
 
 ### ML-DSA-65 registration and retry
 

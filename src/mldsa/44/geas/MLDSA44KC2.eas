@@ -20,10 +20,10 @@
 ;;; the key is copied row by row, from the code to where the kernel of the rows reads it. If a kernel is not deployed,
 ;;; or a call of it runs out of gas, the call of this program fails with no data. About 458,100 gas for a message of
 ;;; 32 bytes, the accounts of the kernels and of the key being cold (MLDSA44KC.eas: 506,500). Where calldata has a
-;;; floor of 64 gas a byte (research/CLAIMS.md, C5), a transaction that calls this program pays what it executes:
-;;; about 512,300 by that rule with go-ethereum's count of the execution, and 514,500 as Sepolia and hegota-devnet-0
-;;; counted it on 2026-12-19, which is 400 more for the first access of an account and 100 more for each EXTCODESIZE
-;;; and EXTCODECOPY (units/mldsa_2_gas.py); MLDSA44KC.eas pays 562,900 so counted, and MLDSA44K2.eas, with the key in
+;;; floor of 64 gas a byte, a transaction that calls this program pays what it executes: about 512,300 by that
+;;; rule with go-ethereum's count of the execution, and 514,500 as Sepolia and hegota-devnet-0 counted it on
+;;; 2026-12-19, which is 400 more for the first access of an account and 100 more for each EXTCODESIZE and
+;;; EXTCODECOPY (units/mldsa_2_gas.py); MLDSA44KC.eas pays 562,900 so counted, and MLDSA44K2.eas, with the key in
 ;;; its input, the floor, 1,529,752. This file is the parameters of the set.
 
 #pragma target "cancun"

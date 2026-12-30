@@ -1,4 +1,4 @@
-"""The identity that research/HINTED-SPONGE.md rests on, checked on random inputs:
+"""The identity that the hinted hashing (src/mldsa/geas/lib/MLDSAHCore.eas) rests on, checked on random inputs:
 
     keccak256(pad_shake(X) || tail) = trunc_256(f(S_n xor pad_keccak(tail)))
 

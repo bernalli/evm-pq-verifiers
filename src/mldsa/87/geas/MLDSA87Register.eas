@@ -37,7 +37,7 @@
 ;;; well below a limit of 16,777,216 for a transaction, which the three together are not. Registering a chunk that
 ;;; is registered executes about 1,810,200, 1,810,100 and 1,652,900. Where a byte of code costs about 1,543 gas, as
 ;;; on Sepolia and hegota-devnet-0 on 2026-12-20, the nodes estimate 36,295,145, 36,296,106 and 37,910,864 for the
-;;; three calls (research/REGISTRATION.md). This file is the parameters of the set.
+;;; three calls. This file is the parameters of the set.
 
 #pragma target "cancun"
 

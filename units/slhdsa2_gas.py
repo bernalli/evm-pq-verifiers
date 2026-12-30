@@ -1,30 +1,25 @@
 #!/usr/bin/env python3
-"""The gas of SLHDSA128s next to ParallaxProtocol/slh-dsa-sha2-128s-evm's runtime (ref/slhdsa_parallax.py), the
-best public verifier of SLH-DSA-SHA2-128s that this repository knows.
+"""The gas of SLHDSA128s and of SLHDSA128sI, on signatures by OpenSSL (ref/slhdsa_openssl.py) of messages of 32
+bytes with an empty context.
 
-The two are run on the same inputs: the 21 signatures by OpenSSL of Parallax's test data, each with its
-32-byte digest as the message and an empty context (their `verify` with a key of 32 bytes; ours with
-pk || sig || digest). These signatures were made with a context, so most are refused here, by both alike:
-the gas of neither depends on the answer, only on how many steps the chains of the seven one-time
-signatures run, which the message and the signature give (`steps`). For each program the law
-gas = fixed + slope x steps is fitted on the 21 by least squares, and printed with what it gives at the mean
-number of steps of a signature (1,869.86, research/SLH-SCHEME.md) and at the most (3,570: every digit 0).
+The gas does not depend on the answer, only on how many steps the chains of the seven one-time signatures run, which
+the message and the signature give (`steps`). For each program the law gas = fixed + slope x steps is fitted by least
+squares, and printed with what it gives at the mean number of steps of a signature (1,869.86)
+and at the most (3,570: every digit 0).
 
-SLHDSA128sI, which is given M', is set against their `verifyInternal`, on M' of 34 bytes (0 || 0 || digest) and
-on M' of 53 bytes (their context, under which 12 of the 21 are valid).
-
-Then the gas of the instructions of each program, the price of the precompile's calls left out, by part of the
+Then the gas of the instructions of SLHDSA128s, the price of the precompile's calls left out, by part of the
 verification, on the first of the signatures: what `evm run --trace` counts between the calls.
 
-The script fails if SLHDSA128s does not take less gas than Parallax's runtime on every signature, or
-SLHDSA128sI on every M'.
+The script fails if a signature takes more than 80 gas away from the law that src/slhdsa/README.md states.
 
-    python3 units/slhdsa2_gas.py
+    python3 units/slhdsa2_gas.py [signatures, default 64]
 """
 
 import collections
+import concurrent.futures
 import json
 import os
+import random
 import statistics
 import subprocess
 import sys
@@ -33,9 +28,10 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "tools"), os.path.join(ROOT, "ref")]
 import pq
-import slhdsa_parallax as parallax
+import slhdsa_openssl
 
 MEAN, MOST = 1869.86, 3570
+STATED = {"SLHDSA128s": (83770, 233.865), "SLHDSA128sI": (83755, 233.865)}        # the second does not test the value of the call: 15 less
 
 
 def law(steps, gas):
@@ -45,21 +41,6 @@ def law(steps, gas):
     fixed = my - slope * mx
     rest = [y - fixed - slope * x for x, y in zip(steps, gas)]
     return fixed, slope, min(rest), max(rest)
-
-
-def compared(title, steps, rows):
-    """rows: name -> the gas on each input. Prints the laws; the first row must be below the second on each input."""
-    print(title)
-    names = list(rows)
-    for name in names:
-        fixed, slope, low, high = law(steps, rows[name])
-        print("  %-28s %9.0f + %7.3f x steps (within %+.0f to %+.0f)   at %.2f: %7.0f   at %d: %7.0f" % (
-            name, fixed, slope, low, high, MEAN, fixed + slope * MEAN, MOST, fixed + slope * MOST))
-    ours, theirs = rows[names[0]], rows[names[1]]
-    margins = [b - a for a, b in zip(ours, theirs)]
-    print("  %s is below %s by %d to %d gas on the %d inputs, %.0f on average (%.2f%%)" % (
-        names[0], names[1], min(margins), max(margins), len(margins), statistics.mean(margins), 100 * statistics.mean(margins) / statistics.mean(theirs)))
-    assert min(margins) > 0, "%s is not below %s on every input" % (names[0], names[1])
 
 
 def traced(code, data):
@@ -77,8 +58,8 @@ def traced(code, data):
 
 def parts(code, data):
     """The gas of the instructions of a run, the calls left out, by part of the verification. The parts are told
-    by the calls, which both programs make in the same order: 2 for H_msg, 13 a FORS tree, T_k, then in each of the
-    7 layers the steps of the chains, T_len and 9 of the path."""
+    by the calls: 2 for H_msg, 13 a FORS tree, T_k, then in each of the 7 layers the steps of the chains, T_len and
+    9 of the path."""
     run = traced(code, data)
     count = collections.Counter(pc for pc, op, gas in run)
     calls = sorted(set(pc for pc, op, gas in run if op == "STATICCALL"))
@@ -103,34 +84,28 @@ def parts(code, data):
             ("the calls of the precompile", sum(gas for pc, op, gas in run if op == "STATICCALL"))]
 
 
-def main():
-    new, internal, theirs = pq.code_of("SLHDSA128s"), pq.code_of("SLHDSA128sI"), parallax.code()
-    signatures = parallax.openssl()
-    print("code: SLHDSA128s %d bytes, SLHDSA128sI %d, Parallax %d" % tuple(len(c) // 2 for c in (new, internal, theirs)))
-    gas = lambda code, data: pq.run(code, data)[1]
-    empty = [b"\x00\x00" + digest for pk, digest, sig, valid, note in signatures]
-    steps = [parallax.steps(pk, sig, m) for (pk, digest, sig, valid, note), m in zip(signatures, empty)]
-    compared("a message of 32 bytes, an empty context (%d to %d steps):" % (min(steps), max(steps)), steps, {
-        "SLHDSA128s": [gas(new, pk + sig + digest) for pk, digest, sig, valid, note in signatures],
-        "Parallax, verify": [gas(theirs, parallax.verify(pk, digest, sig)) for pk, digest, sig, valid, note in signatures]})
-    compared("M' of 34 bytes, 0 || 0 || digest:", steps, {
-        "SLHDSA128sI": [gas(internal, pk + sig + m) for (pk, digest, sig, valid, note), m in zip(signatures, empty)],
-        "Parallax, verifyInternal": [gas(theirs, parallax.verify_internal(pk, m, sig)) for (pk, digest, sig, valid, note), m in zip(signatures, empty)]})
-    context = [bytes([0, len(parallax.CONTEXT)]) + parallax.CONTEXT + digest for pk, digest, sig, valid, note in signatures]
-    steps = [parallax.steps(pk, sig, m) for (pk, digest, sig, valid, note), m in zip(signatures, context)]
-    for (pk, digest, sig, valid, note), m in zip(signatures, context):
-        assert pq.run(internal, pk + sig + m)[0] == (pq.ONE if valid else pq.REFUSED)
-    compared("M' of 53 bytes, their context (%d of the %d are valid):" % (sum(v[3] for v in signatures), len(signatures)), steps, {
-        "SLHDSA128sI": [gas(internal, pk + sig + m) for (pk, digest, sig, valid, note), m in zip(signatures, context)],
-        "Parallax, verifyInternal": [gas(theirs, parallax.verify_internal(pk, m, sig)) for (pk, digest, sig, valid, note), m in zip(signatures, context)],
-        "Parallax, verify": [gas(theirs, parallax.verify(pk, digest, sig, parallax.CONTEXT)) for pk, digest, sig, valid, note in signatures]})
-    pk, digest, sig, valid, note = signatures[0]
-    ours, others = parts(new, pk + sig + digest), parts(theirs, parallax.verify(pk, digest, sig))
-    print("the instructions by part, on the first signature (%d steps):" % parallax.steps(pk, sig, empty[0]))
-    print("  %-46s %11s %9s %7s" % ("", "SLHDSA128s", "Parallax", ""))
-    for (name, a), (same, b) in zip(ours, others):
-        print("  %-46s %11d %9d %+7d" % (name, a, b, a - b))
+def main(argv):
+    rng = random.Random("gas of SLHDSA128s")
+    asked = [(rng.randbytes(48), rng.randbytes(32)) for _ in range(int(argv[0]) if argv else 64)]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        signatures = [(pk, sig, msg) for (seed, msg), (pk, sig) in zip(asked, pool.map(lambda a: slhdsa_openssl.sign(*a), asked))]
+        steps = [slhdsa_openssl.steps(pk, sig, b"\x00\x00" + msg) for pk, sig, msg in signatures]
+        print("%d signatures of a message of 32 bytes, an empty context, %d to %d steps:" % (len(steps), min(steps), max(steps)))
+        for name, prefix in (("SLHDSA128s", b""), ("SLHDSA128sI", b"\x00\x00")):
+            code = pq.code_of(name)
+            runs = list(pool.map(lambda s: pq.run(code, s[0] + s[1] + prefix + s[2]), signatures))
+            assert all(out == pq.ONE for out, gas in runs), "%s refuses a signature" % name
+            fixed, slope, low, high = law(steps, [gas for out, gas in runs])
+            print("  %-11s (%d bytes) %7.0f + %7.3f x steps (within %+.0f to %+.0f)   at %.2f: %7.0f   at %d: %7.0f" % (
+                name, len(code) // 2, fixed, slope, low, high, MEAN, fixed + slope * MEAN, MOST, fixed + slope * MOST))
+            away = max(abs(gas - STATED[name][0] - STATED[name][1] * x) for x, (out, gas) in zip(steps, runs))
+            assert away <= 80, "%s: %.0f gas away from the law of src/slhdsa/README.md" % (name, away)
+            print("  %-11s each within %.0f gas of the stated %d + %.3f x steps" % ("", away, *STATED[name]))
+    pk, sig, msg = signatures[0]
+    print("the instructions by part, on the first signature (%d steps):" % steps[0])
+    for name, gas in parts(pq.code_of("SLHDSA128s"), pk + sig + msg):
+        print("  %-46s %9d" % (name, gas))
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

@@ -6,11 +6,11 @@
 ;;; src/keccak/geas/lib/Keccak4x.eas, and lib/MLDSAHCore.eas says where its memory is.)
 ;;;
 ;;; This is the routine of the K, K2, KC, KC2 and KP programs: %Keccak1Routine of
-;;; src/keccak/geas/lib/Keccak1y.eas, the rounds of pq-ratchets PR #943 with the round placed twice, 21,138 gas a
-;;; permutation with the state where it is here, for 22,147, and 5,311 bytes of code for 4,715. It has no table:
-;;; %Keccak1Init and %Keccak1Table, which the programs place, are empty. (That file has two other routines by
-;;; other names, which a program can place in its stead: one of 4,446 bytes and 21,358 gas, and the 24 rounds one
-;;; after the other, 20,694 gas and 22,514 bytes, for a chain whose programs may be that long.)
+;;; src/keccak/geas/lib/Keccak1y.eas, with the round placed twice, 21,138 gas a permutation with the state where
+;;; it is here, for 22,147, and 5,311 bytes of code for 4,715. It has no table: %Keccak1Init and %Keccak1Table,
+;;; which the programs place, are empty. (That file has two other routines by other names, which a program can
+;;; place in its stead: one of 4,446 bytes and 21,358 gas, and the 24 rounds one after the other, 20,694 gas and
+;;; 22,514 bytes, for a chain whose programs may be that long.)
 ;;;
 ;;;     KECCAK_A            88: the state, 25 words, a lane in the low 8 bytes of each and zeros above it, before
 ;;;                         the routine and after it. The routine writes the 896 bytes from 0: the state, the 88

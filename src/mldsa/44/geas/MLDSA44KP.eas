@@ -21,9 +21,9 @@
 ;;; of that kernel), and the row of A is unpacked, to where the kernel of the rows reads them. If a kernel is not
 ;;; deployed, or a call of it runs out of gas, the call of this program fails with no data. About 626,100 gas for a
 ;;; message of 32 bytes, the kernels' accounts being cold (MLDSA44K.eas: 502,800). Where calldata has a floor of 64
-;;; gas a byte (research/CLAIMS.md, C5), a transaction that calls this program pays the floor, 1,011,608 for a message
-;;; of 32 bytes (15,000 and 64 for each of the 15,572 bytes of its input), where one that calls MLDSA44K.eas pays
-;;; 1,529,752 (units/mldsa_p_gas.py): what the program executes and the 16 or 4 gas of each byte are 122,300 below the
+;;; gas a byte, a transaction that calls this program pays the floor, 1,011,608 for a message of 32 bytes (15,000
+;;; and 64 for each of the 15,572 bytes of its input), where one that calls MLDSA44K.eas pays 1,529,752
+;;; (units/mldsa_p_gas.py): what the program executes and the 16 or 4 gas of each byte are 122,300 below the
 ;;; floor. This file is the parameters of the set.
 
 #pragma target "cancun"

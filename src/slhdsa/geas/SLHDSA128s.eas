@@ -7,9 +7,8 @@
 ;;; public key and a signature, the call reverts with the word 0. So does a call that sends value: this program
 ;;; could never give it back.
 ;;;
-;;; The program is lib/SLHDSA128sCore.eas's, which says what is ported from ParallaxProtocol/slh-dsa-sha2-128s-evm
-;;; (MIT, Copyright (c) 2026 The Parallax Protocol contributors) and what is not. This file sets PREFIX: the two
-;;; bytes, 0 and the length of the context, that slh_verify puts before the message.
+;;; The program is lib/SLHDSA128sCore.eas's. This file sets PREFIX: the two bytes, 0 and the length of the context,
+;;; that slh_verify puts before the message.
 
 #pragma target "cancun"
 

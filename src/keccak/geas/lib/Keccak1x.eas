@@ -49,7 +49,7 @@
 ;;; words of the next state are read where four of those rotated lanes lie side by side: where no store has
 ;;; covered them yet, those words have the bits of the state above its lanes, which are zero by the contract above.
 ;;; (The helper wrote zeros over two ranges of its working memory there, the state being at 0; their lanes are not
-;;; read again, so the zeros give nothing that the contract does not: research/yul/keccak1x_zeros.py.) The entry is
+;;; read again, so the zeros give nothing that the contract does not.) The entry is
 ;;; the first round, from the state in memory; the exit writes the lanes back, each alone in its word.
 ;;;
 ;;; Every instruction is followed by the stack that it leaves, top first: s0 to s6 are the seven words, m and a

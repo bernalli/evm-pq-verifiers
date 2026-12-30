@@ -127,9 +127,9 @@ the kernels, can retain ETH sent to them in a successful call and have no way to
 No input makes a verifier return 1 for a signature that the scheme refuses, in any of the tests; the page of each
 scheme has the conditions of its programs.
 
-**The contracts deployed so far are older codes, which return the word 0 in a call that succeeds.** A caller that
+**The contracts on the test networks are older codes, which return the word 0 in a call that succeeds.** A caller that
 looks at nothing but the success of the call accepts every signature there, and a proof frame of EIP-8141 is such a
-caller: [research/deployments/README.md](research/deployments/README.md) has the addresses and what they answer. No
+caller: [deployments/README.md](deployments/README.md) has the addresses and what they answer. No
 program here is made to be the verifier of a proof frame, which gives its verifier other bytes.
 
 ## Layout
@@ -137,13 +137,13 @@ program here is made to be the verifier of a proof frame, which gives its verifi
     src/SCHEME/geas/Name.eas     a verifier; Name.hex beside it is its runtime code, as geas v0.3.3 assembles it
     src/SCHEME/geas/lib/*.eas    what several verifiers include: constants and macros, no code of their own
     src/SCHEME/yul/Name.yul      the same verifier in Yul, for nine of them and their parts, to measure what geas
-                                 gives (research/yul/README.md); Name.hex is its code, as solc 0.8.38 compiles it
+                                 gives; Name.hex is its code, as solc 0.8.38 compiles it
     src/SCHEME/README.md         the programs of the scheme, their conditions and their figures
     units/                       parts run alone, and the tests (units/README.md)
     ref/                         reference code in Python, and what writes the vectors
     vectors/Name.json            the vectors of the program Name: {"name", "pk", "sig", "msg", "valid"}, in hexadecimal
     tools/pq.py                  build, check, run, test; tools/yul.py for the Yul; tools/layout.py says where files are
-    research/                    measurements, what was tried, the audits and the deployments
+    deployments/                 the contracts on each network: addresses, transactions, what they answer
 
 SCHEME is `mldsa`, `fndsa`, `slhdsa`, `shrincs` or `p521`, and `keccak` for the permutation, which ML-DSA and FN-DSA
 both use. ML-DSA has a folder for each parameter set, `src/mldsa/44/`, `65/` and `87/`, each with its own `geas/` and
@@ -176,22 +176,14 @@ MLDSA65Register calls the first. Nobody else has to call them.
 | [a verification by MLDSA65](https://etherscan.io/tx/0x9b57c449fd6faa4b4e2e8903097129c7b95651388842b9f092bc6591395915a7) | 572,936 |
 | [a verification by SLHDSA128s](https://etherscan.io/tx/0x2544a63a5432b7f59bd02d9b030334d7698af38c06ac048c3b245c9237d00367) | 665,583 |
 
-[research/deployments/README.md](research/deployments/README.md) is the whole record, with what is on Sepolia and
+[deployments/README.md](deployments/README.md) is the whole record, with what is on Sepolia and
 hegota-devnet-0: other codes, some of which **answer a bad signature by a call that succeeds**.
 
 ## Tests and audits
 
-The audits listed here are the project's own reviews. None is a formal audit by an independent auditor, which has not
-been done yet.
+No formal audit by an independent auditor has been done yet.
 
 - [units/README.md](units/README.md): the tests, beyond the vectors, and what each one covers.
-- [Audit of SLHDSA128s and MLDSA65, 2026-12-30](research/AUDIT-2026-12-30.md) covers the current geas
-  runtimes, registration, kernel calls and what a caller must check.
-- [research/AUDITS.md](research/AUDITS.md): the audits of 2026-12-23 and 2026-12-24. No input was found on which a
-  program accepts what it must not, refuses a valid signature or differs from its reference; a few properties are
-  proved on the assembled codes. None of this is a proof of the verifiers.
-- research/CLAIMS.md has the measurements, research/SYNTHESIS.md the options, and research/DEAD-LEVERS.md what was
-  tried and does not work.
 
 ## Licence
 

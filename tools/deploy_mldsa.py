@@ -18,7 +18,7 @@ the keystore file KEYSTORE, with its password in the file PASSWORD_FILE, or else
 for mainnet: it is then in the arguments of the commands). It is never written, nor printed: of a command that fails,
 its name and its exit status are, and what it says, but not if it was given PRIVATE_KEY. On mainnet and its fork no
 transaction pays more than MAX_FEE a gas (1gwei if not given), nor PRIORITY_FEE (0.05gwei) to the block's builder.
-What is done is appended to research/deployments/NETWORK.json. `test` needs no registered key: where the key's
+What is done is appended to deployments/NETWORK.json. `test` needs no registered key: where the key's
 contracts are not there, their codes are given to each eth_call by a state override.
 
 The checks are assertions, here, in the scripts that import this one and in the modules that they use: under
@@ -36,7 +36,7 @@ if not __debug__:
     raise SystemExit("the checks of this script are assertions: run it without -O and PYTHONOPTIMIZE")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
+ROOT = os.path.dirname(HERE)
 sys.path[:0] = [os.path.join(ROOT, "tools"), os.path.join(ROOT, "ref")]
 import kernels
 import mldsa_ckey
@@ -90,7 +90,7 @@ class Net:
         assert store or not key or name != "mainnet", "on mainnet the key is given by KEYSTORE and PASSWORD_FILE"
         self.signer = ["--keystore", store, "--password-file", os.environ["PASSWORD_FILE"]] if store else ["--private-key", key] if key else None
         self.sender = sh(["cast", "wallet", "address", *self.signer]) if self.signer else None
-        self.path = os.path.join(ROOT, ".scratch" if name == "fork" else os.path.join("research", "deployments"), name + ".json")
+        self.path = os.path.join(ROOT, ".scratch" if name == "fork" else "deployments", name + ".json")
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         self.log = json.load(open(self.path)) if os.path.exists(self.path) else {"network": name, "chain": int(self.cast("chain-id")), "done": []}
 

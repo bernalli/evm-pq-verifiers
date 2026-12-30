@@ -68,13 +68,13 @@ verifier with M' or mu as its last field; the caller formats M' and computes the
 ([below](#nists-acvp-cases-i-m)).
 
 MLDSA65, MLDSA65Register and their two kernels are on Ethereum mainnet as they are here, since 2026-12-30
-([the addresses](../../research/deployments/README.md#ethereum-mainnet-2026-12-30)).
+([the addresses](../../deployments/README.md#ethereum-mainnet-2026-12-30)).
 
 The kernels and Register are on Sepolia and hegota-devnet-0 as they are here, but for MLDSA65Register: since 2026-12-30
 it reverts if a call sends ETH or if it could not create the contract of the chunk, so it is another code at another
 address, and so are the contracts of the keys that it registers. **The verifiers there are older
 codes, which return the word 0 for a bad signature in a call that succeeds**: a caller must read the word
-([research/deployments](../../research/deployments/README.md)).
+([deployments](../../deployments/README.md)).
 
 ## Other programs
 
@@ -129,7 +129,7 @@ are the family **JC2**: junctions, the key in contract code, this repository's k
 > Names. Until 2026-12-30 they were called MLDSA44JC2, MLDSA65JC2 and MLDSA87JC2, and MLDSA44I and MLDSA44M were
 > MLDSA44JC2I and MLDSA44JC2M (65, 87). MLDSA44, MLDSA65 and MLDSA87 were then the programs on the standard key, now
 > MLDSA44Standalone, 65 and 87. Only the names changed: the codes are the same bytes, so the addresses are the same. The
-> records in research/ that are older keep the names of their time.
+> older records in deployments/ keep the names of their time.
 
 | letter | meaning |
 |---|---|
@@ -149,7 +149,7 @@ code (MIT, attributed in each file; not MIT OR Apache-2.0), and K takes ZKNox's 
 the "2" programs stop the transforms at factors of degree 4 and multiply there, on a key of the same size and another
 content (ref/mldsa_k2pk.py, not ZKNox's): the layers of their inverse transforms are still the ported ones, and so is
 the last stage of MLDSA65Matrix2 (MLDSA44Matrix3 and MLDSA87Matrix3 have one of their own). K, K2, KC, KC2 and KP hash
-with src/keccak/geas/lib/Keccak1y.eas, the rounds of pq-ratchets PR #943 in the verifier's own code (one include of a
+with src/keccak/geas/lib/Keccak1y.eas, in the verifier's own code (one include of a
 program chooses it: src/mldsa/geas/lib/MLDSAHashKeccak1y.eas, or MLDSAHashKeccak1x.eas for Keccak1x), and draw the
 challenge 32 coefficients at a time, by the method of ZKNox's sampler.
 
@@ -217,8 +217,7 @@ Registering a key executes 5.87M / 10.55M / 18.94M gas in one, two and three cal
 which 4.24M / 7.62M / 13.54M are the code); where it costs about 1,543 the nodes of Sepolia and hegota-devnet-0
 estimate 34.6M / 62.2M / 110.5M. The expansion alone executes 1.58M / 2.82M / 4.77M. Tested byte for byte against the
 references on 304 public keys a level and on rejection bounds that make streams of up to 23 blocks, and end to end on
-every standard vector, NIST's ACVP cases among them, through MLDSA44 (65, 87), KC2, K2, J2 and KP; not proved
-(research/REGISTRATION.md).
+every standard vector, NIST's ACVP cases among them, through MLDSA44 (65, 87), KC2, K2, J2 and KP; not proved.
 
 ### NIST's ACVP cases (I, M)
 
@@ -285,10 +284,7 @@ bytes of real inputs, with the nodes' count of an account's first access (3,000,
 local `evm`). MLDSA44's figures (65, 87) are of that rule too (units/mldsa_2_gas.py), since the change of 2026-12-23
 that took about 2,400, 2,800 and 3,900 gas off the J programs; the nodes answered 1 at 448,248, 572,849 and 806,708
 before it. Each program takes 13 gas more than in this table since 2026-12-24 (a refusal reverts). What is deployed is
-in research/deployments/README.md.
-
-research/CLAIMS.md has the measurements, research/SYNTHESIS.md the options and what was tried and does not work
-(research/DEAD-LEVERS.md).
+in deployments/README.md.
 
 ### Hinted hashing (H)
 
@@ -296,10 +292,10 @@ The H programs take a hint of 368 / 352 / 336 bytes that the caller computes fro
 signature (ref/mldsa_hint.py): `key || sig || hint || msg`. With it the nine or eleven Keccak permutations of a
 verification become one call of the four-way permutation: mu and the first block of SampleInBall are the standard's
 computations, done together; the challenge hash is checked through two fingerprints of its sponge state that the
-KECCAK256 opcode gives (research/HINTED-SPONGE.md).
+KECCAK256 opcode gives (src/mldsa/geas/lib/MLDSAHCore.eas).
 
 These are not ML-DSA.Verify. They accept every signature that Verify accepts, given its hint, and they accept nothing
 else unless someone finds a Keccak-f state with two matching fingerprints: an assumption that Verify does not need,
-that does not follow from the collision resistance of Keccak-256, and that an independent review
-(research/REVIEW-HINTED-SPONGE.md) puts at about 2^256 for a classical adversary and 2^170 for a quantum one if
-Keccak-f is an ideal permutation: the level of ML-DSA-87's own challenge hash, above that of 44 and 65.
+that does not follow from the collision resistance of Keccak-256, and that we put at about 2^256 for a classical
+adversary and 2^170 for a quantum one if Keccak-f is an ideal permutation: the level of ML-DSA-87's own challenge
+hash, above that of 44 and 65.

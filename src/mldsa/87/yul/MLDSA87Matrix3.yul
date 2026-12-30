@@ -1,8 +1,8 @@
 //@solc steps=:
 // SPDX-License-Identifier: MIT
 // A row of ML-DSA-87's verification, in Yul.
-// Written by tools/yul_lift.py from the operations of src/mldsa/87/geas/MLDSA87Matrix3.eas, whose header says what is computed, why, and
-// whose work it is (its notices hold here): do not edit.
+// Written by tools/yul_lift.py from the operations of src/mldsa/87/geas/MLDSA87Matrix3.eas, whose header says what is computed and why
+// (its notices hold here): do not edit.
 object "MLDSA87Matrix3" {
     code {
         datacopy(0, dataoffset("MLDSA87Matrix3_deployed"), datasize("MLDSA87Matrix3_deployed"))

@@ -1,8 +1,8 @@
 //@solc steps=:
 // SPDX-License-Identifier: MIT
 // A row of ML-DSA-44's verification, in Yul.
-// Written by tools/yul_lift.py from the operations of src/mldsa/44/geas/MLDSA44Matrix3.eas, whose header says what is computed, why, and
-// whose work it is (its notices hold here): do not edit.
+// Written by tools/yul_lift.py from the operations of src/mldsa/44/geas/MLDSA44Matrix3.eas, whose header says what is computed and why
+// (its notices hold here): do not edit.
 object "MLDSA44Matrix3" {
     code {
         datacopy(0, dataoffset("MLDSA44Matrix3_deployed"), datasize("MLDSA44Matrix3_deployed"))

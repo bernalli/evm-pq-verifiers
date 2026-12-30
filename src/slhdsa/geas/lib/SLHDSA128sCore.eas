@@ -10,17 +10,22 @@
 ;;; word 0. It took the place of the first verifier of this set, which was lib/SLHDSACore.eas with n = 16, after
 ;;; answering as it did on every input of the tests (src/slhdsa/README.md).
 ;;;
-;;; Ported from ParallaxProtocol/slh-dsa-sha2-128s-evm (src/SlhDsaSha2_128sVerifier.yul, MIT):
+;;; How it saves gas:
 ;;;
-;;;     Copyright (c) 2026 The Parallax Protocol contributors
-;;;
-;;; What is ported, as sequences of instructions: the step of a chain (%Step, %Step0, %Step1: the success flag
-;;; of a call as the input offset of the next, or as the hash address 1; RETURNDATASIZE for 32), the chain as
-;;; straight-line code entered by PC ADD JUMP at the place its digit gives, its last step writing its end to the
-;;; buffer; the level of a tree (%LevelC: one region a height, the index written from a word that is shifted by
-;;; the flag of each call, the sibling stored whole before a call that returns 16 bytes); the chain of the first
-;;; digit of the checksum, which is 0 or 1 (%Chain32). What is not theirs is said below, and measured against
-;;; their program by units/slhdsa2_gas.py.
+;;;   - the step of a chain (%Step, %Step0, %Step1): the success flag of a call is the input offset of the next, or
+;;;     the hash address 1, and RETURNDATASIZE is 32;
+;;;   - a chain is straight-line code entered by PC ADD JUMP at the place its digit gives, and its last step writes
+;;;     its end to the buffer. The first digit of the checksum, which is 0 or 1, has a chain of its own (%Chain32);
+;;;   - the level of a tree (%LevelC): one region a height, the index written from a word that is shifted by the flag
+;;;     of each call, the sibling stored whole before a call that returns 16 bytes;
+;;;   - the call is raw: no selector, no ABI, no context in the key, PUSH0 for 0;
+;;;   - the FORS part of the signature is read where it is, at fixed places of the input, not copied;
+;;;   - a layer's part is copied once to T's payload itself, so a chain whose digit is 15, which has no step,
+;;;     finds its end in place: it enters at the JUMPDEST that ends its ladder. A chain's rungs are then at
+;;;     FIRST_RUNG + 16 d for every digit d, and the word of the entries is one multiplication, one mask and one
+;;;     OR. The last step returns 16 bytes, the value of the next chain being after it (K16, on the stack);
+;;;   - the sum of the 32 digits is two sums of 16, each a remainder mod 255;
+;;;   - the FORS index of a tree comes with the number of its tree, from two words made once (PE, PO).
 ;;;
 ;;; ---------------------------------------------------------------------------------------------------------------
 ;;; Hashes. Every hash is SHA-256, the precompile at address 2, of PK.seed || 48 zero bytes || the 22 bytes of
@@ -42,18 +47,8 @@
 ;;; sibling is stored as a word at the other place: its 16 bytes too many fall on the node's place, or past the
 ;;; payload, and the call then returns 16 bytes exactly, at the node's place.
 ;;;
-;;; What this program does that Parallax's does not:
-;;;
-;;;   - the call is raw: no selector, no ABI, no context in the key, PUSH0 for 0;
-;;;   - the FORS part of the signature is read where it is, at fixed places of the input, not copied;
-;;;   - a layer's part is copied once to T's payload itself, so a chain whose digit is 15, which has no step,
-;;;     finds its end in place: it enters at the JUMPDEST that ends its ladder. A chain's rungs are then at
-;;;     FIRST_RUNG + 16 d for every digit d, and the word of the entries is one multiplication, one mask and one
-;;;     OR. The last step returns 16 bytes, the value of the next chain being after it (K16, on the stack);
-;;;   - the sum of the 32 digits is two sums of 16, each a remainder mod 255;
-;;;   - the FORS index of a tree comes with the number of its tree, from two words made once (PE, PO);
-;;;   - memory is 2.2 kB for a message of 32 bytes, where theirs is 2.9;
-;;;   - the answer is 1 only if the last call of the precompile succeeded, and the first (see below).
+;;; The answer is 1 only if the last call of the precompile succeeded, and the first. Memory is 2.2 kB for a message
+;;; of 32 bytes.
 ;;;
 ;;; The calls of the precompile. A call of it fails in two cases only. The depth of the calls is 1024: then
 ;;; every call of this execution fails, the last one too, whose flag the answer takes. Or the gas that the call

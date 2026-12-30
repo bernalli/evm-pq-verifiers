@@ -9,8 +9,8 @@ For each, the mean over the signatures (those of units/mldsa_k_gas.py and units/
 
 - the bytes of the input;
 - the execution of the verifier alone, as `evm run` counts it, every account that it reaches being cold;
-- what a transaction that carries the input pays where calldata has a floor of 64 gas a byte (research/CLAIMS.md,
-  C5): 15,000 + max(16 nz + 4 z + execution, 64 (nz + z)), nz and z being the bytes of the input that are not
+- what a transaction that carries the input pays where calldata has a floor of 64 gas a byte:
+  15,000 + max(16 nz + 4 z + execution, 64 (nz + z)), nz and z being the bytes of the input that are not
   zero and that are;
 - whether the floor is what is paid, and the room: by how much the execution could grow before it is not (or,
   where the execution is what is paid, by how much it is above the floor: a negative room).

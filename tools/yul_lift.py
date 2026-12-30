@@ -227,8 +227,8 @@ def constants_of(blocks, count):
 HEAD = """//@solc %s
 // SPDX-License-Identifier: %s
 // %s
-// Written by tools/yul_lift.py from the operations of %s, whose header says what is computed, why, and
-// whose work it is (its notices hold here): do not edit.
+// Written by tools/yul_lift.py from the operations of %s, whose header says what is computed and why
+// (its notices hold here): do not edit.
 """
 
 
@@ -342,7 +342,7 @@ KERNELS = {
 A1Y, A4Y = 0x298, 0x240          # where the units have the state
 # Keccak1x: one lane is read twice in its entry in place of waiting on the stack, and four loads are written earlier:
 # solc then finds no variable too deep. (Until 2026-12-23 the geas wrote zeros at the numbers 88 and 504 wherever the
-# state was, which this file placed in the state's 864 bytes; research/yul/keccak1x_zeros.py says why they went.)
+# state was, which this file placed in the state's 864 bytes.)
 PERMUTATIONS = {
     "Keccak1x": ("Keccak1x", "keccak1x", [("KECCAK_A()", 0x60, 0x60, 0x3c0), ("KECCAK_RC()", 0x3c0, 0x3c0, 0x6a0)], "MIT", "Keccak-f[1600] of one state, in Yul: the 25 words at KECCAK_A(), which works in 864 bytes from there.", "", "KECCAK_RC()", 0, "near",
                  {}, (13,), (((102, 104, 113, 116), 77),)),

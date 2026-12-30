@@ -60,3 +60,8 @@ SLHDSA128s accepted a signature of zeros and SLHDSA192s a forgery made from one 
 SLHDSA128s answered 0 to a valid signature of a 65,536-byte message at gas limits from 37,250 to 46,075
 (units/test_slhdsa_env.py runs the first case on the four programs, with a forgery for each core, and the second on
 the three that call the precompile for the message, SHRINCS on both its paths).
+
+## Licence
+
+SLHDSA128s, SLHDSA128sI and `yul/lib/SLHChain.yul` include code under the same MIT licence ([LICENSE](../../LICENSE)),
+Copyright (c) 2026 The Parallax Protocol contributors.

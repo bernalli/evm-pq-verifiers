@@ -6,10 +6,9 @@ fn-dsa anticipates FIPS 206, which is not published; and SHRINCS, a draft BIP. E
 storage and no ABI.
 
 > [!WARNING]
-> **These contracts have had no formal audit.** The [reviews in this repository](#tests-and-audits) are the project's
-> own, and no independent auditor has examined the code. Until one has, treat every contract here as experimental, those
-> on Ethereum mainnet included, and use them with appropriate caution and at your own risk. A deployed contract cannot be
-> changed: a fix would be another contract, at another address.
+> **These contracts have had no formal audit**: no independent auditor has examined the code. Until one has, treat every
+> contract here as experimental, those on Ethereum mainnet included, and use them with appropriate caution and at your
+> own risk. A deployed contract cannot be changed: a fix would be another contract, at another address.
 >
 > Planned: the formal verification and an audit of the ML-DSA-65 and SLH-DSA-SHA2-128s contracts that are on mainnet, and
 > eventually of more variants.

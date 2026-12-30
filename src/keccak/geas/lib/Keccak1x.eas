@@ -16,6 +16,8 @@
 ;;;
 ;;; The routine takes about 22,100 gas (22,065 from its label to its return, as FN-DSA calls it).
 ;;;
+;;; The rounds are those of Th0rgal's pq-ratchets PR #615 (github.com/MuncleUscles/pq-ratchets, CC0-1.0).
+;;;
 ;;; How it works. Between rounds the 25 lanes are seven words on the stack, s0 to s6, four lanes a word: five
 ;;; hold a lane of each of the rows 3, 2, 4 and 0, taken along a diagonal (the lane of column c + 2 k in the k-th
 ;;; of those rows), so that the five lanes that chi combines are at the same place of five words, and chi is on

@@ -151,7 +151,7 @@ Execution, mean of 100 signatures of 32-byte messages, every account cold (go-et
 | ML-DSA | 44 | 65 | 87 |
 |---|---|---|---|
 | ZKNox eb194b8, key in calldata | 465,508 | 567,398 | 789,868 |
-| ZKNox eb194b8, DFQ\*X2H (600 bytes of hint, key in code) | 351,699 | 422,689 | 571,034 |
+| ZKNox eb194b8, DFQ\*X2H (600 bytes of hint, key in code) | 349,258 | 420,248 | 568,593 |
 | Standalone, standard key | 3.07M | 4.73M | 7.28M |
 | X | 796k | 1.10M | 1.20M |
 | K | 502,859 | 603,789 | 846,668 |
@@ -164,12 +164,13 @@ Execution, mean of 100 signatures of 32-byte messages, every account cold (go-et
 | KP (packed key) | 626,072 | 804,308 | 1,156,031 |
 
 The ZKNox rows are ZKNoxHQ/ETHDILITHIUM at eb194b8, on the 100 signatures of the other rows (units/mldsa_2_gas.py,
-seed 1), every account cold, under Osaka's rules, without a proxy; behind a cold ERC-1967 proxy they take 10,306 /
-15,863 / 28,376 more (key in calldata) and 2,877 / 3,058 / 3,328 more (DFQ\*X2H). The hint of DFQ\*X2H is, like the
+seed 1), every account cold, under Osaka's rules, called without a proxy at their own address, DFQ\*X2H with the root
+of the key in its own storage. An account has that root in its proxy: behind a cold ERC-1967 proxy they take 10,306 /
+15,863 / 28,376 more (key in calldata) and 5,318 / 5,499 / 5,769 more (DFQ\*X2H). The hint of DFQ\*X2H is, like the
 junctions, three states of the last hash, each compared in full: no assumption. Its key is another one, compiled off
-chain into 3 / 4 / 6 contracts that the account must check, and dearer to install: 11.26M / 19.02M / 29.64M by their
-figures, as transactions, where code costs 200 gas a byte (Register executes 5.87M / 10.55M / 18.94M). The headers of
-the programs and the records in research/ compare with an earlier ZKNox commit, b530378: 517,536 / 618,042 / 863,407.
+chain into 3 / 4 / 6 contracts that the account must check, and dearer to install: 11.26M / 19.02M / 29.64M, as
+transactions, where code costs 200 gas a byte (Register executes 5.87M / 10.55M / 18.94M). The headers of the programs
+and units/mldsa_2_gas.py compare with an earlier ZKNox commit, b530378: 517,536 / 618,042 / 863,407.
 
 ### Junctions (J)
 

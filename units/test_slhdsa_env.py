@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 """The SLH-DSA programs, and SHRINCS which shares their core, in two conditions that the vectors do not reach: the
-SHA-256 precompile is not there, and the caller chooses the gas. Two findings of the audit of 2026-12-23
-are tested here, on SLHDSA128s, SLHDSA128sI, SLHDSA192s and SHRINCS:
+SHA-256 precompile is not there, and the caller chooses the gas. Two faults
+found and corrected on 2026-12-23 are tested here, on SLHDSA128s, SLHDSA128sI, SLHDSA192s and SHRINCS:
 
   1. With no precompile at address 2 (an account with no code), every call of it succeeds and computes nothing.
      The answer must then never be 1: each program requires that its last call returned the 32 bytes of a hash.
      Before that test was added, the first SLHDSA128s (removed since) accepted a signature of zeros whose one chain value was PK.root, and
-     SLHDSA192s a forgery made from one valid signature (units/data/*_forged_without_precompile.hex, found by the
-     audit). SHRINCS's stateless path had the same fault, and its forgery is the same kind (the byte 255, zeros, and
-     sl_root as the last chain value of the top layer; added by the audit of 2026-12-24, which found that this test
-     passed on a SHRINCS without the fix). Each program is run in a copy of its bytes in which every PUSH1 2 that names the precompile names
+     SLHDSA192s a forgery made from one valid signature (units/data/*_forged_without_precompile.hex). SHRINCS's stateless path had the same fault, and its forgery is the same kind (the byte 255, zeros, and
+     sl_root as the last chain value of the top layer). Each program is run in a copy of its bytes in which every PUSH1 2 that names the precompile names
      0x42 instead, with 0x42 an empty account, then an account that reverts.
 
   2. The calls that hash the message are priced by its length. When one fails for want of gas, the program must
@@ -98,7 +96,7 @@ def without_precompile():
         for at42 in (EMPTY, REVERTS):
             assert run(code, data, at42) != pq.ONE, "%s accepts %s without the precompile" % (name, file)
             count += 1
-    print("the forgeries of the audit (%s): refused without the precompile" % ", ".join(sorted(set(f for _, f in forged))))
+    print("the forgeries (%s): refused without the precompile" % ", ".join(sorted(set(f for _, f in forged))))
     return count
 
 

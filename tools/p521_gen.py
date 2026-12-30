@@ -17,7 +17,7 @@ What this script decides is where each value is between two products, and the or
   operands are together at the top when column 4 uses them.
 - A difference a + 2^k p - b starts from 2^k p - b, which is not negative for the b that the routines subtract:
   the sum of the terms is then added to it without a SWAP. (This script does not follow the sizes of the words:
-  that they are as the header of the file says was checked on the assembled code, by intervals, in the audit of
+  that they are as the header of the file says was checked on the assembled code, by intervals, on
   2026-12-24, with the y of up to 2 M a limb that src/p521/geas/P521H.eas gives.)
 
 Every value is the one the earlier routines computed (and the Yul computes): the same products, sums and

@@ -40,10 +40,9 @@ units/slhdsa2_comments.py has geas check every stack comment.
 
 Until 2026-12-30 this program was named SLHDSA128s2, and SLHDSA128s was this repository's first verifier of the set:
 SLHDSACore.eas with n = 16, 1,129 bytes of code, 129,396 + 236 gas a step (0.55M to 0.58M). The two answered alike on
-every input of the tests (the vectors, the 2,520 inputs of the fuzz, the 410 outside vectors of the audit), and the
-first one was removed: its source is in the history, last at commit cd3aeea. It is the one on Sepolia and
-hegota-devnet-0. The program of this page is on Ethereum mainnet, at 0x404425e154b6e2ad9502a1bb03df2e27d12313de
-([deployments](../../deployments/README.md#ethereum-mainnet-2026-12-30)).
+every input of the tests (the vectors, the 2,520 inputs of the fuzz, 410 outside vectors), and the first one was
+removed: its source is in the history, last at commit cd3aeea. The program of this page is on Ethereum mainnet, at
+0x404425e154b6e2ad9502a1bb03df2e27d12313de ([deployments](../../deployments/README.md#ethereum-mainnet-2026-12-30)).
 
 ## The SHA-256 precompile
 
@@ -52,13 +51,12 @@ test is the bit 5 of the size returned, which 32 bytes set: 32 to 63 bytes pass 
 code, every call would succeed and compute nothing, and the signature is refused. If a call that hashes the message
 fails for want of gas, SHRINCS executes INVALID, and SLHDSA128s and SLHDSA128sI go on with the 64th of the gas that is
 left, which does not reach their end: the call fails with no data, and gives no answer, at every gas limit that a
-chain has (111,673 limits tried in the audit of 2026-12-24). Two cases that no chain reaches do refuse a valid
+chain has (111,673 limits tried on 2026-12-24). Two cases that no chain reaches do refuse a valid
 signature: as the 1025th call of a stack, where every call fails (SLHDSA192s, SLHDSA128s, SLHDSA128sI; that takes
 about 4 x 10^12 gas at the first call), and SLHDSA128s on a message of 100 MB at one gas limit near 19 x 10^9.
 
 Until 2026-12-23 the first SLHDSA128s, SLHDSA192s and SHRINCS did neither: with no code at address 2 the first
 SLHDSA128s accepted a signature of zeros and SLHDSA192s a forgery made from one valid signature, and the first
-SLHDSA128s answered 0 to a valid signature of a 65,536-byte message at gas limits from 37,250 to 46,075 (findings of
-the audit; units/test_slhdsa_env.py runs the first case on the four programs, with a forgery for each core, and the
-second on the three that call the precompile for the message, SHRINCS on both its paths). The contracts deployed at
-the "earlier code" addresses of deployments/README.md are that code.
+SLHDSA128s answered 0 to a valid signature of a 65,536-byte message at gas limits from 37,250 to 46,075
+(units/test_slhdsa_env.py runs the first case on the four programs, with a forgery for each core, and the second on
+the three that call the precompile for the message, SHRINCS on both its paths).

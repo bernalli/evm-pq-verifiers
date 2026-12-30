@@ -126,10 +126,7 @@ the kernels, can retain ETH sent to them in a successful call and have no way to
 No input makes a verifier return 1 for a signature that the scheme refuses, in any of the tests; the page of each
 scheme has the conditions of its programs.
 
-**The contracts on the test networks are older codes, which return the word 0 in a call that succeeds.** A caller that
-looks at nothing but the success of the call accepts every signature there, and a proof frame of EIP-8141 is such a
-caller: [deployments/README.md](deployments/README.md) has the addresses and what they answer. No
-program here is made to be the verifier of a proof frame, which gives its verifier other bytes.
+No program here is made to be the verifier of a proof frame of EIP-8141, which gives its verifier other bytes.
 
 ## Layout
 
@@ -142,7 +139,7 @@ program here is made to be the verifier of a proof frame, which gives its verifi
     ref/                         reference code in Python, and what writes the vectors
     vectors/Name.json            the vectors of the program Name: {"name", "pk", "sig", "msg", "valid"}, in hexadecimal
     tools/pq.py                  build, check, run, test; tools/yul.py for the Yul; tools/layout.py says where files are
-    deployments/                 the contracts on each network: addresses, transactions, what they answer
+    deployments/                 the contracts on Ethereum mainnet: addresses, transactions, what they answer
 
 SCHEME is `mldsa`, `fndsa`, `slhdsa`, `shrincs` or `p521`, and `keccak` for the permutation, which ML-DSA and FN-DSA
 both use. ML-DSA has a folder for each parameter set, `src/mldsa/44/`, `65/` and `87/`, each with its own `geas/` and
@@ -175,8 +172,7 @@ MLDSA65Register calls the first. Nobody else has to call them.
 | [a verification by MLDSA65](https://etherscan.io/tx/0x9b57c449fd6faa4b4e2e8903097129c7b95651388842b9f092bc6591395915a7) | 572,936 |
 | [a verification by SLHDSA128s](https://etherscan.io/tx/0x2544a63a5432b7f59bd02d9b030334d7698af38c06ac048c3b245c9237d00367) | 665,583 |
 
-[deployments/README.md](deployments/README.md) is the whole record, with what is on Sepolia and
-hegota-devnet-0: other codes, some of which **answer a bad signature by a call that succeeds**.
+[deployments/README.md](deployments/README.md) is the whole record.
 
 ## Tests and audits
 

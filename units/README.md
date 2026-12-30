@@ -21,11 +21,10 @@ are run alone (Name.eas, and yul/Name.yul for the Yul) and the other tests:
     python3 units/p521h_gas.py                      # P521H: the execution by part, what a transaction pays by tail
     python3 units/p521h_comments.py                 # P521H: the stack comments geas does not follow alone
     .venv/bin/python units/test_mldsa_k.py          # the K family: kernels alone, vectors, ACVP, fuzz
-    .venv/bin/python units/test_mldsa_h.py          # H: each comparison alone, SampleInBall's bound, forced builds, fuzz
-    .venv/bin/python units/test_mldsa_c.py          # KC, HC: keys in contracts, changed contracts
+    .venv/bin/python units/test_mldsa_c.py          # KC: keys in contracts, changed contracts
     .venv/bin/python units/test_mldsa_p.py          # KP: the unpacking and t1 alone, fuzz with any key bytes
     .venv/bin/python units/test_mldsa_k2.py         # the "2" kernels alone, against Python and the ported ones
-    .venv/bin/python units/test_mldsa_2.py          # K2, H2, KC2, HC2
+    .venv/bin/python units/test_mldsa_2.py          # K2, KC2
     .venv/bin/python units/test_mldsa_j.py          # J2, and MLDSA44, 65, 87: every bit of the junctions, forced builds, fuzz
     .venv/bin/python units/test_mldsa_acvp.py       # every NIST ACVP sigVer case, 180, through four paths
     .venv/bin/python units/test_mldsa_ball.py       # SampleInBall of the exact families on any first block
@@ -33,8 +32,7 @@ are run alone (Name.eas, and yul/Name.yul for the Yul) and the other tests:
     .venv/bin/python units/test_mldsa_expand.py     # Expand, ExpandP, Register against the references, and end to end
     python3 units/gas_limits.py MLDSA44KC2           # with less gas than it takes: a failed call, never an answer
     python3 units/test_keccak1y.py; python3 units/test_keccakf2.py   # the newer Keccak-f, in code and as a kernel
-    .venv/bin/python units/mldsa_2_gas.py           # the execution figures above (also mldsa_h_gas, mldsa_c_gas, mldsa_p_gas)
-    .venv/bin/python units/check_fingerprint.py     # the identity the hinted hashing rests on
+    .venv/bin/python units/mldsa_2_gas.py           # the execution figures above (also mldsa_c_gas, mldsa_p_gas)
     python3 units/test_keccak4x.py; python3 units/test_keccak1x.py; python3 units/test_sha512.py
 
 The vectors are written by ref/*_vectors.py (`.venv`: pycryptodome, dilithium-py, slh-dsa, cryptography; FN-DSA's

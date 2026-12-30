@@ -1,11 +1,11 @@
 ;;; SPDX-License-Identifier: MIT OR Apache-2.0
-;;; The kernels of an ML-DSA verifier, the ported ones: what lib/MLDSAKCore.eas and lib/MLDSAHCore.eas take
+;;; The kernels of an ML-DSA verifier, the ported ones: what lib/MLDSAKCore.eas takes
 ;;; from the kernels that a program calls. A program includes this file after lib/MLDSAKCore.eas, or
 ;;; lib/MLDSAKernels2.eas, which has the same names for the other kernels; and it names its two kernels by their
 ;;; addresses, FORWARD and MATRIX.
 ;;;
 ;;; These are MLDSAForward.eas and MLDSA44Matrix.eas (65, 87), the ports of ZKNoxHQ/ETHDILITHIUM's kernels, for
-;;; the programs K, H, KC, HC and KP:
+;;; the programs K, KC and KP:
 ;;;
 ;;;     PLACE      4,096: the bytes of the place that each of z[0] to z[L - 1] and c has from ZS, which are those
 ;;;                of its transform, the whole transform of FIPS 204, two coefficients a word

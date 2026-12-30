@@ -622,27 +622,15 @@ contract VerifiersTest {
     function test_MLDSA44K() public { checkWithKernels("MLDSA44K", "MLDSA44Matrix"); }
     function test_MLDSA65K() public { checkWithKernels("MLDSA65K", "MLDSA65Matrix"); }
     function test_MLDSA87K() public { checkWithKernels("MLDSA87K", "MLDSA87Matrix"); }
-    function test_MLDSA44H() public { checkWithKernels("MLDSA44H", "MLDSA44Matrix"); }
-    function test_MLDSA65H() public { checkWithKernels("MLDSA65H", "MLDSA65Matrix"); }
-    function test_MLDSA87H() public { checkWithKernels("MLDSA87H", "MLDSA87Matrix"); }
     function test_MLDSA44KC() public { checkCodeKey("MLDSA44KC", "MLDSA44Matrix", cut(21216)); }
     function test_MLDSA65KC() public { checkCodeKey("MLDSA65KC", "MLDSA65Matrix", cut(21120, 16992)); }
     function test_MLDSA87KC() public { checkCodeKey("MLDSA87KC", "MLDSA87Matrix", cut(22176, 22176, 23328)); }
-    function test_MLDSA44HC() public { checkCodeKey("MLDSA44HC", "MLDSA44Matrix", cut(21216)); }
-    function test_MLDSA65HC() public { checkCodeKey("MLDSA65HC", "MLDSA65Matrix", cut(21120, 16992)); }
-    function test_MLDSA87HC() public { checkCodeKey("MLDSA87HC", "MLDSA87Matrix", cut(22176, 22176, 23328)); }
     function test_MLDSA44K2() public { checkTwo("MLDSA44K2", "MLDSA44Matrix3", new uint256[](0), 4, 4); }
     function test_MLDSA65K2() public { checkTwo("MLDSA65K2", "MLDSA65Matrix2", new uint256[](0), 6, 5); }
     function test_MLDSA87K2() public { checkTwo("MLDSA87K2", "MLDSA87Matrix3", new uint256[](0), 8, 7); }
-    function test_MLDSA44H2() public { checkTwo("MLDSA44H2", "MLDSA44Matrix3", new uint256[](0), 4, 4); }
-    function test_MLDSA65H2() public { checkTwo("MLDSA65H2", "MLDSA65Matrix2", new uint256[](0), 6, 5); }
-    function test_MLDSA87H2() public { checkTwo("MLDSA87H2", "MLDSA87Matrix3", new uint256[](0), 8, 7); }
     function test_MLDSA44KC2() public { checkTwo("MLDSA44KC2", "MLDSA44Matrix3", cut(21216), 4, 4); }
     function test_MLDSA65KC2() public { checkTwo("MLDSA65KC2", "MLDSA65Matrix2", cut(21120, 16992), 6, 5); }
     function test_MLDSA87KC2() public { checkTwo("MLDSA87KC2", "MLDSA87Matrix3", cut(22176, 22176, 23328), 8, 7); }
-    function test_MLDSA44HC2() public { checkTwo("MLDSA44HC2", "MLDSA44Matrix3", cut(21216), 4, 4); }
-    function test_MLDSA65HC2() public { checkTwo("MLDSA65HC2", "MLDSA65Matrix2", cut(21120, 16992), 6, 5); }
-    function test_MLDSA87HC2() public { checkTwo("MLDSA87HC2", "MLDSA87Matrix3", cut(22176, 22176, 23328), 8, 7); }
     function test_MLDSA44J2() public { checkTwo("MLDSA44J2", "MLDSA44Matrix3", new uint256[](0), 4, 4); }
     function test_MLDSA65J2() public { checkTwo("MLDSA65J2", "MLDSA65Matrix2", new uint256[](0), 6, 5); }
     function test_MLDSA87J2() public { checkTwo("MLDSA87J2", "MLDSA87Matrix3", new uint256[](0), 8, 7); }

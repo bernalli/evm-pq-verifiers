@@ -2,8 +2,7 @@
 ;;; The hashing of an ML-DSA verifier with kernels, on src/keccak/geas/lib/Keccak1y.eas: what lib/MLDSAKCore.eas takes
 ;;; from the permutation that a program places, as lib/MLDSAHashKeccak1x.eas has it for
 ;;; src/keccak/geas/lib/Keccak1x.eas. A program includes one of the two before lib/MLDSAKCore.eas: that line is the
-;;; choice, and nothing else of the program changes with it. (The hinted verifiers have a permutation of four states,
-;;; src/keccak/geas/lib/Keccak4x.eas, and lib/MLDSAHCore.eas says where its memory is.)
+;;; choice, and nothing else of the program changes with it.
 ;;;
 ;;; This is the routine of the K, K2, KC, KC2 and KP programs: %Keccak1Routine of
 ;;; src/keccak/geas/lib/Keccak1y.eas, with the round placed twice, 21,138 gas a permutation with the state where

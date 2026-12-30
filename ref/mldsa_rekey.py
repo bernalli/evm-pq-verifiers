@@ -2,8 +2,8 @@
 ref/mldsa_k2pk.py's, for the same matrix, the same t1 and the same tr. The two keys have the same bytes in
 number and in place; a verifier on one does not hold for the other.
 
-It is how the vectors of the verifiers on the first key (vectors/MLDSA*K.json, H, KC, HC) are run on the
-verifiers on the second (MLDSA*K2, H2, KC2, HC2): tools/pq.py and test/Verifiers.t.sol make the key of a vector
+It is how the vectors of the verifiers on the first key (vectors/MLDSA*K.json, KC) are run on the
+verifiers on the second (MLDSA*K2, KC2): tools/pq.py and test/Verifiers.t.sol make the key of a vector
 of the first family the key of the second before it is given, and the answer must be the same.
 
 A polynomial of the first key is its 256 coefficients in the NTT domain, 8 a word; of the second, its 64

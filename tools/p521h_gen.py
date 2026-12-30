@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "ref"))
 import p521 as curve
 
-GEAS = os.environ.get("GEAS", "/projects/.t-ls5/geas-bin/geas")
+GEAS = os.environ.get("GEAS", "geas")
 
 P, N = curve.P, curve.N
 M, M4 = (1 << 105) - 1, (1 << 101) - 1

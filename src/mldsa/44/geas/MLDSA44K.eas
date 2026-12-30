@@ -12,8 +12,7 @@
 ;;; The program cannot tell whether xpk is the expansion of a key: whoever calls it binds xpk to an account, by a
 ;;; hash of every byte of it. For other bytes the answer is defined (ref/mldsa_kpk.py's `verify_k`) only where
 ;;; every field of the key is below 2^23: the ported kernels do not read a larger field as its residue modulo Q
-;;; (measured in the audit of 2026-12-23; lib/MLDSAKernelsPorted.eas). Every expansion of a key has its fields
-;;; below Q.
+;;; (lib/MLDSAKernelsPorted.eas). Every expansion of a key has its fields below Q.
 
 #pragma target "cancun"
 

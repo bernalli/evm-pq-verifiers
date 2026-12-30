@@ -11,8 +11,7 @@ that the EIP has had (key || msg || proof, and two bytes of lengths before them)
 as the proof of a claim, in both; and that vector with one bit of its signature changed. SHRINCS reads the byte 48 of
 its input to choose between two verifications that share no ending: each input is given to it again with that byte
 255, which is its stateless one, and it gets a short stateless input and a valid stateless signature with a bit
-changed (the audit of 2026-12-24 found that without these the test passed on a SHRINCS whose stateless refusals
-returned 0). On each the call must revert with the word 0 (pq.REFUSED). In a proof frame there are no contracts to call: without its kernels, or the contracts of
+changed (without these the test passed on a SHRINCS whose stateless refusals returned 0). On each the call must revert with the word 0 (pq.REFUSED). In a proof frame there are no contracts to call: without its kernels, or the contracts of
 its key, a program may also fail with no data, and must not succeed.
 
 These programs are still not made for proof frames: they do not read a claim (README, "The call").

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The gas of the ML-DSA verifier on a packed key (MLDSA*KP: the key in the input, 13,120, 24,064 or 43,840
-bytes), next to the verifiers on an expanded key in the input (MLDSA*K) and in the code of contracts (MLDSA*KC,
-and MLDSA*HC, which takes a hint), on signatures of random 32-byte messages.
+bytes), next to the verifiers on an expanded key in the input (MLDSA*K) and in the code of contracts (MLDSA*KC),
+on signatures of random 32-byte messages.
 
     .venv/bin/python units/mldsa_p_gas.py [signatures for each set, default 100] [seed, default 1]
 
@@ -29,13 +29,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "tools"), os.path.join(ROOT, "ref")]
 import kernels
 import mldsa_ckey
-import mldsa_hint
 import mldsa_kpk
 import mldsa_pkey
 import mldsa_vectors as v
 import pq
 
-KINDS = ("K", "KC", "HC", "KP")
+KINDS = ("K", "KC", "KP")
 
 
 def measure(args):
@@ -51,8 +50,7 @@ def measure(args):
     for _ in range(count):
         msg = rng.randbytes(32)
         sig = v.SCHEMES[name]._sign_internal(sk, b"\0\0" + msg, rng.randbytes(32))
-        hint = mldsa_hint.hint(name, xpk, sig, msg)
-        inputs = {"K": xpk + sig + msg, "KC": addresses + sig + msg, "HC": addresses + sig + hint + msg, "KP": pkey + sig + msg}
+        inputs = {"K": xpk + sig + msg, "KC": addresses + sig + msg, "KP": pkey + sig + msg}
         for kind, data in inputs.items():
             answer, gas = pq.run(pq.code_of(name + kind), data, accounts={**accounts, **held} if kind.endswith("C") else accounts)
             assert answer == pq.ONE

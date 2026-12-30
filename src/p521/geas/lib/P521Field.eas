@@ -38,9 +38,8 @@
 ;;; What a caller must give: elements with carried limbs. One exception is used, by src/p521/geas/P521H.eas: the
 ;;; y of the point, or of the other point, may be 2 p - y limb by limb, limbs of up to 2 M (2 M4 for the last).
 ;;; The difference R = S2 + 2 p - S1 of an addition then has nothing to spare (2 M less a limb of 2 M is zero): a
-;;; limb of y above 2 M would make it borrow. The audit of 2026-12-24 followed the intervals of every word of
-;;; every routine in the assembled code, from what each caller of src/p521/geas/P521.eas and
-;;; src/p521/geas/P521H.eas gives: no sum or product leaves a word, no difference borrows, and every element left
+;;; limb of y above 2 M would make it borrow. The intervals of every word of every routine were followed in the
+;;; assembled code (2026-12-24), from what each caller of src/p521/geas/P521.eas and src/p521/geas/P521H.eas gives: no sum or product leaves a word, no difference borrows, and every element left
 ;;; is carried. units/test_p521_field.py runs the routines on elements whose limbs are at those bounds.
 ;;;
 ;;; The points. A point is (X, Y, Z) in Jacobian coordinates, x = X / Z^2 and y = Y / Z^3, at RX, RY, RZ; the

@@ -11,7 +11,7 @@ computation of the program, and ref/mldsa_ckey.py's `verify_c` for a key in code
 with the junctions of the signature and no others: `verify`, which is compared with `verify_j` on every case.
 
 1. The six verifiers name their two kernels by the addresses that tools/kernels.py computes; and none of the
-   sources that they are made of has a KECCAK256 instruction, nor is lib/MLDSAHCore.eas among them.
+   sources that they are made of has a KECCAK256 instruction.
 2. Every vector of the two lists of a set (vectors/MLDSA44J2.json, MLDSA44.json), and the vectors of the
    internal interface (vectors/MLDSA*Internal.json: NIST's ACVP cases) on units/MLDSA*J2Internal, which has
    PREFIX = 0, with the junctions of each.
@@ -92,7 +92,7 @@ def named():
             assert sorted(kernels.KERNELS[name + kind].values()) == sorted(["MLDSAForward2", t2.MATRIX[name]])
             for constant, kernel in kernels.KERNELS[name + kind].items():
                 assert kernels.named(name + kind, constant) == "0x" + kernels.address(kernel).hex(), name + kind + " names another " + constant
-            # nothing of the hinted verifiers: no file of theirs is included, and no instruction is KECCAK256
+            # no instruction is KECCAK256
             seen, todo = set(), [os.path.join(ROOT, layout.geas(name + kind) + ".eas")]
             while todo:
                 path = os.path.normpath(todo.pop())
@@ -101,7 +101,7 @@ def named():
                     source = open(path).read()
                     assert not re.search(r"^\s*(keccak256|sha3)\b", source, re.M), "%s%s has a KECCAK256, in %s" % (name, kind, path)
                     todo += [os.path.join(os.path.dirname(path), include) for include in re.findall(r'^#include "([^"]+)"', source, re.M)]
-            assert not any(path.endswith("MLDSAHCore.eas") for path in seen) and len(seen) >= 8
+            assert len(seen) >= 8
         for unit in ("Internal", "Forced"):     # the units that call the kernels
             source = open(os.path.join(ROOT, "units", "%sJ2%s.eas" % (name, unit))).read()
             assert all("#define %s = 0x%s" % (constant, kernels.address(kernel).hex()) in source for constant, kernel in kernels.KERNELS[name + "J2"].items())
@@ -198,7 +198,7 @@ def compared(args):
         tally[key] = tally.get(key, 0) + 1
     # Two bits at a time, the same bit of the same lane in two rows of the junctions: the differences of the words are
     # gathered into one, and where they were gathered by `xor` and not by `or` these two would cancel (a program so
-    # changed passed the single bits: audit of 2026-12-24).
+    # changed passed the single bits).
     for _ in range(60 if worker == 0 else 0):
         i, j = rng.sample(range(25), 2)
         k, bit = rng.randrange(24), rng.randrange(8)

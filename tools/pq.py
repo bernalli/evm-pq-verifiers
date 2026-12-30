@@ -11,7 +11,7 @@ nothing alone). Its vectors are a JSON list of {"name", "pk", "sig", "msg", "val
 pk || sig || msg, and the program must return the word 1 if `valid` and revert with the word 0 if not. A vector may
 give "input" in place of the three,
 or, in place of "pk", "key": the index in the list of a vector that has the same "pk" (the keys of some schemes are long).
-A vector of a program that takes a hint has it as "hint": the input is then pk || sig || hint || msg.
+A vector of a program that takes junctions has them as "hint": the input is then pk || sig || hint || msg.
 An entry {"vectors": "Other"} of a list stands for the vectors of vectors/Other.json, run on this program. And a
 program that reads its key in the code of contracts (tools/keyblob.py) has, in the place of "pk" in its input,
 the addresses of those contracts, which are put there for the run with the kernels: the contracts of the chunks
@@ -37,7 +37,7 @@ nothing else: MLDSA44KC2 and MLDSA44 after those addresses ("hint": the junction
 MLDSA*K2 and MLDSA*J2 after the whole key, MLDSA*KP after what src/mldsa/*/geas/MLDSA*ExpandP.eas returns. Each must answer
 as the vector says. The gas printed is that of the registration of the vector's key, all its chunks.
 
-GEAS is the assembler (geas v0.3.3) and EVM go-ethereum's `evm`; the defaults are the ones of this sandbox. The
+GEAS is the assembler (geas v0.3.3) and EVM go-ethereum's `evm`: `geas` and `evm` of the PATH if they are not set. The
 gas printed is that of the execution alone, as `evm run` counts it: not the 21,000 of a transaction, nor its
 calldata, nor the call that reaches the verifier.
 """
@@ -60,8 +60,8 @@ import mldsa_k2pk
 import mldsa_rekey              # of ref/, which keyblob puts on the path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GEAS = os.environ.get("GEAS", "/projects/.t-ls5/geas-bin/geas")
-EVM = os.environ.get("EVM", "/projects/.t-ls5/geas-bin/evm")
+GEAS = os.environ.get("GEAS", "geas")
+EVM = os.environ.get("EVM", "evm")
 GEAS_VERSION = "v0.3.3"
 CODE_LIMIT = 24576                      # EIP-170
 CODE_LIMITS = {"P521H": 65536, "P521HField": 65536}     # where a code may be 65,536 bytes (Sepolia, hegota-devnet-0): two tables of 8,960 bytes are in it
@@ -185,7 +185,7 @@ def vectors_of(name):
     return out
 
 
-TWO = re.compile(r"MLDSA\d\d((K|H|KC|HC|J)2)?[IM]?$")     # the verifiers on the kernels MLDSAForward2 and MLDSA*Matrix2 or 3
+TWO = re.compile(r"MLDSA\d\d((K|KC|J)2)?[IM]?$")     # the verifiers on the kernels MLDSAForward2 and MLDSA*Matrix2 or 3
 
 
 def other_family(name, file):

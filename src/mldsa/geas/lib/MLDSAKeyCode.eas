@@ -1,6 +1,6 @@
 ;;; SPDX-License-Identifier: MIT OR Apache-2.0
-;;; The expanded key of an ML-DSA verifier with kernels, in the code of contracts: what lib/MLDSAKCore.eas and
-;;; lib/MLDSAHCore.eas ask of a program for where its key is, as lib/MLDSAKeyCalldata.eas has it for a key that is
+;;; The expanded key of an ML-DSA verifier with kernels, in the code of contracts: what lib/MLDSAKCore.eas
+;;; asks of a program for where its key is, as lib/MLDSAKeyCalldata.eas has it for a key that is
 ;;; in the input (and lib/MLDSAKeyPacked.eas for a packed key in the input). A program includes one of them,
 ;;; after lib/MLDSAKCore.eas, and with this one it lists its chunks: %KeyChunks, a %KeyChunk(c) for each.
 ;;;

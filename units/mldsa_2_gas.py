@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The gas of the ML-DSA verifiers on the kernels MLDSAForward2 and MLDSA*Matrix2 (MLDSA*K2, H2, KC2, HC2, and
-J2 and MLDSA44, 65, 87, which take junctions: ref/mldsa_junctions.py) next to the verifiers on the ported kernels (MLDSA*K, H,
-KC, HC), on signatures of random 32-byte messages. And the verifiers with junctions that are given M' (J2I, and
+"""The gas of the ML-DSA verifiers on the kernels MLDSAForward2 and MLDSA*Matrix2 (MLDSA*K2, KC2, and
+J2 and MLDSA44, 65, 87, which take junctions: ref/mldsa_junctions.py) next to the verifiers on the ported kernels (MLDSA*K,
+KC), on signatures of random 32-byte messages. And the verifiers with junctions that are given M' (J2I, and
 MLDSA44I: the two bytes of an empty context and the message) or mu (J2M, and MLDSA44M: its 64 bytes), for the same signatures.
 
     .venv/bin/python units/mldsa_2_gas.py [signatures for each set, default 100] [seed, default 1]
@@ -23,8 +23,8 @@ units/mldsa_p_gas.py):
   which those nodes run small programs and these verifiers, with code overrides (`eth_call` with an explicit
   gas): at that figure a verifier answers 1 on both networks, and with one gas less the call fails.
 
-With the key in the input (K, H, K2, H2, J2) the floor is what is paid, whatever is executed: the execution is
-what those programs are set against other verifiers by. With the key in code (KC, HC, KC2, HC2, MLDSA44) the
+With the key in the input (K, K2, J2) the floor is what is paid, whatever is executed: the execution is
+what those programs are set against other verifiers by. With the key in code (KC, KC2, MLDSA44) the
 execution is what is paid. (The transaction is the call of the verifier itself: an account that calls it adds
 its own execution and its own calldata.) The last line of a set is what the 600 bytes of the junctions add to
 the calldata of a verifier that takes them, at 16 gas a byte that is not zero and 4 a byte that is."""
@@ -39,14 +39,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "tools"), os.path.join(ROOT, "ref")]
 import kernels
 import mldsa_ckey
-import mldsa_hint
 import mldsa_junctions
 import mldsa_k2pk
 import mldsa_kpk
 import mldsa_vectors as v
 import pq
 
-KINDS = ("K", "K2", "H", "H2", "KC", "KC2", "HC", "HC2", "J2", "", "J2I", "I", "J2M", "M")     # what follows the set in the name of a program
+KINDS = ("K", "K2", "KC", "KC2", "J2", "", "J2I", "I", "J2M", "M")     # what follows the set in the name of a program
 PLAIN = ("", "I", "M")                   # MLDSA44, MLDSA44I, MLDSA44M: junctions, the key in code, the kernels of the "2" programs
 ZKNOX = {"MLDSA44": 517536, "MLDSA65": 618042, "MLDSA87": 863407}
 NODE_COLD, NODE_CODE = 400, 100         # what the networks measured count more: a first access of an account, an EXTCODESIZE or EXTCODECOPY
@@ -71,8 +70,6 @@ def measure(args):
     for _ in range(count):
         msg = rng.randbytes(32)
         sig = v.SCHEMES[name]._sign_internal(sk, b"\0\0" + msg, rng.randbytes(32))
-        hints = {"": mldsa_hint.hint(name, keys[""], sig, msg), "2": mldsa_hint.hint(name + "H2", keys["2"], sig, msg)}
-        assert hints[""] == hints["2"]
         given = mldsa_junctions.junctions(name, keys["2"], sig, msg)
         out["junctions"].append(16 * (len(given) - given.count(0)) + 4 * given.count(0))
         for kind in KINDS:
@@ -81,7 +78,7 @@ def measure(args):
             start = addresses[two] if in_code else keys[two]
             # M' of the same message for a verifier that takes M', and mu for one that takes mu: the same junctions
             last = b"\0\0" + msg if kind.endswith("I") else hashlib.shake_256(keys[two][-64:] + b"\0\0" + msg).digest(64) if kind.endswith("M") else msg
-            data = start + sig + (hints[two] if kind.startswith("H") else given if kind.startswith("J") or kind in PLAIN else b"") + last
+            data = start + sig + (given if kind.startswith("J") or kind in PLAIN else b"") + last
             accounts = {**kernels.kernels(name + kind), **(held[two] if in_code else {})}
             answer, gas = pq.run(pq.code_of(name + kind), data, accounts=accounts)
             assert answer == pq.ONE

@@ -7,13 +7,8 @@ ML-DSA. A third argument names the program: SLHDSA128s (if none) or SHRINCS.
     deploy_slhdsa.py NETWORK deploy      creates it if it is not there, and checks the code
     deploy_slhdsa.py NETWORK test        eth_call of the vectors of vectors/PROGRAM.json; and a valid signature
                                          of a 65,536-byte message, given by a contract (a state override) that calls
-                                         with 37,250, 46,075 and 2,000,000 gas, where the code of commit 9e48b4e
-                                         answered 0 to the first two: on the new address and on the old one
+                                         with 37,250, 46,075 and 2,000,000 gas: the call fails with the first two
     deploy_slhdsa.py NETWORK send        one verification as a transaction: its receipt
-
-The deployments on record (deployments/README.md) are of the first SLHDSA128s, a smaller and dearer
-program that was removed on 2026-12-30 (its last commit is cd3aeea): this script now deploys the program that has
-the name since, at another address.
 
 NETWORK, the key that signs, the fees and the log are as deploy_mldsa.py says: `sepolia`, `hegota`, `mainnet` or `fork`.
 """
@@ -31,9 +26,6 @@ sys.path[:0] = [HERE, os.path.join(ROOT, "tools"), os.path.join(ROOT, "ref")]
 import kernels
 import pq
 from deploy_mldsa import DEPLOYER, ONE, REFUSED, Net, said, sh
-
-OLD = {"SLHDSA128s": {"sepolia": "0xffca9ce037938dc3081285ac5ec83120f2bdd823", "hegota": "0x6594157f1d690cbebaa93dd13579feb14e81f5c9"},
-       "SHRINCS": {"sepolia": "0xc9bcda853252232da2f52669665d1625274264e5"}}[NAME]
 
 
 def runtime():
@@ -107,18 +99,15 @@ def test(net):
         if got != (ONE if v["valid"] else REFUSED):
             wrong.append((v["name"], got, error))
     entry = {"what": "eth_call of the %d vectors of vectors/%s.json at %s" % (len(vectors), NAME, at), "wrong": len(wrong)}
-    # a contract that calls the verifier with a gas it chooses: the code of commit 9e48b4e answered 0 there
+    # a contract that calls the verifier with a gas it chooses: the call fails where it is too little, never an answer
     data = long_signature()
-    for name, to in (("new", at), ("old", OLD.get(net.name))):
-        if to is None:
-            continue
-        for gas in (37250, 46075, 2_000_000):
-            for attempt in range(4):                   # a backend that ignores the override returns 0x
-                got, error = call(net, CALLER, data, 10_000_000, {CALLER: {"code": "0x" + caller_code(to, gas)}})
-                if got and len(got) == 130:
-                    break
-            word, flag = (got[2:66], got[66:]) if got and len(got) == 130 else (None, None)
-            entry["%s called with %d gas" % (name, gas)] = ("failed" if flag and int(flag, 16) == 0 else "answered " + str(int(word, 16))) if flag else "no reply: %s %s" % (got, error)
+    for gas in (37250, 46075, 2_000_000):
+        for attempt in range(4):                       # a backend that ignores the override returns 0x
+            got, error = call(net, CALLER, data, 10_000_000, {CALLER: {"code": "0x" + caller_code(at, gas)}})
+            if got and len(got) == 130:
+                break
+        word, flag = (got[2:66], got[66:]) if got and len(got) == 130 else (None, None)
+        entry["called with %d gas" % gas] = ("failed" if flag and int(flag, 16) == 0 else "answered " + str(int(word, 16))) if flag else "no reply: %s %s" % (got, error)
     net.record(entry)
     for line in wrong[:10]:
         print("   wrong:", line)

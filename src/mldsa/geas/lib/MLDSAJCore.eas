@@ -65,9 +65,8 @@
 ;;; permutation its input: T_{i-1} is computed in a wave before the one of T_i where I_i is not given. The chain
 ;;; starts from the state that is zero, never from one that is given. The comparisons are listed in the plans.
 ;;;
-;;; What is not here: no fingerprint of a state, no KECCAK256, nothing of lib/MLDSAHCore.eas. The hinted
-;;; verifiers (MLDSA*H2.eas) answer as Verify unless someone finds a state with two given fingerprints, which is
-;;; an assumption on Keccak-f; these verifiers need none.
+;;; No state is compared by a hash of it (there is no KECCAK256 here), but on all its bits: the proof needs no
+;;; assumption on Keccak-f.
 ;;;
 ;;; The bytes of the junctions: 25 rows of 24 bytes at J_AT, the row i being the lane i of the third junction,
 ;;; of the second and of the first, each as the 8 bytes of its number from the highest (ref/mldsa_junctions.py).

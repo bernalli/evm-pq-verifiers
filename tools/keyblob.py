@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """An expanded ML-DSA key as the code of contracts, for the verifiers that read their key there (src/mldsa/*/geas/MLDSA*KC.eas,
-src/mldsa/*/geas/MLDSA*HC.eas, and src/mldsa/*/geas/MLDSA*KC2.eas, src/mldsa/*/geas/MLDSA*HC2.eas, whose key is another: ref/mldsa_k2pk.py's, of the
-same sizes and cut the same way; src/mldsa/geas/lib/MLDSAKeyCode.eas says how they read it, and ref/mldsa_ckey.py is the
+and src/mldsa/*/geas/MLDSA*KC2.eas, whose key is another: ref/mldsa_k2pk.py's, of the same sizes and cut the same way; src/mldsa/geas/lib/MLDSAKeyCode.eas says how they read it, and ref/mldsa_ckey.py is the
 reference).
 
     python3 tools/keyblob.py MLDSA44 KEY           the chunks of the expanded key in the file KEY (hexadecimal): for
@@ -63,7 +62,7 @@ def placed(program, v, pk=None, other=False):
     """For a vector of the verifier `program`: its input, and the contracts of its key, their codes (hexadecimal) by
     address (hexadecimal, with 0x). `pk` is the expanded key of the vector, if it has one, in the layout of the
     program's family; `other`: the vector is written for the other family, and its codes are made this one's."""
-    name, hinted = PROGRAMS[program]
+    name = PROGRAMS[program]
     whole = codes(name, pk) if pk is not None else []
     held = whole
     if "codes" in v:

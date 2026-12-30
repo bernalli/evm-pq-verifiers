@@ -1,32 +1,25 @@
 #!/usr/bin/env python3
 """The ML-DSA verifiers on the kernels MLDSAForward2 and MLDSA*Matrix2 (MLDSA44Matrix3 and MLDSA87Matrix3 for the
 rows of those sets) against the references: for each set,
-src/mldsa/44/geas/MLDSA44K2.eas (the key in the input), MLDSA44H2.eas (the same, with a hint), MLDSA44KC2.eas and
-MLDSA44HC2.eas (the key in the code of contracts).
+src/mldsa/44/geas/MLDSA44K2.eas (the key in the input) and MLDSA44KC2.eas (the key in the code of contracts).
 
     .venv/bin/python units/test_mldsa_2.py [cases for each set, default 300] [seed, default 1]
 
-They are the verifiers K, H, KC and HC (units/test_mldsa_k.py, test_mldsa_h.py, test_mldsa_c.py) but for the
-kernels, which units/test_mldsa_k2.py tests alone, for the key that those take (ref/mldsa_k2pk.py) and for the
+They are the verifiers K and KC (units/test_mldsa_k.py, test_mldsa_c.py) but for the kernels, which units/test_mldsa_k2.py tests alone, for the key that those take (ref/mldsa_k2pk.py) and for the
 places of memory that lib/MLDSAKernels2.eas names. The answer is defined for every key: the models
-(`verify_k2`, ref/mldsa_hint.py's `verify_h` and ref/mldsa_ckey.py's `verify_c` for these programs) are compared
-on all of them.
+(`verify_k2`, and ref/mldsa_ckey.py's `verify_c` for these programs) are compared on all of them.
 
 1. The verifiers name their kernels by the addresses that tools/kernels.py computes.
 2. The key of the other family made this one's (ref/mldsa_rekey.py), which the vectors go through: it is
    ref/mldsa_k2pk.py's `from_k`, polynomial by polynomial, chunk by chunk, with the words that are not read kept.
 3. Every vector of the verifiers on a standard key (vectors/MLDSA*Standalone.json) whose key is whole, its key expanded,
-   on the four programs (with the hint that ref/mldsa_hint.py computes, and with the key in contracts): the
-   answer must be the vector's, which is ML-DSA.Verify's. And the vectors of the internal interface
+   on the two programs (for KC2, with the key in contracts): the answer must be the vector's, which is ML-DSA.Verify's. And the vectors of the internal interface
    (vectors/MLDSA*Internal.json: NIST's ACVP cases of that interface and of the external one with any context),
-   on units/MLDSA*K2Internal and units/MLDSA*H2Internal, which have PREFIX = 0.
+   on units/MLDSA*K2Internal, which has PREFIX = 0.
 4. Parts alone, where the places are these kernels': the hints and SampleInBall (units/MLDSA*K2Parts, and
    K2Refill with blocks of 24 bytes), as units/test_mldsa_k.py's; the reading of z (units/MLDSA*K2ZDecode), each
-   polynomial at the start of its place; the hashing of the hinted verifier (units/MLDSA*H2Parts: the two
-   fingerprints, the four states, the comparison bit by bit), its SampleInBall read in the hint
-   (units/MLDSA*H2Ball, H2Refill) and the whole of it with blocks of 24 bytes (units/MLDSA*H2Forced): the tests
-   of units/test_mldsa_h.py, run on these units.
-5. Inputs changed at random, each run on the four programs of its set and answered as the models say:
+   polynomial at the start of its place.
+5. Inputs changed at random, each run on the two programs of its set and answered as the models say:
    - a case of units/mldsa_fuzz.py (a valid key, signature and message, then bits of the key or of the signature,
      the hints, bytes of z, the message or the length changed), its key expanded: the answer must also be that
      of dilithium-py and ref/mldsa.py;
@@ -35,8 +28,7 @@ on all of them.
      words that are not read at random (the signature holds); a key of random bytes; random polynomials before
      the t1 and the tr of the key; the key of the other layout as it is (ref/mldsa_kpk.py's: not a key of this
      one);
-   - for the hinted programs, a valid input whose hint is changed (units/test_mldsa_h.py's `hint_changed`);
-   - for the programs whose key is in code, the contracts changed (units/test_mldsa_c.py's `contracts_changed`:
+   - for the program whose key is in code, the contracts changed (units/test_mldsa_c.py's `contracts_changed`:
      a code cut or made longer, none, another first byte, another order, a contract of another key, of random
      bytes, a bit of the key) or an address changed;
    - a key whose t0 is zero (ref/mldsa_p_vectors.py's `key_without_t0`), whose signatures have no hint and end
@@ -64,7 +56,6 @@ import kernels
 import mldsa
 import mldsa_ckey
 import mldsa_fuzz
-import mldsa_hint
 import mldsa_k2pk
 import mldsa_kpk
 import mldsa_p_vectors
@@ -72,12 +63,11 @@ import mldsa_rekey
 import mldsa_vectors as v
 import pq
 import test_mldsa_c as tc
-import test_mldsa_h as th
 import test_mldsa_k as tk
 from mldsa import Q
 
 NAMES = ("MLDSA44", "MLDSA65", "MLDSA87")
-KINDS = ("K2", "H2", "KC2", "HC2")
+KINDS = ("K2", "KC2")
 TOP = (1 << 32) - 1
 # The kernel of the rows of each set: MLDSA44Matrix3 and MLDSA87Matrix3 are the Matrix2 of their sets for whoever
 # calls them, with a last stage that takes less (units/test_mldsa_k2.py)
@@ -88,21 +78,17 @@ MATRIX = {"MLDSA44": "MLDSA44Matrix3", "MLDSA65": "MLDSA65Matrix2", "MLDSA87": "
 SAVED = {"MLDSA44": 5 * 6047 + 4 * 4056 + 1895, "MLDSA65": 6 * 6047 + 6 * 770 + 2467, "MLDSA87": 8 * 6047 + 8 * 1153 + 3822}
 
 
-def inputs(name, xpk, sig, msg, hint=None, held=None, prefix=b"\x00\x00"):
-    """For each of the four programs of a set, (input, contracts): the key xpk, or the codes `held` in the place
-    of its contracts; the hint computed for the key, or `hint` (none, after what is shorter than a signature)."""
-    if hint is None:
-        hint = mldsa_hint.hint(name + "H2", xpk, sig, msg, prefix) if len(sig) >= mldsa.sizes(name)[1] else b""
+def inputs(name, xpk, sig, msg, held=None):
+    """For each of the two programs of a set, (input, contracts): the key xpk, or the codes `held` in the place
+    of its contracts."""
     addresses, state = tc.in_code(name, held if held is not None else mldsa_ckey.codes(name, xpk))
-    return {"K2": (xpk + sig + msg, {}), "H2": (xpk + sig + hint + msg, {}), "KC2": (addresses + sig + msg, state), "HC2": (addresses + sig + hint + msg, state)}
+    return {"K2": (xpk + sig + msg, {}), "KC2": (addresses + sig + msg, state)}
 
 
 def model(name, kind, data, state, prefix=b"\x00\x00", block=136):
     """What the references say that the program answers."""
     if kind.endswith("C2"):
         return mldsa_ckey.verify_c(name + kind, data, state, prefix, block)
-    if kind == "H2":
-        return mldsa_hint.verify_h(name + kind, data, prefix, block)
     size, sigb = mldsa_k2pk.size(name), mldsa.sizes(name)[1]
     return mldsa_k2pk.verify_k2(name, data[:size], data[size:size + sigb], data[size + sigb:], prefix)
 
@@ -119,8 +105,8 @@ def named():
             for constant, kernel in kernels.KERNELS[name + kind].items():
                 assert kernel in ("MLDSAForward2", MATRIX[name])
                 assert kernels.named(name + kind, constant) == "0x" + kernels.address(kernel).hex(), name + kind + " names another " + constant
-            for unit in {"K2": ("Internal",), "H2": ("Internal", "Forced")}.get(kind, ()):     # the units that call the kernels
-                source = open(os.path.join(ROOT, "units", "%s%s%s.eas" % (name, kind, unit))).read()
+            if kind == "K2":            # the unit that calls the kernels
+                source = open(os.path.join(ROOT, "units", "%sK2Internal.eas" % name)).read()
                 assert all("#define %s = 0x%s" % (constant, kernels.address(kernel).hex()) in source for constant, kernel in kernels.KERNELS[name + kind].items())
 
 
@@ -160,15 +146,13 @@ def standard(name):
             assert model(name, kind, data, state) == vec["valid"], "%s%s, %s: the model" % (name, kind, vec["name"])
             answer(name, kind, data, state, vec["valid"], vec["name"])
         count += 1
-    codes = {kind: pq.code_of("units/%s%sInternal" % (name, kind)) for kind in ("K2", "H2")}
+    code = pq.code_of("units/%sK2Internal" % name)
     for vec in json.load(open(os.path.join(ROOT, "vectors", name + "Internal.json"))):
         pk, sig, msg = (bytes.fromhex(vec[x]) for x in ("pk", "sig", "msg"))
         if len(pk) == pkb:
             xpk = expanded.setdefault(pk, mldsa_k2pk.expand(name, pk))
-            made = inputs(name, xpk, sig, msg, prefix=b"")
-            for kind in ("K2", "H2"):
-                assert model(name, kind, made[kind][0], {}, prefix=b"") == vec["valid"], "%s%s internal, %s: the model" % (name, kind, vec["name"])
-                answer(name, kind, made[kind][0], {}, vec["valid"], "internal, " + vec["name"], codes[kind])
+            assert model(name, "K2", xpk + sig + msg, {}, prefix=b"") == vec["valid"], "%sK2 internal, %s: the model" % (name, vec["name"])
+            answer(name, "K2", xpk + sig + msg, {}, vec["valid"], "internal, " + vec["name"], code)
             inner += 1
     return name, count, inner
 
@@ -283,8 +267,8 @@ def fuzz(args):
     keys = [v.SCHEMES[name]._keygen_internal(rng.randbytes(32)) for _ in range(2)]
     k, l, tau, g1bits, g2, omega, ctb = mldsa.PARAMS[name]
     pkb, sigb = mldsa.sizes(name)
-    xb, hb, n_codes = mldsa_k2pk.size(name), mldsa_hint.size(name), len(mldsa_ckey.sizes(name))
-    expanded, tally, hints = {}, {}, []
+    xb, n_codes = mldsa_k2pk.size(name), len(mldsa_ckey.sizes(name))
+    expanded, tally = {}, {}
     # a key whose t0 is zero, its matrix chosen for that (it is not ExpandA of its rho): as an expanded key of
     # the other family, with NTT(t1 2^13) and H(pk), made this family's
     bare, pk0, sk0, A0 = mldsa_p_vectors.key_without_t0(name, repr(seed).encode())
@@ -308,7 +292,7 @@ def fuzz(args):
         return said
 
     for case in range(count):
-        kind = rng.randrange(12)
+        kind = rng.randrange(10)
         if kind < 3:
             what, pk, sig, msg = mldsa_fuzz.case(name, rng, keys)
             if len(pk) != pkb:          # no key to expand: inputs that are cut short
@@ -317,7 +301,7 @@ def fuzz(args):
                 cut = {}
                 for program, (data, state) in whole.items():
                     start = 20 * n_codes if program.endswith("C2") else xb
-                    least = start + sigb + (hb if program.startswith("H") else 0)
+                    least = start + sigb
                     cut[program] = (data[:rng.choice([0, 1, 19, start - 1, start, start + sigb - 1, least - 1, rng.randrange(least)])], state)
                 run("the length", cut, False)
                 continue
@@ -331,15 +315,8 @@ def fuzz(args):
             what, other = changed(name, rng, xpk, ported[pk])
             same = what in ("a multiple of Q added to every field", "every field at the largest number of its residue", "a multiple of Q added to fields", "words that are not read")
             said = run(what, inputs(name, other, sig, msg), True if same else None)
-            assert len(set(said.values())) == 1, "the models of the four programs differ on a key (%s)" % what
+            assert len(set(said.values())) == 1, "the models of the two programs differ on a key (%s)" % what
         elif kind < 9:
-            hint = mldsa_hint.hint(name + "H2", xpk, sig, msg)
-            what, other = th.hint_changed(name, rng, xpk, sig, hint, msg, hints, program=name + "H2")
-            hints.append(hint)
-            made = inputs(name, xpk, sig, msg, hint=other)
-            assert other == hint or not model(name, "H2", *made["H2"]), "a hint that is not the signature's is accepted by the model"
-            run(what, made, only=("H2", "HC2"))
-        elif kind < 11:
             codes = mldsa_ckey.codes(name, xpk)
             others = mldsa_ckey.codes(name, key_of(keys[1][0] if pk == keys[0][0] else keys[0][0]))
             what, held, sure = tc.contracts_changed(name, rng, codes, others)
@@ -348,7 +325,7 @@ def fuzz(args):
                 at = rng.randrange(20 * n_codes)
                 made = {program: (data[:at] + bytes([data[at] ^ (1 << rng.randrange(8))]) + data[at + 1:], state) for program, (data, state) in made.items()}
                 what = "a bit of an address"
-            run(what, made, only=("KC2", "HC2"))
+            run(what, made, only=("KC2",))
         else:
             # a key whose signatures have no hint, and end with zero bytes: whole, or cut in those bytes
             msg = rng.randbytes(rng.choice([0, 0, 0, 32]))
@@ -357,8 +334,8 @@ def fuzz(args):
             less = 0 if msg else rng.choice([0, 1, 1, 1, 2, rng.randrange(1, omega + k)])
             made = inputs(name, key0, sig, msg)
             if less:
-                made = {program: (data[:len(data) - less], state) for program, (data, state) in made.items() if program in ("K2", "KC2")}
-            run("a key whose t0 is zero, a signature without hints" + (", the input cut in its zero bytes" if less else ""), made, not less, only=tuple(made))
+                made = {program: (data[:len(data) - less], state) for program, (data, state) in made.items()}
+            run("a key whose t0 is zero, a signature without hints" + (", the input cut in its zero bytes" if less else ""), made, not less)
     return name, tally
 
 
@@ -372,8 +349,7 @@ def lacking(name):
     # the same input for the verifiers on the ported kernels: their key for the same public key
     other = mldsa_kpk.expand(name, bytes.fromhex(vec["pk"]))
     addresses, state = tc.in_code(name, mldsa_ckey.codes(name, other))
-    ported = {"K2": (other + made["K2"][0][len(xpk):], {}), "H2": (other + made["H2"][0][len(xpk):], {}),
-              "KC2": (addresses + made["KC2"][0][len(addresses):], state), "HC2": (addresses + made["HC2"][0][len(addresses):], state)}
+    ported = {"K2": (other + made["K2"][0][len(xpk):], {}), "KC2": (addresses + made["KC2"][0][len(addresses):], state)}
     out = []
     for kind in KINDS:
         data, state = made[kind]
@@ -405,13 +381,13 @@ if __name__ == "__main__":
     cases = int(sys.argv[1]) if len(sys.argv) > 1 else 300
     seed = int(sys.argv[2]) if len(sys.argv) > 2 else 1
     named()
-    print("the twelve verifiers name MLDSAForward2 and %s by their addresses" % ", ".join(MATRIX.values()))
+    print("the six verifiers name MLDSAForward2 and %s by their addresses" % ", ".join(MATRIX.values()))
     workers = 10
     with concurrent.futures.ProcessPoolExecutor(max_workers=24) as pool:
         for name, count in pool.map(rekeyed, [(name, seed, max(cases // 10, 20)) for name in NAMES]):
             print("%s: the key of the other family made this one's: %d polynomials as six(intt(..)), a key as from_k, its chunks, the words that are not read kept" % (name, count))
         for name, count, inner in pool.map(standard, NAMES):
-            print("%s: %d vectors of the standard key on K2, H2, KC2 and HC2, and %d of the internal interface on K2 and H2, all answered as they say" % (name, count, inner))
+            print("%s: %d vectors of the standard key on K2 and KC2, and %d of the internal interface on K2, all answered as they say" % (name, count, inner))
         total = {}
         for name, tally in pool.map(parts, [(name, (seed, w), max(cases, 100)) for name in NAMES for w in range(4)]):
             for key, n in tally.items():
@@ -424,23 +400,6 @@ if __name__ == "__main__":
             done[name] = tuple(a + b for a, b in zip(done.get(name, (0, 0)), (count, refused)))
         for name in NAMES:
             print("%sK2: z alone on %d signatures' worth of polynomials, read as BitUnpack reads them, every lane below 2 Q, %d with a field out of range and found so" % ((name,) + done[name]))
-        done = {}
-        for name, count, long in pool.map(th.hashing, [(name, (seed, w), max(cases // 4, 30), "H2") for name in NAMES for w in range(4)]):
-            done[name] = tuple(a + b for a, b in zip(done.get(name, (0, 0)), (count, long)))
-        for name in NAMES:
-            print("%sH2: the fingerprints and the four states alone, %d cases (%d with a message of more than one block), all as ref/mldsa_hint.py" % ((name,) + done[name]))
-        for name, part, count in pool.map(th.compared, [(name, seed, part, "H2") for name in NAMES for part in ("expected", "state")]):
-            print("%sH2: the comparison alone, %d bits of %s flipped one at a time, each found or not as it must be" % (
-                name, count, "mu*, O*, g1 and g2" if part == "expected" else "the state"))
-        total = {}
-        for name, tally in pool.map(th.balls, [(name, (seed, w), max(cases, 100), "H2") for name in NAMES for w in range(4)]):
-            for key, n in tally.items():
-                total[(name,) + key] = total.get((name,) + key, 0) + n
-        for name in NAMES:
-            print("%sH2: SampleInBall alone, %d cases, all as ref/mldsa_hint.py (%d that go on with computed blocks)" % (
-                name, sum(n for key, n in total.items() if key[0] == name), sum(n for key, n in total.items() if key[0] == name and key[3] > 1)))
-        for name, accepted, refused in pool.map(th.forced, [(name, seed, max(cases // 15, 6), "H2") for name in NAMES]):
-            print("%sH2 with blocks of 24 bytes: %d signatures of the scheme changed that way accepted, %d changed inputs refused" % (name, accepted, refused))
         for done in pool.map(lacking, NAMES):
             for program, full, limits in done:
                 print("%s: no answer without a kernel%s, and none but 1 at %d gas limits below the %d it takes, which is %d less than %s" % (

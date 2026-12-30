@@ -9,8 +9,7 @@
 ;;;     MLDSA44K2.eas, MLDSA65K2.eas, MLDSA87K2.eas    the kernels of this repository, their key in the input
 ;;;     MLDSA44KC2.eas, MLDSA65KC2.eas, MLDSA87KC2.eas the same, the key in the code of contracts
 ;;;
-;;; and, with lib/MLDSAHCore.eas, the hinted ones (H, HC, H2, HC2). Each defines the parameters of its set, the
-;;; addresses of its two kernels and the lists of its polynomials (%ZPolys, %Forwards, %Rows), places
+;;; Each defines the parameters of its set, the addresses of its two kernels and the lists of its polynomials (%ZPolys, %Forwards, %Rows), places
 ;;; %MLDSAKVerify (the program, which ends by a return), %MLDSAKRoutines, the routine of the permutation and its
 ;;; table, and includes three other files, which say what this one does not: before this file, what the
 ;;; permutation is; after it, where the key is, and what the kernels are.
@@ -19,8 +18,7 @@
 ;;; the state is, 25 words, a lane in the low 8 bytes of each), the routine Keccak1F with %Keccak1Init,
 ;;; %Keccak1Routine and %Keccak1Table, and %BallValues and %BallValuesClear, what SampleInBall keeps in the
 ;;; memory around the state. lib/MLDSAHashKeccak1y.eas: src/keccak/geas/lib/Keccak1y.eas's routine, which those
-;;; programs have. lib/MLDSAHashKeccak1x.eas: src/keccak/geas/lib/Keccak1x.eas's, which they had. The hinted ones
-;;; have src/keccak/geas/lib/Keccak4x.eas, and lib/MLDSAHCore.eas says where its memory is.
+;;; programs have. lib/MLDSAHashKeccak1x.eas: src/keccak/geas/lib/Keccak1x.eas's, which they had.
 ;;;
 ;;; Where the key is. One of three files says it, by the same names: SIG_AT (where the signature is in the
 ;;; input), %KeyCheck(n) (what refuses an input of less than n bytes, and a key that is not one), %KeyRow(r) (the
@@ -93,8 +91,7 @@
 ;;; whatever f is and before its range is tested: from Q - GAMMA1 + 1 to Q + GAMMA1, which is 8,249,346 to
 ;;; 8,511,489 for ML-DSA-44 and 7,856,130 to 8,904,705 for the two other sets. For c it writes 0, 1 or Q - 1:
 ;;; %Ball copies lanes of c and writes one of the two values at BALL, whatever SHAKE256 gives for the positions
-;;; and the signs, and so does %BallH of lib/MLDSAHCore.eas, whatever a hint gives. Then MLDSAForward.eas
-;;; returns the transform, each coefficient below Q, and the kernel of its rows is exact when the cells of the
+;;; and the signs. Then MLDSAForward.eas returns the transform, each coefficient below Q, and the kernel of its rows is exact when the cells of the
 ;;; key are below 2^23. And MLDSAForward2.eas returns lanes between Q and 15 Q (its source: intervals on its
 ;;; code), so below 2^27, which is all that the kernel of its rows asks of them; of the key that kernel asks
 ;;; nothing: a field is at most 2^32 - 1 whatever it is, a lane of the sum of the L + 1 products of an element is
@@ -163,8 +160,7 @@
 #define C_PAD8 = 0x1f * (CT / 64)
 
 ;;; Memory. The state of the permutation is at KECCAK_A, and what its routine works in is around it, all below
-;;; HM: the file of the program's hashing says where (lib/MLDSAHashKeccak1y.eas, lib/MLDSAHashKeccak1x.eas, and
-;;; lib/MLDSAHCore.eas for the hinted verifiers).
+;;; HM: the file of the program's hashing says where (lib/MLDSAHashKeccak1y.eas, lib/MLDSAHashKeccak1x.eas).
 
 #define HM = 0x640
 #define HINT_STEP = 17                 ; the bytes of a step of the ladder of the hints

@@ -1,8 +1,8 @@
-"""The hash-based verifiers in Yul where the vectors do not go, as units/test_slhdsa_env.py does for the geas ones
-(the audit of 2026-12-23): no precompile at its address, and a gas limit that the caller chooses.
+"""The hash-based verifiers in Yul where the vectors do not go, as units/test_slhdsa_env.py does for the geas
+ones: no precompile at its address, and a gas limit that the caller chooses.
 
   1. With an account that has no code in the place of the precompile, every call succeeds and computes nothing: the
-     answer must never be 1. The forgeries of the audit (units/data/*_forged_without_precompile.hex) are signatures
+     answer must never be 1. The forgeries (units/data/*_forged_without_precompile.hex) are signatures
      that a program which does not look at what the calls returned accepts there. Each program is compiled with 0x42
      for the address of its precompile, and run with no code at 0x42, then with code that reverts.
   2. When a call that hashes the message fails for want of gas, a valid signature must get no answer, and not 0. A
@@ -32,7 +32,7 @@ def without_precompile(name):
     if name in FORGED:
         data = bytes.fromhex(open(os.path.join(ROOT, "units", "data", FORGED[name] + "_forged_without_precompile.hex")).read())
         assert pq.run(yul.code_of(name), data)[0] == pq.REFUSED, "the forgery is accepted with the precompile"
-        cases.append(("the forgery of the audit", data))
+        cases.append(("the forgery", data))
     jobs = [(what, data, there) for what, data in cases for there in ("", "5f5ffd")]
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         for (what, _, there), out in zip(jobs, pool.map(lambda j: pq.run_at(HERE, j[1], {HERE: code, AT42: j[2]}, gas=10**8)[0], jobs)):

@@ -46,7 +46,7 @@
 ;;; with 2 gas it cannot be paid, so that the execution runs out of gas. So a run in which a hash failed for want of
 ;;; gas gives no answer. (At the depth 1024, where every call fails, the answer is the refusal: a valid signature is
 ;;; refused there. Reaching that depth with the gas of a verification left takes about 8 x 10^13 gas at the first
-;;; call, which no chain has: audit of 2026-12-24.) The answer also takes that this last call returned 32 bytes: were
+;;; call, which no chain has.) The answer also takes that this last call returned 32 bytes: were
 ;;; there no precompile at address 2 (an account with no code), every call would succeed and compute nothing, and the
 ;;; signature is then refused. (The test is the bit 5 of the size returned: 32 to 63 bytes pass it.)
 ;;;

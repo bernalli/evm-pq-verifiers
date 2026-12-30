@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""The gas of the ML-DSA verifiers with kernels, by where the key is and with or without a hint, on signatures of
-random 32-byte messages: MLDSA*K and MLDSA*H (the expanded key in the input), MLDSA*KC and MLDSA*HC (the key in
-the code of contracts).
+"""The gas of the ML-DSA verifiers with kernels, by where the key is, on signatures of random 32-byte messages:
+MLDSA*K (the expanded key in the input) and MLDSA*KC (the key in the code of contracts).
 
     .venv/bin/python units/mldsa_c_gas.py [signatures for each set, default 100] [seed, default 1]
 
-Two figures for each, the mean over the signatures (those of units/mldsa_k_gas.py and units/mldsa_h_gas.py):
+Two figures for each, the mean over the signatures (those of units/mldsa_k_gas.py):
 
 - the execution of the verifier alone, as `evm run` counts it, every account that it reaches being cold: the two
   kernels (2,600 gas each in the place of 100) and, for a key in code, the contracts of the key (2,600 each);
@@ -17,7 +16,7 @@ Two figures for each, the mean over the signatures (those of units/mldsa_k_gas.p
   nz and z being the bytes of the input that are not zero and that are. With the key in the input, the floor is
   what is paid, whatever the verifier executes; with the key in code, the execution is. (The transaction is the
   call of the verifier itself: an account that calls it adds its own execution and its own calldata. Putting
-  the key in code is paid once, about 1,543 gas a byte on those networks: C7.)"""
+  the key in code is paid once, about 1,543 gas a byte on those networks.)"""
 
 import concurrent.futures
 import hashlib
@@ -29,12 +28,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "tools"), os.path.join(ROOT, "ref")]
 import kernels
 import mldsa_ckey
-import mldsa_hint
 import mldsa_kpk
 import mldsa_vectors as v
 import pq
 
-KINDS = ("K", "H", "KC", "HC")
+KINDS = ("K", "KC")
 
 
 def pays(data, execution):
@@ -55,8 +53,7 @@ def measure(args):
     for _ in range(count):
         msg = rng.randbytes(32)
         sig = v.SCHEMES[name]._sign_internal(sk, b"\0\0" + msg, rng.randbytes(32))
-        hint = mldsa_hint.hint(name, xpk, sig, msg)
-        inputs = {"K": xpk + sig + msg, "H": xpk + sig + hint + msg, "KC": addresses + sig + msg, "HC": addresses + sig + hint + msg}
+        inputs = {"K": xpk + sig + msg, "KC": addresses + sig + msg}
         for kind, data in inputs.items():
             answer, gas = pq.run(pq.code_of(name + kind), data, accounts={**accounts, **held} if kind.endswith("C") else accounts)
             assert answer == pq.ONE

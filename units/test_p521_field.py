@@ -207,7 +207,7 @@ def forms(low, high, multiples, moves):
 def test_zero_tests(cases):
     """The three tests of zero: IsZero, the test of H in AddCore and that of R in AddSameX, which are copies of it on
     the stack. The unit tests above give the two inline ones only differences that are exactly 2 p limb by limb or
-    random, and programs with one instruction of those tests changed passed them (audit of 2026-12-24). Here each gets
+    random, and programs with one instruction of those tests changed passed them. Here each gets
     the `forms` above. For the inline ones the point has z = 1, so that H = x2 + 2 p - X and R = y2 + 2 p - Y limb by
     limb, and X, Y are chosen, within what a caller may give, to make H and R the forms wanted; the points are not on
     the curve, and what the routine leaves is compared with the formulas, which are polynomials."""

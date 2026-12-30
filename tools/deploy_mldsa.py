@@ -10,7 +10,7 @@ vectors of that key through the verifiers.
     deploy_mldsa.py NETWORK test        eth_call of every standard vector of that key, and of a few other inputs
     deploy_mldsa.py NETWORK send        one verification of each level as a transaction: its receipt
 
-A third argument names the levels (44,65 if none): deploy_mldsa.py hegota deploy 87
+A third argument names the levels (44,65 if none): deploy_mldsa.py sepolia deploy 87
 
 NETWORK is `sepolia` (RPC in SEPOLIA_RPC_URL), `hegota`, `mainnet` (MAINNET_RPC_URL, or a public node) or `fork`, a
 local anvil at FORK_RPC_URL that has mainnet's state: a rehearsal, whose log goes to .scratch. The key that signs is

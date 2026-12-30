@@ -12,8 +12,17 @@ vectors of that key through the verifiers.
 
 A third argument names the levels (44,65 if none): deploy_jc2.py hegota deploy 87
 
-NETWORK is `sepolia` (RPC in SEPOLIA_RPC_URL) or `hegota`. The key that signs is PRIVATE_KEY of the environment;
-it is never written. What is done is appended to research/deployments/NETWORK.json.
+NETWORK is `sepolia` (RPC in SEPOLIA_RPC_URL), `hegota`, `mainnet` (MAINNET_RPC_URL, or a public node) or `fork`, a
+local anvil at FORK_RPC_URL that has mainnet's state: a rehearsal, whose log goes to .scratch. The key that signs is
+the keystore file KEYSTORE, with its password in the file PASSWORD_FILE, or else PRIVATE_KEY of the environment (never
+for mainnet: it is then in the arguments of the commands). It is never written, nor printed: of a command that fails,
+its name and its exit status are, and what it says, but not if it was given PRIVATE_KEY. On mainnet and its fork no
+transaction pays more than MAX_FEE a gas (1gwei if not given), nor PRIORITY_FEE (0.05gwei) to the block's builder.
+What is done is appended to research/deployments/NETWORK.json. `test` needs no registered key: where the key's
+contracts are not there, their codes are given to each eth_call by a state override.
+
+The checks are assertions, here, in the scripts that import this one and in the modules that they use: under
+`python -O`, or with PYTHONOPTIMIZE, there would be none, and nothing runs.
 """
 
 import json
@@ -22,6 +31,9 @@ import subprocess
 import sys
 import tempfile
 import time
+
+if not __debug__:
+    raise SystemExit("the checks of this script are assertions: run it without -O and PYTHONOPTIMIZE")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -32,10 +44,13 @@ import mldsa_junctions
 import mldsa_k2pk
 import mldsa_register
 
+CAPPED = ["--gas-price", os.environ.get("MAX_FEE", "1gwei"), "--priority-gas-price", os.environ.get("PRIORITY_FEE", "0.05gwei")]
 NETWORKS = {
-    "sepolia": {"rpc": os.environ.get("SEPOLIA_RPC_URL"), "fees": ["--gas-price", "3000", "--priority-gas-price", "1500"]},
-    "hegota": {"rpc": "https://rpc.hegota-devnet-0.ethpandaops.io/", "fees": ["--gas-price", "2gwei", "--priority-gas-price", "1gwei"]},
-}
+    "mainnet": {"rpc": os.environ.get("MAINNET_RPC_URL", "https://ethereum-rpc.publicnode.com"), "fees": CAPPED, "chain": 1, "base": 21000},
+    "fork": {"rpc": os.environ.get("FORK_RPC_URL"), "fees": CAPPED, "chain": 31337, "base": 21000},
+    "sepolia": {"rpc": os.environ.get("SEPOLIA_RPC_URL"), "fees": ["--gas-price", "3000", "--priority-gas-price", "1500"], "base": 15000},
+    "hegota": {"rpc": "https://rpc.hegota-devnet-0.ethpandaops.io/", "fees": ["--gas-price", "2gwei", "--priority-gas-price", "1gwei"], "base": 15000},
+}                                       # base: what a transaction pays there before its input and its execution
 DEPLOYER = "0x" + kernels.DEPLOYER.hex()
 LEVELS = ["MLDSA" + n for n in (sys.argv[3].split(",") if len(sys.argv) > 3 else ["44", "65"])]      # deploy_jc2.py NETWORK ACTION [44,65,87]
 PROGRAMS = ["MLDSAForward2"] + [kernels.KERNELS[level + "JC2"]["MATRIX"] for level in LEVELS] + [level + "JC2" for level in LEVELS] + [level + "Register" for level in LEVELS]
@@ -53,9 +68,15 @@ def said(reply):
 
 
 def sh(args, check=True, quiet=False):
+    """What a command prints. If it fails, the script ends with the name of the command, never its other arguments:
+    the key can be one of them, and the command can repeat them in what it says. An RPC's address can hold a token."""
     out = subprocess.run(args, capture_output=True, text=True)
     if check and out.returncode != 0:
-        raise SystemExit("failed: %s\n%s" % (" ".join(a if len(a) < 80 else a[:40] + "..." for a in args[:6]), (out.stdout + out.stderr)[-1500:]))
+        told = "(it was given PRIVATE_KEY: what it said is not shown)" if "--private-key" in args else out.stdout + out.stderr
+        for name in ("MAINNET_RPC_URL", "SEPOLIA_RPC_URL", "FORK_RPC_URL"):
+            if os.environ.get(name):
+                told = told.replace(os.environ[name].rstrip("/"), name)
+        raise SystemExit("failed: %s, exit status %d\n%s" % (" ".join(args[:2]), out.returncode, told[-1500:]))
     return out.stdout.strip() if out.returncode == 0 else None
 
 
@@ -63,9 +84,13 @@ class Net:
     def __init__(self, name):
         self.name, self.rpc, self.fees = name, NETWORKS[name]["rpc"], NETWORKS[name]["fees"]
         assert self.rpc, "no RPC for " + name
-        self.key = os.environ.get("PRIVATE_KEY")
-        self.sender = sh(["cast", "wallet", "address", "--private-key", self.key]) if self.key else None
-        self.path = os.path.join(ROOT, "research", "deployments", name + ".json")
+        chain = NETWORKS[name].get("chain")
+        assert chain is None or int(self.cast("chain-id")) == chain, "the node is not one of " + name
+        store, key = os.environ.get("KEYSTORE"), os.environ.get("PRIVATE_KEY")
+        assert store or not key or name != "mainnet", "on mainnet the key is given by KEYSTORE and PASSWORD_FILE"
+        self.signer = ["--keystore", store, "--password-file", os.environ["PASSWORD_FILE"]] if store else ["--private-key", key] if key else None
+        self.sender = sh(["cast", "wallet", "address", *self.signer]) if self.signer else None
+        self.path = os.path.join(ROOT, ".scratch" if name == "fork" else os.path.join("research", "deployments"), name + ".json")
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         self.log = json.load(open(self.path)) if os.path.exists(self.path) else {"network": name, "chain": int(self.cast("chain-id")), "done": []}
 
@@ -86,19 +111,20 @@ class Net:
         json.dump(self.log, open(self.path, "w"), indent=1)
         print("   ", json.dumps(entry)[:300])
 
-    def call(self, to, data):
+    def call(self, to, data, override=None):
         with tempfile.NamedTemporaryFile("w", suffix=".json") as body:            # too long for a command line
-            json.dump({"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [{"to": to, "data": data}, "latest"]}, body)
+            json.dump({"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [{"to": to, "data": data}, "latest"] + ([override] if override else [])}, body)
             body.flush()
             return said(json.loads(sh(["curl", "-s", "-X", "POST", "-H", "Content-Type: application/json", "--data-binary", "@" + body.name, self.rpc])))
 
-    def send(self, to, data, what, margin=1.03, more=60000):
+    def send(self, to, data, what, margin=1.03, more=60000, **noted):
+        """Sends a transaction and records its receipt, with what is `noted` of it."""
         estimate = int(self.cast("estimate", "--from", self.sender, to, data))
         limit = int(estimate * margin) + more
-        out = sh(["cast", "send", to, data, "--rpc-url", self.rpc, "--private-key", self.key, "--gas-limit", str(limit), *self.fees, "--json", "--timeout", "600"])
+        out = sh(["cast", "send", to, data, "--rpc-url", self.rpc, *self.signer, "--gas-limit", str(limit), *self.fees, "--json", "--timeout", "600"])
         receipt = json.loads(out)
         entry = {"what": what, "to": to, "tx": receipt["transactionHash"], "status": receipt["status"], "gasUsed": int(receipt["gasUsed"], 16),
-                 "estimate": estimate, "limit": limit, "block": int(receipt["blockNumber"], 16), "calldataBytes": (len(data) - 2) // 2}
+                 "estimate": estimate, "limit": limit, "block": int(receipt["blockNumber"], 16), "calldataBytes": (len(data) - 2) // 2, **noted}
         self.record(entry)
         assert receipt["status"] in ("0x1", "1"), what + ": the transaction failed"
         return entry
@@ -202,15 +228,20 @@ def inputs(level):
 def test(net):
     for level in LEVELS:
         verifier = address(level + "JC2")
+        assert net.code(verifier) == "0x" + runtime(level + "JC2").hex(), level + "JC2 is not there"
         cases, _ = inputs(level)
         right, wrong = 0, []
+        pk, _ = test_key(level)
+        key = {"0x" + a.hex(): "0x" + c.hex() for a, c in zip(key_addresses(level, pk), mldsa_ckey.codes(level, mldsa_k2pk.expand(level, pk)))}
+        given = {a: {"code": c} for a, c in key.items() if net.code(a) != c}
         for name, data, valid in cases:
-            got = net.call(verifier, "0x" + data.hex())
+            got = net.call(verifier, "0x" + data.hex(), given)
             if got == (ONE if valid else REFUSED):
                 right += 1
             else:
                 wrong.append((name, got))
-        net.record({"what": "eth_call of %s at %s" % (level + "JC2", verifier), "inputs": len(cases), "valid": sum(1 for c in cases if c[2]), "right": right, "wrong": wrong})
+        net.record({"what": "eth_call of %s at %s" % (level + "JC2", verifier), "inputs": len(cases), "valid": sum(1 for c in cases if c[2]), "right": right, "wrong": wrong,
+                    **({"key": "%d of its contracts given by a state override" % len(given)} if given else {})})
         assert not wrong, wrong
 
 
@@ -220,8 +251,8 @@ def send(net):
         _, (name, data) = inputs(level)
         assert net.call(verifier, "0x" + data.hex()) == ONE
         z = data.count(0)
-        entry = net.send(verifier, "0x" + data.hex(), "verification by %s of the vector '%s'" % (level + "JC2", name), margin=1.05, more=30000)
-        entry["rule"] = "15000 + 16 x %d + 4 x %d + execution" % (len(data) - z, z)
+        net.send(verifier, "0x" + data.hex(), "verification by %s of the vector '%s'" % (level + "JC2", name), margin=1.05, more=30000,
+                 rule="%d + 16 x %d + 4 x %d + execution" % (NETWORKS[net.name]["base"], len(data) - z, z))
 
 
 if __name__ == "__main__":

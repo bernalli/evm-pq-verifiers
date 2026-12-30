@@ -15,8 +15,7 @@ The deployments on record (research/deployments/README.md) are of the first SLHD
 program that was removed on 2026-12-30 (its last commit is cd3aeea): this script now deploys the program that has
 the name since, at another address.
 
-NETWORK is `sepolia` (RPC in SEPOLIA_RPC_URL) or `hegota`. The key that signs is PRIVATE_KEY of the environment;
-it is never written. What is done is appended to research/deployments/NETWORK.json.
+NETWORK, the key that signs, the fees and the log are as deploy_jc2.py says: `sepolia`, `hegota`, `mainnet` or `fork`.
 """
 
 import hashlib
@@ -58,7 +57,7 @@ def deploy(net):
         print(NAME, "is there")
         return
     data = "0x" + (kernels.SALT + kernels.creation(runtime())).hex()
-    net.send(DEPLOYER, data, "create %s at %s (fixes of 2026-12-23, commit 4f7460c)" % (NAME, address()))
+    net.send(DEPLOYER, data, "create %s at %s" % (NAME, address()))
     assert net.code(address(), want) == want, "the code is not there"
     print(NAME, "created at", address(), "code checked")
 
@@ -67,7 +66,7 @@ def long_signature():
     """The valid signature of a 65,536-byte message of units/test_slhdsa_env.py, for NAME."""
     sys.path.insert(0, os.path.join(ROOT, "units"))
     import test_slhdsa_env
-    return test_slhdsa_env.long_inputs()[NAME]
+    return next(data for name, data in test_slhdsa_env.long_inputs() if name == NAME)
 
 
 CALLER = "0x" + "00" * 18 + "ca11"

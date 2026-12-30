@@ -11,8 +11,10 @@
 MLDSA65Register. No incorrect verification result was observed. Both verifiers and Register reject ETH
 since c59a427. The final pass at 5cce1eb confirmed that failed creation of a key chunk reverts. Malformed
 registration input can still succeed with an empty result. The report includes gas measurements,
-runtime hashes and deterministic addresses. [Deployment helper findings](AUDIT-2026-12-30.md#deployment-helper-findings-at-5cce1eb)
-include a command error that can print the signing key.
+runtime hashes and deterministic addresses. Its three
+[deployment helper findings](AUDIT-2026-12-30.md#deployment-helper-findings-at-5cce1eb), one of them a command error
+that could print the signing key, were fixed after the report, the same day: `research/tools/deploy_jc2.py` never
+prints the key, does not run without its assertions, and saves the gas formula with the receipt.
 
 ## The audit of 2026-12-23
 

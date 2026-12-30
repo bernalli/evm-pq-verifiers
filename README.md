@@ -7,20 +7,55 @@ storage and no ABI.
 
 ## On Ethereum mainnet
 
-Since 2026-12-30, the codes of this repository:
+| Program | What it does | Address |
+|---|---|---|
+| MLDSA65JC2 | verifies ML-DSA-65 (FIPS 204) | [`0x999f5435c4d9f9c09208520fdfe51a60654ac5da`](https://etherscan.io/address/0x999f5435c4d9f9c09208520fdfe51a60654ac5da) |
+| MLDSA65Register | registers an ML-DSA-65 public key, once | [`0xaa22a11b469ff751f126988b4376a7c43901c5c4`](https://etherscan.io/address/0xaa22a11b469ff751f126988b4376a7c43901c5c4) |
+| SLHDSA128s | verifies SLH-DSA-SHA2-128s (FIPS 205) | [`0x404425e154b6e2ad9502a1bb03df2e27d12313de`](https://etherscan.io/address/0x404425e154b6e2ad9502a1bb03df2e27d12313de) |
 
-| Program | | Address | Transaction |
-|---|---|---|---|
-| SLHDSA128s | verifier, SLH-DSA-SHA2-128s | [`0x404425e154b6e2ad9502a1bb03df2e27d12313de`](https://etherscan.io/address/0x404425e154b6e2ad9502a1bb03df2e27d12313de) | [creation](https://etherscan.io/tx/0x754ff3391395580c31d2c5c8661caf602be4e3026d518e7c81a32d3a04455ddf) |
-| MLDSA65JC2 | verifier, ML-DSA-65 | [`0x999f5435c4d9f9c09208520fdfe51a60654ac5da`](https://etherscan.io/address/0x999f5435c4d9f9c09208520fdfe51a60654ac5da) | [creation](https://etherscan.io/tx/0xd792beb9612c11e01ecc1e15af0a21559636a382b58bbf282b97baa835e9fc82) |
-| MLDSA65Register | registers an ML-DSA-65 public key | [`0xaa22a11b469ff751f126988b4376a7c43901c5c4`](https://etherscan.io/address/0xaa22a11b469ff751f126988b4376a7c43901c5c4) | [creation](https://etherscan.io/tx/0x2f7741fb6e447ab4dc9f12e89afab7d4e628f4483c98c9a602e91484eccb0722) |
-| MLDSAForward2 | kernel that MLDSA65JC2 and MLDSA65Register call | [`0x378b1a8cb95120513d57b6ebe8a6bea4651b6ef3`](https://etherscan.io/address/0x378b1a8cb95120513d57b6ebe8a6bea4651b6ef3) | [creation](https://etherscan.io/tx/0x7ff47107aadcf183d7c112a385475136e0790ae34c74a77b20166174fe088cac) |
-| MLDSA65Matrix2 | kernel that MLDSA65JC2 calls | [`0x01261f7ec80d117c4b0cd666eb2c2234d0746eb6`](https://etherscan.io/address/0x01261f7ec80d117c4b0cd666eb2c2234d0746eb6) | [creation](https://etherscan.io/tx/0xef9feabe7d28b71253794d574f6d8cc40f8a956682e4f77219d364d543a4d117) |
+They are the codes of this repository, there since 2026-12-30. The contracts that they need and the transactions are in
+[Deployment](#deployment).
 
-A verification sent to each: [ML-DSA-65](https://etherscan.io/tx/0x9b57c449fd6faa4b4e2e8903097129c7b95651388842b9f092bc6591395915a7), 572,936 gas in all, and
-[SLH-DSA-SHA2-128s](https://etherscan.io/tx/0x2544a63a5432b7f59bd02d9b030334d7698af38c06ac048c3b245c9237d00367), 665,583 gas.
-[The record](research/deployments/README.md#ethereum-mainnet-2026-12-30) has the rest, and what is on the test networks:
-other codes, some of which **answer a bad signature by a call that succeeds**.
+## In a wallet
+
+A wallet calls **one contract a transaction**: the verifier of its scheme.
+
+### ML-DSA-65
+
+**Once, when the wallet is set up**, it calls `MLDSA65Register` twice, with its public key and the number of the part:
+
+    address0 = MLDSA65Register(pk (1952) || 0x00)
+    address1 = MLDSA65Register(pk (1952) || 0x01)
+
+Each call must succeed and return exactly 20 bytes: the address of a contract that holds that part of the expanded key.
+The wallet keeps the two addresses, in order. The two take about 10.65M gas as transactions, and are never needed again
+for that key.
+
+**For each transaction**, it makes one `STATICCALL` to `MLDSA65JC2`, with the lengths in bytes:
+
+    address0 (20) || address1 (20) || signature (3309) || junctions (600) || message
+
+The software that signs computes the junctions, off chain, to save gas. They are not secret, and wrong ones can only make
+a valid signature refused ([how to compute them](src/mldsa/README.md#how-to-use-it)). The verifier calls its two kernels
+by itself, six times each: the wallet does not deal with them. The verification executes about 489k gas, theirs
+included, and a transaction that does nothing else takes 573k.
+
+### SLH-DSA-SHA2-128s
+
+No registration and no other contract. For each transaction, one `STATICCALL` to `SLHDSA128s`:
+
+    public key (32) || signature (7856) || message
+
+A transaction that does nothing else takes about 0.67M gas.
+
+### What the wallet must check
+
+- **The answer**: the call succeeds and returns exactly 32 bytes, the word 1. Anything else is a refusal.
+- **The lengths**: of the signature, and of the junctions. What follows them is read as the message.
+- **The key**: the one that it kept when it was set up (the two addresses, or the 32 bytes), never one that comes with
+  the transaction, or anyone could give their own.
+- **The message**: a hash that it computes itself, of the action, a nonce, the chain id and its own address. If not, a
+  signature can be used again.
 
 ## Gas
 
@@ -109,7 +144,33 @@ both use. ML-DSA has a folder for each parameter set, `src/mldsa/44/`, `65/` and
     python3 tools/pq.py test MLDSA44     # needs go-ethereum's evm (EVM=path/to/evm); every program if none is named
     forge test -vv                       # deploys each code and runs the same vectors in Foundry
 
-## Tests, audits, deployments
+## Deployment
+
+The contracts of [the top of this page](#on-ethereum-mainnet) were created on Ethereum mainnet on 2026-12-30, once for
+everyone. MLDSA65JC2 calls two more, its kernels, since the whole does not fit in the 24,576 bytes of a contract;
+MLDSA65Register calls the first. Nobody else has to call them.
+
+| Kernel | What it computes | Address |
+|---|---|---|
+| MLDSAForward2 | the transform (NTT) of a polynomial | [`0x378b1a8cb95120513d57b6ebe8a6bea4651b6ef3`](https://etherscan.io/address/0x378b1a8cb95120513d57b6ebe8a6bea4651b6ef3) |
+| MLDSA65Matrix2 | a row of the matrix product | [`0x01261f7ec80d117c4b0cd666eb2c2234d0746eb6`](https://etherscan.io/address/0x01261f7ec80d117c4b0cd666eb2c2234d0746eb6) |
+
+| Transaction | Gas |
+|---|---|
+| [creation of MLDSAForward2](https://etherscan.io/tx/0x7ff47107aadcf183d7c112a385475136e0790ae34c74a77b20166174fe088cac) | 1,574,649 |
+| [creation of MLDSA65Matrix2](https://etherscan.io/tx/0xef9feabe7d28b71253794d574f6d8cc40f8a956682e4f77219d364d543a4d117) | 4,438,839 |
+| [creation of MLDSA65JC2](https://etherscan.io/tx/0xd792beb9612c11e01ecc1e15af0a21559636a382b58bbf282b97baa835e9fc82) | 5,252,493 |
+| [creation of MLDSA65Register](https://etherscan.io/tx/0x2f7741fb6e447ab4dc9f12e89afab7d4e628f4483c98c9a602e91484eccb0722) | 3,176,091 |
+| [creation of SLHDSA128s](https://etherscan.io/tx/0x754ff3391395580c31d2c5c8661caf602be4e3026d518e7c81a32d3a04455ddf) | 3,623,549 |
+| [registration of a test key, part 0](https://etherscan.io/tx/0xca9fcd298d316af61a0543e26fb5268345a13c600a9c79866df1f9fe89024627) | 5,873,378 |
+| [registration of a test key, part 1](https://etherscan.io/tx/0x72bfc99d200364fb139cc917773cccd46e75f1407f42a111d213ca49e034869b) | 4,781,592 |
+| [a verification by MLDSA65JC2](https://etherscan.io/tx/0x9b57c449fd6faa4b4e2e8903097129c7b95651388842b9f092bc6591395915a7) | 572,936 |
+| [a verification by SLHDSA128s](https://etherscan.io/tx/0x2544a63a5432b7f59bd02d9b030334d7698af38c06ac048c3b245c9237d00367) | 665,583 |
+
+[research/deployments/README.md](research/deployments/README.md) is the whole record, with what is on Sepolia and
+hegota-devnet-0: other codes, some of which **answer a bad signature by a call that succeeds**.
+
+## Tests and audits
 
 - [units/README.md](units/README.md): the tests, beyond the vectors, and what each one covers.
 - [Audit of SLHDSA128s and MLDSA65JC2, 2026-12-30](research/AUDIT-2026-12-30.md) covers the current geas
@@ -117,9 +178,6 @@ both use. ML-DSA has a folder for each parameter set, `src/mldsa/44/`, `65/` and
 - [research/AUDITS.md](research/AUDITS.md): the audits of 2026-12-23 and 2026-12-24. No input was found on which a
   program accepts what it must not, refuses a valid signature or differs from its reference; a few properties are
   proved on the assembled codes. None of this is a proof of the verifiers.
-- [research/deployments/README.md](research/deployments/README.md): what is on Ethereum mainnet (SLHDSA128s, MLDSA65JC2
-  and MLDSA65Register, as they are here) and on Sepolia and hegota-devnet-0 (an earlier SLHDSA128s, SHRINCS, and ML-DSA
-  with the key in code at the three levels), with the transactions.
 - research/CLAIMS.md has the measurements, research/SYNTHESIS.md the options, and research/DEAD-LEVERS.md what was
   tried and does not work.
 

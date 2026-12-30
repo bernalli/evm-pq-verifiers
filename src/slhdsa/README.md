@@ -31,9 +31,10 @@ mean): SLHDSA128s is below it on each of the 21, by 1,790 to 2,212 gas (0.39%), 
 the two laws and the instructions of the two programs by part, fails if it is not.
 src/slhdsa/geas/lib/SLHDSA128sCore.eas says what is ported and what is not (the raw call, the signature read or copied
 in place, the entries of the chains, the sum of the digits, the answer); it and the two programs are MIT, with
-Parallax's notice, not MIT OR Apache-2.0. The answer is 1 only if the first and the last calls of the precompile
-succeeded and the last returned 32 bytes.
-A call that sends ETH is refused like a bad signature, for 15 gas: the program could never give it back.
+Parallax's notice, not MIT OR Apache-2.0. The answer is 1 only if the first and last calls of the precompile
+succeeded and bit 5 of the last return size is set. The standard SHA-256 precompile returns 32 bytes.
+The value check adds 15 gas to a zero-value call. A call carrying ETH reverts with the word 0 after 31 gas
+of execution, before the first hash.
 
 SLHDSA128sI is the same program given M' in the place of the message (PREFIX = 0), without the refusal of ETH: NIST's ACVP cases of this set pass
 on it, 42 of 42 (units/test_slhdsa_acvp.py). units/test_slhdsa2.py runs both on Parallax's test data, each answer

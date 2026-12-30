@@ -37,8 +37,8 @@ with ref/mldsa_k2pk.py, ref/mldsa_ckey.py and ref/mldsa_pkey.py for the keys and
    whole key, return nothing and create nothing; the least limit of gas that registers a chunk is found (it is
    above what the registration uses, CREATE2 being given all but a 64th of what is left), and at limits below
    it, or with an account that has a nonce at the address, nothing is created and no address is returned:
-   MLDSA65Register fails, at every such limit, and MLDSA44Register and MLDSA87Register fail or return nothing;
-   without the kernel there is no answer.
+   MLDSA65Register fails, at every such limit, and MLDSA44Register and MLDSA87Register fail or return nothing.
+   Without the kernel only the last chunk fails, since it alone contains t1.
 8. End to end: the public key of every vector of vectors/MLDSA44.json (65, 87) that has one, registered, and the
    vector's signature and message given to MLDSA*KC2 and MLDSA*JC2 with the addresses that the registration
    returned (the junctions of ref/mldsa_junctions.py), to MLDSA*K2 and MLDSA*J2 with the whole key that
@@ -470,6 +470,12 @@ def registration(args):
             there = want in model
             assert want == mldsa_register.registered(here, runtime) == keyblob.registered(here, runtime) == mldsa_register.addresses(name, here, pk)[c]
             if not there and index == 0:
+                # Only the last chunk transforms t1. Check each call on a fresh state without MLDSAForward2.
+                out, _, left = pq.run_at(at, data, {at: pq.code_of(name + "Register")})
+                if c == n - 1:
+                    assert out is None and "0x" + want.hex() not in left
+                else:
+                    assert out == "0x" + want.hex() and left[out]["code"] == runtime.hex()
                 # the least gas with which the chunk is registered: more than what is used, CREATE2 being given all
                 # but a 64th of what is left; with less, no address, and nothing created
                 full = pq.run_at(at, data, state)[1]
@@ -505,8 +511,6 @@ def registration(args):
             assert out == "0x" and left == state and mldsa_register.register(name, here, data, model) == (b"", model)
         assert mldsa_ckey.key_of(name, [model[a] for a in mldsa_register.addresses(name, here, pk)]) == mldsa_k2pk.expand(name, pk)
     assert shared == n - 1, "the chunks that two keys of the same rho share"
-    # without the kernel there is no answer
-    assert pq.run_at(at, keys[0] + bytes([n - 1]), {at: pq.code_of(name + "Register")})[0] is None
     return name, len(keys), first, second, limits, shared, least
 
 
@@ -676,7 +680,7 @@ if __name__ == "__main__":
         registered = {}
         for name, keys, first, second, limits, shared, least in pool.map(registration, [(name, seed, max(cases // 60, 2)) for name in NAMES]):
             registered[name] = (first, second, least)
-            print("%s: %d public keys registered, each chunk at the address of the rule with the code of tools/keyblob.py; registered again, the same address and the same state; %d chunk(s) shared by two keys of the same rho; nothing returned nor created for the inputs that are refused, at %d gas limits below what a registration takes%s, and at an address that has a nonce; no answer without the kernel" % (
+            print("%s: %d public keys registered, each chunk at the address of the rule with the code of tools/keyblob.py; registered again, the same address and the same state; %d chunk(s) shared by two keys of the same rho; nothing returned nor created for the inputs that are refused, at %d gas limits below what a registration takes%s, and at an address that has a nonce; only the last chunk needs the kernel" % (
                 name, keys, shared, limits, " (the call fails at each)" if NOT_CREATED[name] is None else ""))
         for name, held, not_held, standard, others, tally in pool.map(end_to_end, [(name, seed, max(cases // 5, 20)) for name in NAMES]):
             said = ", ".join("%s: %d%s" % (what, k, " accepted" if valid else "") for (what, valid), k in sorted(tally.items()))

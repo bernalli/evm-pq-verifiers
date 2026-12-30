@@ -5,6 +5,15 @@
 > `SLHDSA128s2I` and `lib/SLHDSA2Core.eas` were the programs now named `SLHDSA128s`, `SLHDSA128sI` and
 > `lib/SLHDSA128sCore.eas` (vectors/SLHDSA128s2I.json is now vectors/SLHDSA128sI.json).
 
+## The audit of 2026-12-30
+
+[SLHDSA128s and MLDSA65JC2](AUDIT-2026-12-30.md) covers the current geas verifiers, both ML-DSA kernels and
+MLDSA65Register. No incorrect verification result was observed. Both verifiers and Register reject ETH
+since c59a427. The final pass at 5cce1eb confirmed that failed creation of a key chunk reverts. Malformed
+registration input can still succeed with an empty result. The report includes gas measurements,
+runtime hashes and deterministic addresses. [Deployment helper findings](AUDIT-2026-12-30.md#deployment-helper-findings-at-5cce1eb)
+include a command error that can print the signing key.
+
 ## The audit of 2026-12-23
 
 Five independent reviews, each read-only on the code, checked every program that claims a standard against its text

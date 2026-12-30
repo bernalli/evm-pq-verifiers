@@ -81,11 +81,13 @@ def second_source():
             if m[:2] == b"\x00\x00" and len(sig) == P.sig:
                 said(pq.run(new, pk + sig + m[2:])[0], expected, "SLHDSA128s, " + what)
                 direct = 1
+            # Parallax's verifyInternal returns an ABI bool. Only the local verifiers revert on false.
             out = pq.run(theirs, parallax.verify_internal(pk, m, sig))[0]
-            return expected, direct, out == (pq.ONE if expected else pq.REFUSED)
+            assert out == (pq.ONE if expected else pq.ZERO), "%s: Parallax verifyInternal returned %s, expected %d" % (what, out, expected)
+            return expected, direct
         results = list(POOL.map(one, cases))
-        print("%s: %d cases, %d valid, every answer of SLHDSA128sI the file's and the reference's; %d also on SLHDSA128s; Parallax's runtime differs on %d" % (
-            name, len(results), sum(r[0] for r in results), sum(r[1] for r in results), sum(not r[2] for r in results)))
+        print("%s: %d cases, %d valid, SLHDSA128sI and Parallax agree with the reference, %d also on SLHDSA128s" % (
+            name, len(results), sum(r[0] for r in results), sum(r[1] for r in results)))
 
 
 def inputs():

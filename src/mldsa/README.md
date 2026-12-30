@@ -25,8 +25,12 @@ of the chunk:
 
     key_c = MLDSA44Register(pk || c)        c = 0 for ML-DSA-44;  0, 1 for 65;  0, 1, 2 for 87
 
-Each call returns the address of a contract that holds a part of the expanded key (20 bytes), or nothing if it failed.
-Keep the addresses, in order.
+Send zero value. Require success and exactly 20 returned bytes for each chunk. Keep the addresses in order and
+use them only once all chunks of the same public key are registered. Only the last chunk uses `MLDSAForward2`
+to transform t1. For example, `MLDSA65Register` can create chunk 0 even if the kernel needed by chunk 1 is absent.
+`MLDSA65Register` reverts with empty data on nonzero value or a failed creation. If the expected code
+already exists, a zero-value registration returns the same address. A wrong input length or chunk number
+can succeed with empty output. Estimate each call separately because creation needs more gas than it consumes.
 
 **2. Compute the junctions, off chain, for each signature.** They are three states of the last hash of the
 verification. They are not secret: anyone computes them from the public key, the signature and the message
@@ -45,9 +49,9 @@ too little gas, or a kernel that is absent.
 
 ## What it guarantees
 
-It answers 1 exactly when ML-DSA.Verify accepts and the junctions are the right ones. The verifier compares each
-junction in full with what it computes itself, so a wrong one makes a valid signature refused, never an invalid one
-accepted ([the proof in short](#junctions-j)).
+For a zero-value call it answers 1 exactly when ML-DSA.Verify accepts and the junctions are correct.
+The verifier compares each junction in full with what it computes itself. A wrong junction causes refusal,
+even for a valid signature ([the proof in short](#junctions-j)).
 
 That is for the key whose addresses it is given, so:
 
@@ -120,7 +124,7 @@ A name says how the program is made:
 | letter | meaning |
 |---|---|
 | X | one program, expanded key in the calldata (ref/mldsa_xpk.py) |
-| K | a verifier and two kernels (the transform, the rows) that it calls at the CREATE2 addresses tools/kernels.py computes from their codes (deployer 0x4e59b44847b379578588920cA78FbF26c0B4956C, salt 0); it fails with no data if a kernel does not answer, and refuses if other code there returns as many bytes |
+| K | a verifier and two kernels (the transform, the rows) at the CREATE2 addresses tools/kernels.py computes from their codes (deployer 0x4e59b44847b379578588920cA78FbF26c0B4956C, salt 0). The verifier checks call success and return length. It relies on the expected code being present at each address. |
 | H | K with hinted hashing: one more input, and one more assumption (below) |
 | J | K with junctions: 600 more bytes of input, three states of the last hash, each compared in full with what the verifier computes, so that the hashes are done four at a time; 1 exactly when ML-DSA.Verify accepts and the junctions are the 600 bytes the signature fixes, no assumption (below) |
 | C | the key read from the code of contracts, whose addresses the input gives |

@@ -54,14 +54,14 @@ ML-DSA families take the inputs that their page says.
 | reverts | the word 0 | not a signature |
 | fails | nothing | no answer: too little gas, or a kernel that is absent or ran out of gas |
 
-A caller should ask for the success of the call and for the word 1: a call to an address with no code succeeds too,
-and returns nothing. A caller that is to go on after a bad signature must handle the call that fails. The length of
-the signature is not given: a signature of another length moves the place where the message starts, and the input is
-then read as the signature of the standard length and the rest.
+A caller should require success and exactly 32 returned bytes encoding the integer 1. A call to an address with no
+code succeeds too and returns nothing. A caller that continues after a bad signature must handle the revert.
+Check field lengths before concatenation. The input carries no separate signature length, so the verifier
+takes the standard number of signature bytes and reads the following fields at fixed offsets.
 
-Verify with `STATICCALL`, which sends no ETH. `SLHDSA128s`, `MLDSA65JC2` and `MLDSA65Register` refuse a call
-that sends ETH: it reverts. The other programs, the kernels among them, do not look at the value of a call: ETH sent
-to them in a call that succeeds stays there, with no way to send it back.
+Use `STATICCALL` for verification and send zero value to Register. On calls carrying ETH, `SLHDSA128s` and
+`MLDSA65JC2` revert with the word 0 and `MLDSA65Register` reverts with empty data. Other programs, including
+the kernels, can retain ETH sent to them in a successful call and have no way to send it back.
 
 No input makes a verifier return 1 for a signature that the scheme refuses, in any of the tests; the page of each
 scheme has the conditions of its programs.
@@ -95,6 +95,8 @@ both use. ML-DSA has a folder for each parameter set, `src/mldsa/44/`, `65/` and
 ## Tests, audits, deployments
 
 - [units/README.md](units/README.md): the tests, beyond the vectors, and what each one covers.
+- [Audit of SLHDSA128s and MLDSA65JC2, 2026-12-30](research/AUDIT-2026-12-30.md) covers the current geas
+  runtimes, registration, kernel calls and what a caller must check.
 - [research/AUDITS.md](research/AUDITS.md): the audits of 2026-12-23 and 2026-12-24. No input was found on which a
   program accepts what it must not, refuses a valid signature or differs from its reference; a few properties are
   proved on the assembled codes. None of this is a proof of the verifiers.

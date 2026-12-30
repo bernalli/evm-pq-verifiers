@@ -62,8 +62,8 @@
 ;;; after any call, the last included: the execution runs out of gas and gives no answer. The first call, the
 ;;; hash of the message, is priced by the message: its flag, f1, is kept, and the answer takes it. A call that
 ;;; fails returns nothing, and RETURNDATASIZE is then 0: the calls after it write nothing, and one of the two
-;;; cases above has decided the answer. The answer also takes that the last call returned 32 bytes: were there
-;;; no precompile at that address, every call would succeed and return nothing, and the answer is then 0.
+;;; cases above has decided the answer. The answer also tests bit 5 of the last return size. SHA-256 returns
+;;; 32 bytes. With no code or precompile at that address each call succeeds with size 0 and the answer is 0.
 ;;;
 ;;; Every instruction is followed by the stack that it leaves, top first: of a macro, the part of the stack that
 ;;; it works on. geas checks these comments as far as it follows the stack: not past the jump into a ladder. The
@@ -988,7 +988,7 @@ Layer:                                  ; [flag, leaf, tree, lw, sp, K16, K2, PE
     and                                 ; [and the first, leaf, tree, lw, sp, K16, K2, PE, PO, dg, f1, pk]
     returndatasize                      ; [size, and the first, leaf, tree, lw, sp, K16, K2, PE, PO, dg, f1, pk]
     push 5                              ; [5, size, and the first, leaf, tree, lw, sp, K16, K2, PE, PO, dg, f1, pk]
-    shr                                 ; [32 returned, and the first, leaf, tree, lw, sp, K16, K2, PE, PO, dg, f1, pk]
+    shr                                 ; [size >> 5, and the first, leaf, tree, lw, sp, K16, K2, PE, PO, dg, f1, pk]
     and                                 ; [valid, leaf, tree, lw, sp, K16, K2, PE, PO, dg, f1, pk]
     ;; the word 1 if it is one; if not, the call reverts, with the word 0
     jumpi @valid                        ; [leaf, tree, lw, sp, K16, K2, PE, PO, dg, f1, pk]

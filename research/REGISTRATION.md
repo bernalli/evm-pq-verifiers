@@ -15,10 +15,11 @@ Their input is pk || c, one byte after the key; n is the number of chunks of ref
 |---|---|---|---|---|
 | MLDSA44Expand, 65, 87 | below n | the chunk c of `mldsa_k2pk.expand(pk)` (`mldsa_ckey.chunks`) | 14,526 | MLDSAForward2 (STATICCALL) |
 | | n | the whole expanded key, 21,216 / 38,112 / 67,680 bytes | | |
-| MLDSA44Register, 65, 87 | below n | 20 bytes: the address of the contract whose code is 0x00 and that chunk, created if it is not there | 14,665 (65: 14,676) | MLDSAForward2, one EXTCODEHASH twice, one CREATE2 |
+| MLDSA44Register, 65, 87 | below n | 20 bytes giving the address of the contract whose code is 0x00 and that chunk, created if it is not there | 14,665 / 14,676 / 14,665 | MLDSAForward2 for the last chunk, EXTCODEHASH, CREATE2 if needed |
 | MLDSA44ExpandP, 65, 87 | 0 | the packed key `mldsa_pkey.from_pk(pk)`, 13,120 / 24,064 / 43,840 bytes | 6,529 | nothing |
 
-Any other input (another length, another c) has no bytes for its answer, and the call does not fail. Every
+The table assumes a zero-value call. MLDSA65Register reverts with empty data on nonzero value before it reads
+the input. With zero value, a wrong length or chunk number returns no bytes and the call succeeds. Every
 string of the length of a key is a key. A registration that creates nothing, for want of gas or because CREATE2
 is refused, returns no address: since 2026-12-30 MLDSA65Register reverts, with no data, and MLDSA44Register and
 MLDSA87Register return no bytes in a call that succeeds. `ref/mldsa_register.py` is the reference of the answers
@@ -155,7 +156,8 @@ in `.scratch/arith/reg/test_300_1.txt`). All measured.
    tools/keyblob.py's; a second registration returns the same address and leaves the state as it was; 0 / 1 / 2
    chunks shared by two keys of the same rho; nothing returned nor created for the inputs that are refused
    (the whole key among them), at 22 / 44 / 66 gas limits below the least that registers (found by bisection),
-   and at an address that has a nonce; no answer without the kernel.
+   and at an address that has a nonce. The last chunk gives no answer without the kernel. Earlier chunks only
+   contain matrix rows and can be registered without it.
 8. End to end: the 48 / 47 / 50 vectors of vectors/MLDSA44.json (65, 87) that have a whole key (13 / 12 / 13 that
    hold; NIST's ACVP cases among them), 9 / 8 / 8 keys registered, and 52 / 54 / 48 signatures made and changed
    here (13 / 9 / 10 more keys): KC2 and JC2 on the addresses returned, K2 and J2 on the whole key returned, KP on the packed key

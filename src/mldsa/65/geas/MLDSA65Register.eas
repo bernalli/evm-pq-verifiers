@@ -14,11 +14,11 @@
 ;;;     tools/keyblob.py's for that chunk (tools/keyblob.py: `registered`; ref/mldsa_register.py: `register`).
 ;;;   - No bytes, and nothing created: an input that is not 1,953 bytes, or whose last byte is not 0 or 1.
 ;;;
-;;; The call fails, with no answer, if it runs out of gas, if it is made where the state cannot be changed and the
-;;; contract is not there yet, or if the kernel MLDSAForward2.eas is not at the address below. It reverts, with no
-;;; data, in two cases: a creation that did not leave that code (too little gas for it), so that a call with a key and
-;;; the number of a chunk succeeds only if the contract is there, and eth_estimateGas finds a limit that creates it;
-;;; and a call that sends value, which this program could never give back.
+;;; With well-formed input, success means that the expected code is there and the answer is its address.
+;;; A failed CREATE2 with no matching code reverts with empty data, so eth_estimateGas cannot count it as
+;;; a success. Sending value also reverts. The call can fail for lack of gas or when a creation is needed
+;;; and the call cannot change state. Only chunk 1 uses MLDSAForward2 for t1. Without that kernel chunk 1
+;;; reverts even on a repeat registration, while chunk 0 can still be registered.
 ;;;
 ;;; What this gives. Let R be the address of this program (tools/kernels.py: a function of its code). An account
 ;;; that calls R with pk || 0 and with pk || 1, takes each answer only if it is 20 bytes, and keeps the two

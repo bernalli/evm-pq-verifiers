@@ -12,6 +12,9 @@ storage and no ABI.
 >
 > Planned: the formal verification and an audit of the ML-DSA-65 and SLH-DSA-SHA2-128s contracts that are on mainnet, and
 > eventually of more variants.
+>
+> **Contributions: security fixes only.** We do not take others, such as optimisations, or requests to add or list other
+> schemes, variants or implementations.
 
 ## On Ethereum mainnet
 
